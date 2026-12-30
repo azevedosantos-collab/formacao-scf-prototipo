@@ -378,10 +378,17 @@
     <div id="lista-plantel"></div>
     <h2 class="titulo" style="margin-top:16px;">Equipa técnica</h2>
     <div class="cartao">
-      <div class="staff"><span>Delegado</span><b>Américo S.</b></div>
-      <div class="staff"><span>Treinador</span><b>Duarte L.</b></div>
-      <div class="staff"><span>Treinador estagiário</span><b>Hugo C.</b></div>
-      <div class="staff"><span>Diretor pedagógico</span><b>Pedro C.</b></div>
+      <label>Delegado</label>
+      <input type="text" id="st-delegado" placeholder="Nome do delegado">
+      <label>Diretor pedagógico</label>
+      <input type="text" id="st-dp" placeholder="Nome do diretor pedagógico">
+      <label>Treinador</label>
+      <input type="text" id="st-treinador" placeholder="Nome do treinador">
+      <label>Treinador estagiário</label>
+      <input type="text" id="st-estagiario" placeholder="Nome do treinador estagiário">
+      <button class="btn verde" id="btn-staff">Guardar equipa técnica</button>
+      <div class="ok" id="ok-staff"></div>
+      <p class="nota" id="staff-nota" style="display:none; margin-bottom:0;">Só leitura no teu perfil — a equipa técnica é definida pelo coordenador.</p>
     </div>
     <p class="nota">A manutenção faz-se aqui: <b>adicionar</b> (botão acima), <b>editar</b> e <b>remover</b> (botões em cada atleta). Nome completo e n.º de licença são os dados que a ficha oficial pede. Nas mensagens usa-se sempre nome e apelido: há dois Bernardos e dois Lourenços. Sem fotografias — só nome e número, como decidido. <i>No protótipo, as alterações vivem só nesta sessão; na app a sério ficam guardadas.</i></p>
   </section>
@@ -704,6 +711,23 @@
   }
   document.getElementById("btn-novo-atleta").addEventListener("click", ()=>abreForm(null));
   document.getElementById("f-cancelar").addEventListener("click", fechaForm);
+  function desenhaStaff(){
+    if(!clubeAtual) return;
+    const s = clube().staff;
+    const poe = (id, val) => { document.getElementById(id).value = (val && val !== "—") ? val : ""; };
+    poe("st-delegado", s.delegado); poe("st-dp", s.dp); poe("st-treinador", s.treinador); poe("st-estagiario", s.estagiario);
+    const pode = !!perfilAtual && perfilAtual.tipo === "coordenador";
+    ["st-delegado", "st-dp", "st-treinador", "st-estagiario"].forEach(id => { document.getElementById(id).disabled = !pode; });
+    document.getElementById("btn-staff").style.display = pode ? "block" : "none";
+    document.getElementById("staff-nota").style.display = pode ? "none" : "block";
+    document.getElementById("ok-staff").textContent = "";
+  }
+  document.getElementById("btn-staff").addEventListener("click", ()=>{
+    const v = id => document.getElementById(id).value.trim() || "—";
+    clube().staff = { delegado: v("st-delegado"), dp: v("st-dp"), treinador: v("st-treinador"), estagiario: v("st-estagiario") };
+    document.getElementById("ok-staff").textContent = "✅ Equipa técnica guardada — a ficha de jogo já usa estes nomes.";
+    desenhaJogos();
+  });
   document.getElementById("f-guardar").addEventListener("click", ()=>{
     const nome = document.getElementById("f-nome").value.trim();
     const num = parseInt(document.getElementById("f-num").value, 10);
@@ -1455,7 +1479,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.getElementById("btn-clubes").style.display = "block";
     document.getElementById("creditos-app").style.display = "block";
     avisoJogo = jogos.length ? jogos[0].id : 0;
-    desenhaPlantel(); desenhaJogos(); desenhaEspaco(); geraAviso(); desenhaMelhorar();
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaJogos(); desenhaEspaco(); geraAviso(); desenhaMelhorar();
     if(typeof desenhaDesafios==="function") desenhaDesafios();
     if(typeof preparaBot==="function") preparaBot();
     mostraPerfis();
@@ -1691,7 +1715,7 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
     document.getElementById("fam-sel-wrap").style.display = tipo==="coordenador" ? "block" : "none";
     document.getElementById("btn-logo").style.display = tipo==="coordenador" ? "block" : "none";
     if(typeof aplicaBot==="function") aplicaBot();
-    desenhaPlantel(); desenhaEspaco(); desenhaFamilia();
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia();
     vaiPara(LANDING[tipo]);
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
