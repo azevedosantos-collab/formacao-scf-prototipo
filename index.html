@@ -2297,6 +2297,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(!e.staff) e.staff = {delegado:"", dp:"", treinador:"", estagiario:""};
     atletas = e.atletas; jogos = e.jogos; estado = e.estado;
     jogoSel = e.jogoSel || (jogos[0] ? jogos[0].id : 0);
+    if(typeof preencheSelectsAtletas==="function") preencheSelectsAtletas();
     document.getElementById("hdr-sub").textContent = e.nome + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
   }
   function carregaClube(id){
@@ -2645,7 +2646,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const maf = document.getElementById("menu-af"); if(maf) maf.disabled = tipo!=="coordenador";
     if(typeof aplicaBot==="function") aplicaBot();
     if(semEsc){ if(typeof desenhaClube==="function") desenhaClube(); vaiPara("clube"); return; }
-    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); if(typeof desenhaJogos==="function") desenhaJogos(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas(); if(typeof desenhaClube==="function") desenhaClube();
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); if(typeof desenhaJogos==="function") desenhaJogos(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas(); if(typeof desenhaClube==="function") desenhaClube(); if(typeof desenhaDesafios==="function") desenhaDesafios();
     vaiPara(LANDING[tipo]);
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
@@ -2975,8 +2976,10 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       ${qAtiva ? `<h3 class="subtitulo">💶 Mensalidade</h3>
       <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(escAtualObj().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
       <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, falem com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
-      <h3 class="subtitulo">🎯 Os meus desafios</h3>
-      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Bom trabalho!</p>'}
+      <h3 class="subtitulo">🏃 Treinos e desafios</h3>
+      <p class="nota" style="margin-top:0;">É aqui que chegam os desafios que o treinador passa ao ${esc(primeiro)} para treinar em casa. Quando estiver feito, marquem abaixo — ganha badges e o treinador vê logo. 🏅</p>
+      <div id="fam-celeb"></div>
+      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Quando o treinador lançar um, aparece aqui.</p>'}
       ${feitos.length ? `<p class="nota">✅ Já completou ${feitos.length} desafio${feitos.length>1?"s":""}: ${feitos.map(d=>d.skill).join(", ")}.</p>` : ""}
       <p class="nota">Esta é a vista da família: só o seu atleta. Nada de outros atletas, contactos ou documentos.</p>`;
     cont.querySelectorAll("[data-fam-rsvp]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2986,6 +2989,18 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       if(v==="nao") ep.conv.delete(a.id);
       if(v==="vai" && !ep.pub) ep.conv.add(a.id);
       desenhaFamilia();
+    }));
+    cont.querySelectorAll("[data-fam-feito]").forEach(b=>b.addEventListener("click", ()=>{
+      const dd = listaDesafios().find(x=>x.id===b.dataset.famFeito);
+      if(!dd || dd.feito) return;
+      const antes = badgesDe(dd.atletaId).map(x=>x.id);
+      dd.feito = true;
+      const novos = badgesDe(dd.atletaId).filter(x=>!antes.includes(x.id));
+      desenhaFamilia();
+      if(novos.length){
+        const z = document.getElementById("fam-celeb");
+        if(z){ z.innerHTML = `<div class="celeb"><div class="grande">${novos[0].ico}</div><div style="font-weight:800; font-size:16px;">Novo badge: ${novos[0].nome}!</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo. 🎉</div></div>`; z.scrollIntoView({behavior:"smooth"}); }
+      }
     }));
   }
 </script>
