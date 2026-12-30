@@ -2665,7 +2665,8 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
           <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Treinador estagiário / formando</label>
           <input type="text" data-esc-staff="${e.id}:estagiario" value="${esc(e.staff.estagiario||"")}" placeholder="Nome do estagiário">
           <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Nome do escalão</label>
-          <select data-esc-nome="${e.id}" style="margin:4px 0 8px;">${ESCALOES_NOMES.map(n=>`<option ${n===e.nome ? "selected" : ""}>${n}</option>`).join("")}</select>
+          <select data-esc-nome="${e.id}" style="margin:4px 0;">${ESCALOES_NOMES.map(n=>`<option ${n===e.nome ? "selected" : ""}>${n}</option>`).join("")}</select>
+          <input type="text" data-esc-nome-livre="${e.id}" placeholder="Ou escreve um nome novo…" style="margin:0 0 8px;">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="mini" data-esc-guardar="${e.id}">💾 Guardar diretor e equipa técnica</button>
             <button class="mini perigo" data-esc-remover="${e.id}" ${escs.length<=1 ? "disabled style='opacity:.4;'" : ""}>🗑 Remover escalão</button>
@@ -2678,10 +2679,10 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       const usados = escs.map(e=>e.nome);
       const livres = ESCALOES_NOMES.filter(n=>!usados.includes(n));
       h += `<div class="cartao"><h3 class="subtitulo" style="margin-top:0;">➕ Novo escalão</h3>
-        ${livres.length ? `<select id="clube-novo-esc">${livres.map(n=>`<option>${n}</option>`).join("")}</select>
+        ${livres.length ? `<select id="clube-novo-esc">${livres.map(n=>`<option>${n}</option>`).join("")}</select>` : ""}
+        <input type="text" id="clube-novo-esc-livre" placeholder="Ou escreve um nome novo (ex.: Sub-13 B)" style="margin-top:8px;">
         <button class="btn verde" id="btn-criar-escalao" style="margin-top:8px;">Criar escalão</button>
-        <div class="det" style="margin-top:6px;">Depois de criado, atribui-lhe o diretor e a equipa técnica no cartão dele, e entra no escalão para o diretor montar o plantel.</div>`
-        : `<div class="det">Já criaste todos os escalões da lista.</div>`}
+        <div class="det" style="margin-top:6px;">Escolhe um da lista ou escreve um nome novo. Depois de criado, atribui-lhe o diretor e a equipa técnica no cartão dele, e entra no escalão para o diretor montar o plantel.</div>
       </div>`;
     }
     cont.innerHTML = h;
@@ -2702,6 +2703,11 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       if(dirPessoa){ dirPessoa.escId = e.id; if(dirPessoa.tipo==="coordenador") {} else if(dirPessoa.tipo!=="delegado" && dirPessoa.tipo!=="adjunto") dirPessoa.tipo = "delegado"; }
       const nomeSel = cont.querySelector(`[data-esc-nome="${e.id}"]`);
       if(nomeSel && nomeSel.value !== e.nome){ e.nome = nomeSel.value; if(e.id===c.escAtualId) ligaEscalao(); }
+      const nomeLivre = cont.querySelector(`[data-esc-nome-livre="${e.id}"]`);
+      if(nomeLivre && nomeLivre.value.trim()){
+        const nn = nomeLivre.value.trim();
+        if(!escs.some(x=>x.id!==e.id && x.nome.toLowerCase()===nn.toLowerCase())){ e.nome = nn; if(e.id===c.escAtualId) ligaEscalao(); }
+      }
       desenhaClube(); if(typeof desenhaStaff==="function") desenhaStaff();
       const ok = document.querySelector(`[data-esc-ok="${e.id}"]`);
       if(ok) ok.textContent = "✅ Diretor e equipa técnica guardados.";
@@ -2715,7 +2721,11 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     }));
     const bc = document.getElementById("btn-criar-escalao");
     if(bc) bc.addEventListener("click", ()=>{
-      const nome = document.getElementById("clube-novo-esc").value;
+      const livreEl = document.getElementById("clube-novo-esc-livre");
+      const selEl = document.getElementById("clube-novo-esc");
+      const nome = ((livreEl && livreEl.value) || "").trim() || (selEl ? selEl.value : "");
+      if(!nome){ alert("Escreve o nome do escalão ou escolhe um da lista."); return; }
+      if(escs.some(e=>e.nome.toLowerCase()===nome.toLowerCase())){ alert("Já existe um escalão chamado «" + nome + "»."); return; }
       c.escaloes.push(novoEscalao(nome));
       desenhaClube();
     });
