@@ -197,6 +197,12 @@
   .cartao.atleta{ flex-wrap:wrap; }
   .faq-q{ width:100%; background:none; border:none; color:inherit; font-family:inherit; text-align:left; padding:0; }
   button.per{ font:inherit; }
+  #modo-campo{ position:fixed; inset:0; z-index:300; background:#090d12; color:#eef4f0; display:none; flex-direction:column; padding:22px 18px; }
+  #modo-campo.aberto{ display:flex; }
+  #mc-nome{ font-size:30px; font-weight:800; line-height:1.2; }
+  #mc-como{ font-size:19px; color:#b9cdc1; margin-top:12px; line-height:1.45; }
+  #mc-tempo{ font-size:72px; font-weight:800; text-align:center; margin:auto 0; font-variant-numeric:tabular-nums; }
+  #modo-campo .btn{ min-height:56px; font-size:17px; }
   /* Escolha de clube */
   .clube-card{ display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:#10161d; border:1px solid var(--linha); border-radius:18px; padding:14px; margin-bottom:10px; cursor:pointer; color:var(--tinta); }
   .clube-card .sigla{ width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff; flex:0 0 auto; overflow:hidden; }
@@ -486,13 +492,17 @@
   <section id="ecra-treinos" class="ecra">
     <h2 class="titulo">🏃 Área dos treinadores</h2>
     <div class="chips">
-      <button class="chip on" data-sub="tatico">🎯 Quadro tático</button>
-      <button class="chip" data-sub="plano">📝 Plano de treino</button>
-      <button class="chip" data-sub="melhorar">🗣 A melhorar</button>
-      <button class="chip" data-sub="desafios">🏆 Desafios e badges</button>
+      <button class="chip on" data-sub="hoje">🏠 Hoje</button>
+      <button class="chip" data-sub="planear">📝 Planear</button>
+      <button class="chip" data-sub="equipa">👥 Equipa</button>
+      <button class="chip" data-sub="jogo">⚽ Jogo</button>
     </div>
 
-    <div id="sub-tatico">
+    <div id="sub-hoje">
+      <div id="hoje-conteudo"></div>
+    </div>
+
+    <div id="sub-tatico" style="display:none;">
       <p class="nota" style="margin-top:0;">Arrasta os pinos com o dedo para montar a estratégia e mostrares aos craques no treino. Formações prontas para o Fut 5; podes acrescentar adversários, cones e bolas.</p>
       <div id="tatico-wrap">
       <button class="btn claro" id="btn-tatico-full" style="margin-bottom:10px;">⛶ Ecrã inteiro</button>
@@ -502,6 +512,7 @@
         <button class="chip" data-formato="f11">Fut 11</button>
       </div>
       <div class="chips" id="form-chips"></div>
+      <p class="nota" id="form-nota" style="display:none;">Nos escalões mais novos (Petizes e Traquinas) o foco é a relação com a bola — as formações táticas aparecem a partir de Benjamins. Os pinos e os traços livres continuam disponíveis.</p>
       <div class="campo" id="campo">
         <svg id="campo-desenho" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
         <div class="linha-meio"></div><div class="circulo"></div>
@@ -538,6 +549,23 @@
       <button class="btn verde" id="pl-copiar">📋 Copiar plano (para a equipa técnica)</button>
       <div class="ok" id="pl-ok"></div>
       <p class="nota">O plano é da equipa técnica: na app a sério fica guardado, ligado à data, e pode ser reutilizado na semana seguinte.</p>
+    </div>
+
+    <div id="sub-biblio" style="display:none;">
+      <h3 class="subtitulo">📚 Biblioteca de exercícios</h3>
+      <div id="biblio-lista"></div>
+      <p class="nota">Biblioteca inicial de proposta — a validar pelos treinadores antes de entrar na app a sério.</p>
+    </div>
+
+    <div id="sub-equipa" style="display:none;">
+      <h3 class="subtitulo">✔ Presenças no treino</h3>
+      <div id="pres-conteudo"></div>
+      <h3 class="subtitulo">👥 Grupos equilibrados</h3>
+      <div id="grupos-conteudo"></div>
+    </div>
+
+    <div id="sub-jogo" style="display:none;">
+      <div id="jogotreino-conteudo"></div>
     </div>
 
     <div id="sub-melhorar" style="display:none;">
@@ -580,7 +608,25 @@
 <div id="ficha-print"></div>
 
 <!-- ASSISTENTE DO CLUBE: botão flutuante + painel -->
-<button id="bot-btn" title="Assistente do clube">🦁</button>
+<div id="modo-campo" role="dialog" aria-label="Modo campo">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:800; color:var(--verde);">🏃 MODO CAMPO</span>
+      <button class="mini" id="mc-sair">✕ Sair</button>
+    </div>
+    <div id="mc-contador" style="color:var(--cinz); margin-top:14px;"></div>
+    <div id="mc-nome"></div>
+    <div id="mc-como"></div>
+    <div id="mc-tempo">00:00</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn verde" id="mc-play" style="flex:1;">▶ Começar</button>
+      <button class="btn claro" id="mc-reset" style="flex:1;">↺ Reiniciar</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn claro" id="mc-ant" style="flex:1;">← Anterior</button>
+      <button class="btn claro" id="mc-seg" style="flex:1;">Seguinte →</button>
+    </div>
+  </div>
+  <button id="bot-btn" title="Assistente do clube">🦁</button>
 <div id="bot-panel">
   <div class="bot-head">
     <span class="bava" id="bot-mascote">🦁</span>
@@ -1324,6 +1370,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     {q:"Quem vê o quê na app?", a:"Depende da <b>função</b>: o <b>coordenador</b> vê e gere tudo; o <b>delegado</b> gere plantel, jogos, fichas e avisos; o <b>treinador</b> tem a área dos treinos e vê plantel e jogos em leitura; a <b>família</b> só vê o seu atleta — jogos em que está convocado, desafios e badges. Na app a sério, cada pessoa entra com a sua conta e a função vem com ela.", f:"Guia da app"},
     {q:"Como funcionam as mensalidades?", a:"É uma área <b>opcional, por clube</b>: no separador <b>Quotas</b>, o coordenador ativa a mensalidade e define o valor; o delegado vai marcando os meses pagos de cada atleta, e a família vê o estado do seu atleta na sua área. Um clube sem mensalidades deixa a área desligada e nada aparece a cobrar.", f:"App Formação"},
     {q:"O que é a loja do clube?", a:"No separador <b>Loja</b>, o clube põe produtos à venda — caderneta, cachecóis, equipamento. Quem quer comprar toca em <b>«Quero este»</b> e a app prepara a mensagem para enviar ao clube; a venda e o pagamento tratam-se fora da app, como o clube já faz hoje.", f:"App Formação"},
+    {q:"Como marco as presenças do treino?", a:"No separador <b>Treinos</b>, entrada <b>Equipa</b>: um toque por atleta marca presente ou falta, e quem respondeu «vai» ao próximo jogo já vem assinalado. Na mesma entrada, a app divide os presentes em <b>grupos equilibrados</b>. Em campo, usa o <b>modo campo</b> (em Hoje): um exercício de cada vez, com letra grande e cronómetro.", f:"App Formação"},
     {q:"Quem és tu?", quem:true, a:"Sou o assistente do clube. Respondo sobre regulamentos e sobre a app, com a fonte citada. Se não souber, digo que não consta.", f:"Guia da app"}
   ];
   const baseBot = [...faqs, ...ajuda];
@@ -1415,13 +1462,174 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
 </script>
 <script>
   // ============ Área dos treinadores: sub-navegação ============
-  document.querySelectorAll("[data-sub]").forEach(ch=>ch.addEventListener("click",()=>{
-    document.querySelectorAll("[data-sub]").forEach(x=>x.classList.remove("on"));
-    ch.classList.add("on");
-    ["tatico","plano","melhorar","desafios"].forEach(s=>{
-      document.getElementById("sub-"+s).style.display = s===ch.dataset.sub ? "block" : "none";
+  const SUBS = { hoje:["sub-hoje"], planear:["sub-plano","sub-biblio"], equipa:["sub-equipa","sub-melhorar","sub-desafios"], jogo:["sub-jogo"], tatico:["sub-tatico"] };
+  function mostraSub(nome){
+    document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on", x.dataset.sub===nome));
+    Object.values(SUBS).flat().forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = SUBS[nome].includes(id) ? "block" : "none"; });
+  }
+  document.querySelectorAll("[data-sub]").forEach(ch=>ch.addEventListener("click",()=>mostraSub(ch.dataset.sub)));
+
+  // ============ Biblioteca inicial de exercícios (proposta, a validar pelos treinadores) ============
+  const BIBLIO = [
+    {nome:"Guarda o tesouro", obj:"Proteger a bola", esc:"Petizes, Traquinas", atletas:"6 a 12 · 15 × 15 m", dur:10, material:"1 bola por atleta, 4 cones", como:"Cada um com a sua bola dentro do quadrado: proteger a bola com o corpo e tentar tirar a dos outros para fora. Quem perde a bola faz 5 toques e volta a entrar.", facil:"Espaço maior.", dificil:"Só com o pé menos usado.", observar:"Cabeça levantada; corpo entre a bola e o adversário."},
+    {nome:"Semáforo com bola", obj:"Conduzir e travar", esc:"Petizes, Traquinas", atletas:"6 a 14 · 15 × 10 m", dur:8, material:"1 bola por atleta", como:"Conduzir livremente pelo espaço. Ao sinal «vermelho» parar com a sola sobre a bola, «amarelo» conduzir devagar, «verde» conduzir depressa.", facil:"Só sinais de voz, sem cores.", dificil:"Trocar de pé a cada sinal.", observar:"Bola perto do pé; olhar em frente, não para a bola."},
+    {nome:"Caça às caudas com bola", obj:"Conduzir de cabeça levantada", esc:"Petizes, Traquinas", atletas:"8 a 12 · 15 × 15 m", dur:10, material:"1 bola por atleta, uma cauda (colete) por atleta", como:"Cada atleta com uma cauda presa atrás das calças e a bola nos pés: roubar as caudas dos outros sem perder a bola.", facil:"Sem bola, só as caudas.", dificil:"Só com o pé menos usado.", observar:"Mudanças de direção; cabeça levantada para ver as caudas."},
+    {nome:"1×1 com duas balizas", obj:"Driblar e mudar de direção", esc:"Petizes a Benjamins", atletas:"4 a 8 por campo · campos de 10 × 8 m", dur:12, material:"Bolas, cones, 2 mini-balizas por campo", como:"Atacante contra defensor: o atacante pode marcar em qualquer das duas balizas; o defensor escolhe uma para fechar.", facil:"Defensor passivo, só acompanha.", dificil:"10 segundos para rematar.", observar:"Finta com o corpo; acelerar logo depois da finta."},
+    {nome:"3×3 com quatro balizas", obj:"Decidir para onde atacar", esc:"Petizes a Benjamins", atletas:"6 por campo · 20 × 15 m", dur:12, material:"Bolas, 4 mini-balizas", como:"Cada equipa defende duas balizas e ataca as outras duas: vale mudar de lado sempre que uma baliza estiver fechada.", facil:"Balizas maiores.", dificil:"O golo só vale depois de 3 passes.", observar:"Levantar a cabeça antes de receber; mudar o lado do ataque."},
+    {nome:"Rei do campo 2×2", obj:"Atacar e recuperar", esc:"Traquinas a Infantis", atletas:"4 por campo + duplas à espera · 12 × 10 m", dur:12, material:"Bolas, 2 mini-balizas", como:"Duas duplas jogam; quem marca fica no campo, quem perde sai e entra outra dupla.", facil:"Jogar 3×3.", dificil:"Golo em 8 segundos.", observar:"Reação à perda da bola; pressão imediata."},
+    {nome:"3×1 em quadrado", obj:"Passe e apoio", esc:"Benjamins, Infantis", atletas:"4 por quadrado · 8 × 8 m", dur:10, material:"1 bola por quadrado", como:"Três jogadores mantêm a bola contra um defensor dentro do quadrado. Quem perde o passe vai ao meio.", facil:"Defensor passivo.", dificil:"Máximo de 2 toques.", observar:"Apoiar em linha de passe; corpo aberto para jogar de primeira."},
+    {nome:"4×4 mais dois apoios", obj:"Criar superioridade", esc:"Benjamins a Iniciados", atletas:"10 · 25 × 18 m", dur:12, material:"Bolas, coletes, 2 balizas", como:"Os dois apoios, nas linhas laterais, jogam sempre com a equipa que ataca.", facil:"Apoios sem limite de toques.", dificil:"Apoios a 1 toque.", observar:"Largura do campo; aparecer o terceiro homem."},
+    {nome:"Finalização após 2×1", obj:"Decidir entre passe e remate", esc:"Benjamins a Iniciados", atletas:"Grupos de 3 · a 20 m da baliza", dur:12, material:"Bolas, baliza, guarda-redes", como:"Dois atacantes contra um defensor e o guarda-redes: fixar o defensor e decidir entre rematar ou passar ao colega livre.", facil:"Defensor passivo.", dificil:"8 segundos para rematar.", observar:"Fixar o defensor antes de decidir; decidir cedo."},
+    {nome:"Saída a jogar 4×2", obj:"Construir desde o guarda-redes", esc:"Infantis a Juvenis", atletas:"7 ou mais · terço defensivo", dur:12, material:"Bolas, baliza, cones", como:"O guarda-redes e 4 colegas constroem a saída contra 2 adversários que pressionam; o objetivo é sair a jogar até ao meio-campo.", facil:"Pressão passiva.", dificil:"Sair em 6 passes no máximo.", observar:"Guarda-redes como apoio; linhas de passe abertas."},
+    {nome:"7×7 com zonas", obj:"Ocupação do espaço", esc:"Infantis a Juniores", atletas:"14 · meio-campo com 3 zonas", dur:15, material:"Bolas, coletes, baliza", como:"Para atacar, a bola tem de passar pelas três zonas; os golos construídos pela zona lateral valem o dobro.", facil:"Sem limite de toques.", dificil:"Máximo de 2 toques.", observar:"Largura e profundidade; trocas de posição."},
+    {nome:"Cantos e livres", obj:"Bolas paradas", esc:"Iniciados a Juniores", atletas:"Equipa completa · zona da área", dur:15, material:"Bolas, baliza, cones ou manequins", como:"Ensaiar dois esquemas de canto (curto e direto) e um livre frontal, com as funções de cada jogador marcadas no quadro.", facil:"Sem oposição.", dificil:"Oposição ativa e luta pela segunda bola.", observar:"Tempos de entrada na área; vigilância defensiva."}
+  ];
+  function desenhaBiblio(){
+    const cont = document.getElementById("biblio-lista");
+    if(!cont) return;
+    cont.innerHTML = BIBLIO.map((x,i)=>`
+      <div class="cartao"><div class="nome" style="font-size:15.5px;">${x.nome}</div>
+        <div class="det">${x.obj} · ${x.esc}</div>
+        <div class="det">👥 ${x.atletas} · ⏱ ${x.dur} min · 🎒 ${x.material}</div>
+        <div class="det" style="margin-top:4px;">${x.como}</div>
+        <div class="det">⬇ Mais fácil: ${x.facil} ⬆ Mais difícil: ${x.dificil}</div>
+        <div class="det">👀 Observar: ${x.observar}</div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn verde" data-biblio-add="${i}" style="flex:1;">＋ Adicionar ao plano</button>
+          <button class="btn claro" data-biblio-quadro="${i}" style="flex:1;">🎯 Desenhar no quadro</button>
+        </div></div>`).join("");
+    cont.querySelectorAll("[data-biblio-add]").forEach(b=>b.addEventListener("click", ()=>{
+      const x = BIBLIO[+b.dataset.biblioAdd];
+      exercicios.push({nome:x.nome, dur:x.dur, desc:x.obj + " — " + x.como});
+      desenhaPlano(); desenhaHoje();
+      b.textContent = "✓ No plano"; setTimeout(()=>{ b.textContent = "＋ Adicionar ao plano"; }, 1500);
+    }));
+    cont.querySelectorAll("[data-biblio-quadro]").forEach(b=>b.addEventListener("click", ()=>mostraSub("tatico")));
+  }
+
+  // ============ Hoje ============
+  function desenhaHoje(){
+    const cont = document.getElementById("hoje-conteudo");
+    if(!cont || !clubeAtual) return;
+    const prox = jogos[0] || null;
+    const ep = prox ? estado[prox.id] : null;
+    const conf = ep ? atletas.filter(a=>ep.rsvp[a.id]==="vai").length : 0;
+    const semR = ep ? atletas.filter(a=>!ep.rsvp[a.id]).length : 0;
+    const obj = (document.getElementById("pl-objetivo")||{}).value || "";
+    const total = exercicios.reduce((s,x)=>s+(+x.dur||0),0);
+    cont.innerHTML = `
+      <div class="cartao"><div style="font-weight:800;">🏃 Próximo treino</div>
+        <div class="det" style="font-size:13.5px; margin-top:2px;">${esc((document.getElementById("pl-data")||{}).value || "Por definir")}</div>
+        <div class="det">Objetivo: ${esc(obj) || "—"} · Plano: ${exercicios.length} exercícios, ${total} min</div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn verde" id="hj-pres" style="flex:1;">✔ Marcar presenças</button>
+          <button class="btn verde" id="hj-campo" style="flex:1;">🏃 Modo campo</button>
+        </div></div>
+      ${prox ? `<div class="cartao"><div style="font-weight:800;">⚽ Próximo jogo</div>
+        <div class="det" style="font-size:13.5px; margin-top:2px;">${prox.quando} — ${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
+        <div class="det">Confirmados pelos pais: ${conf} · Sem resposta: ${semR} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
+        <button class="btn claro" id="hj-jogo" style="margin-top:10px;">Preparar o jogo →</button></div>` : ""}
+      <p class="nota">A semana do treinador: planear → marcar presenças → formar grupos → treinar em modo campo → fechar com notas → preparar o jogo.</p>`;
+    document.getElementById("hj-pres").addEventListener("click", ()=>mostraSub("equipa"));
+    document.getElementById("hj-campo").addEventListener("click", abreModoCampo);
+    const hj = document.getElementById("hj-jogo"); if(hj) hj.addEventListener("click", ()=>mostraSub("jogo"));
+  }
+
+  // ============ Presenças e grupos ============
+  function desenhaPresencas(){
+    const cont = document.getElementById("pres-conteudo");
+    if(!cont || !clubeAtual) return;
+    const c = clube();
+    if(!c.presencas){
+      c.presencas = {};
+      const prox = jogos[0] || null; const ep = prox ? estado[prox.id] : null;
+      atletas.forEach(a=>{ c.presencas[a.id] = ep ? ep.rsvp[a.id]==="vai" : false; });
+    }
+    const presentes = atletas.filter(a=>c.presencas[a.id]).length;
+    cont.innerHTML = `
+      <div class="det" style="font-size:13.5px;">Um toque por atleta. Quem respondeu «vai» ao próximo jogo já vem assinalado. <b>${presentes} de ${atletas.length} presentes.</b></div>
+      <div style="margin-top:8px;">${atletas.map(a=>`<div class="cartao atleta" style="margin-bottom:8px;"><div class="num">${a.num}</div><div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}</div></div>
+        <button class="chip ${c.presencas[a.id]?"on":""}" data-pres="${a.id}" style="margin-left:auto; min-height:44px;">${c.presencas[a.id]?"✔ Presente":"Marcar"}</button></div>`).join("")}</div>`;
+    cont.querySelectorAll("[data-pres]").forEach(b=>b.addEventListener("click", ()=>{ c.presencas[b.dataset.pres] = !c.presencas[b.dataset.pres]; desenhaPresencas(); desenhaGrupos(); }));
+  }
+  let gruposAtuais = null;
+  function desenhaGrupos(){
+    const cont = document.getElementById("grupos-conteudo");
+    if(!cont || !clubeAtual) return;
+    const presentes = atletas.filter(a=>(clube().presencas||{})[a.id]);
+    cont.innerHTML = `
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:13px; font-weight:700;">Nº de grupos:</label>
+        <select id="gr-n" style="width:80px;"><option>2</option><option>3</option><option>4</option></select>
+        <button class="btn verde" id="gr-div" style="width:auto; padding:10px 16px;">Dividir presentes (${presentes.length})</button>
+      </div>
+      <div id="gr-lista" style="margin-top:10px;">${gruposAtuais ? gruposAtuais.map((g,i)=>`<div class="cartao"><div style="font-weight:800;">Grupo ${i+1}</div><div class="det" style="font-size:14px;">${g.map(a=>esc(a.nome.split(" ")[0]) + " (" + a.num + ")").join(" · ")}</div></div>`).join("") : '<p class="nota">A divisão é equilibrada e aleatória; o treinador troca quem quiser entre grupos.</p>'}</div>`;
+    document.getElementById("gr-div").addEventListener("click", ()=>{
+      const n = +document.getElementById("gr-n").value;
+      const bar = [...presentes].sort(()=>Math.random()-0.5);
+      gruposAtuais = Array.from({length:n}, ()=>[]);
+      bar.forEach((a,i)=>gruposAtuais[i % n].push(a));
+      desenhaGrupos();
     });
-  }));
+  }
+
+  // ============ Jogo (vista do treinador) ============
+  function desenhaJogoTreino(){
+    const cont = document.getElementById("jogotreino-conteudo");
+    if(!cont || !clubeAtual) return;
+    const prox = jogos[0] || null;
+    if(!prox){ cont.innerHTML = '<p class="nota">Sem jogos marcados.</p>'; return; }
+    const ep = estado[prox.id];
+    cont.innerHTML = `
+      <div class="cartao"><div class="quando">${prox.quando}</div>
+        <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
+        <div class="det">Convocados: ${ep.conv.size} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn verde" id="jt-abrir" style="flex:1;">📋 Convocatória e períodos</button>
+          <button class="btn claro" id="jt-quadro" style="flex:1;">🎯 Quadro tático</button>
+        </div>
+        <p class="nota">O tempo jogado por atleta regista-se na grelha de períodos, no separador Jogos. Quem jogou menos aparece no resumo dos períodos.</p></div>`;
+    document.getElementById("jt-abrir").addEventListener("click", ()=>vaiPara("jogos"));
+    document.getElementById("jt-quadro").addEventListener("click", ()=>mostraSub("tatico"));
+  }
+
+  // ============ Formações só a partir de Benjamins ============
+  function aplicaFormGate(){
+    const novo = ["Petizes","Traquinas B","Traquinas A","Escolinhas"].includes((clube()||{}).escNome || "Petizes");
+    const fc = document.getElementById("formato-chips"), fm = document.getElementById("form-chips"), nota = document.getElementById("form-nota");
+    if(fc) fc.style.display = novo ? "none" : "flex";
+    if(fm) fm.style.display = novo ? "none" : "flex";
+    if(nota) nota.style.display = novo ? "block" : "none";
+  }
+
+  // ============ Modo campo ============
+  let mcIdx = 0, mcSeg = 0, mcTimer = null, mcRun = false;
+  function mcMostra(){
+    const x = exercicios[mcIdx];
+    document.getElementById("mc-contador").textContent = exercicios.length ? ("Exercício " + (mcIdx+1) + " de " + exercicios.length) : "";
+    document.getElementById("mc-nome").textContent = x ? (x.nome || "Exercício") : "Sem exercícios no plano";
+    document.getElementById("mc-como").textContent = x ? (x.desc || "") : "Adiciona exercícios em Planear — da biblioteca ou à mão.";
+    mcSeg = x ? (+x.dur || 0) * 60 : 0;
+    mcPintaTempo();
+  }
+  function mcPintaTempo(){
+    const m = String(Math.floor(mcSeg/60)).padStart(2,"0"), s = String(mcSeg%60).padStart(2,"0");
+    document.getElementById("mc-tempo").textContent = m + ":" + s;
+  }
+  function mcPara(){ mcRun = false; if(mcTimer){ clearInterval(mcTimer); mcTimer = null; } document.getElementById("mc-play").textContent = "▶ Começar"; }
+  function abreModoCampo(){
+    mcIdx = 0; mcPara(); mcMostra();
+    document.getElementById("modo-campo").classList.add("aberto");
+  }
+  document.getElementById("mc-sair").addEventListener("click", ()=>{ mcPara(); document.getElementById("modo-campo").classList.remove("aberto"); });
+  document.getElementById("mc-play").addEventListener("click", ()=>{
+    if(mcRun){ mcPara(); return; }
+    mcRun = true; document.getElementById("mc-play").textContent = "⏸ Pausa";
+    mcTimer = setInterval(()=>{ if(mcSeg>0){ mcSeg--; mcPintaTempo(); } else mcPara(); }, 1000);
+  });
+  document.getElementById("mc-reset").addEventListener("click", ()=>{ mcPara(); mcMostra(); });
+  document.getElementById("mc-ant").addEventListener("click", ()=>{ if(mcIdx>0){ mcIdx--; mcPara(); mcMostra(); } });
+  document.getElementById("mc-seg").addEventListener("click", ()=>{ if(mcIdx<exercicios.length-1){ mcIdx++; mcPara(); mcMostra(); } });
 
   // ============ Quadro tático ============
   const campo = document.getElementById("campo");
@@ -1745,6 +1953,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaJogos(); desenhaEspaco(); geraAviso(); desenhaMelhorar();
     if(typeof desenhaDesafios==="function") desenhaDesafios();
     if(typeof preparaBot==="function") preparaBot();
+    if(typeof desenhaHoje==="function"){ desenhaHoje(); desenhaBiblio(); desenhaPresencas(); desenhaGrupos(); desenhaJogoTreino(); aplicaFormGate(); }
     mostraPerfis();
   }
   const menuClube = document.getElementById("menu-clube");
