@@ -386,7 +386,7 @@
     <p class="nota" style="margin-top:0;">Cada pessoa vê <b>só o que lhe diz respeito</b>. No protótipo escolhe-se a função sem palavra-passe, para testar as vistas; na app a sério, cada um entra com a sua conta e a função vem com ela.</p>
     <button class="clube-card" data-perfil="coordenador">
       <span class="sigla" style="background:#8e4ec6;">👑</span>
-      <span><span class="cnome">Coordenador</span><br><span class="cdet">Vê e gere tudo: plantel, jogos, avisos, treinos, badges e a vista das famílias.</span></span>
+      <span><span class="cnome">Coordenador</span><br><span class="cdet">Vê e gere tudo: plantel, jogos, avisos, treinos, badges e a vista dos atletas.</span></span>
     </button>
     <button class="clube-card" data-perfil="delegado">
       <span class="sigla" style="background:#00bb7f;">📋</span>
@@ -398,16 +398,16 @@
     </button>
     <button class="clube-card" data-perfil="familia">
       <span class="sigla" style="background:#f99c00;">👨‍👩‍👦</span>
-      <span><span class="cnome">Família / Atleta</span><br><span class="cdet">Só o seu atleta: os jogos em que está convocado, os desafios e os badges dele.</span></span>
+      <span><span class="cnome">Atleta</span><br><span class="cdet">Os jogos em que está convocado, os desafios e os badges. Uma conta pode juntar mais do que um atleta (irmãos).</span></span>
     </button>
-    <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:6px 0 4px;">Se és família, qual é o teu atleta?</label>
+    <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:6px 0 4px;">Qual é o atleta?</label>
     <select id="perfil-atleta"></select>
     <p class="nota">Na app a sério: contas individuais, funções atribuídas pelo coordenador, e os dados de cada menor visíveis apenas para a equipa técnica e para a sua família.</p>
   </section>
 
   <!-- ÁREA DA FAMÍLIA -->
   <section id="ecra-familia" class="ecra">
-    <h2 class="titulo">👨‍👩‍👦 A minha área</h2>
+    <h2 class="titulo">🏃 A minha área</h2>
     <div id="fam-sel-wrap" style="display:none;">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin-bottom:4px;">Ver a área de qual atleta?</label>
       <select id="fam-atleta"></select>
@@ -639,7 +639,7 @@
         <button class="btn wa" id="am-wa">Abrir na app do WhatsApp</button>
         <div class="ok" id="am-ok"></div>
       </div>
-      <p class="nota">Na app a sério, cada recado fica no histórico do atleta — o treinador vê a evolução e o próximo ponto a trabalhar. Nada disto é público: é entre a equipa técnica e a família.</p>
+      <p class="nota">Na app a sério, cada recado fica no histórico do atleta — o treinador vê a evolução e o próximo ponto a trabalhar. Nada disto é público: é entre a equipa técnica e o atleta.</p>
     </div>
 
     <div id="sub-desafios" style="display:none;">
@@ -651,7 +651,7 @@
       <div id="badges-prateleira"></div>
       <h3 class="subtitulo">🎖 Todos os badges</h3>
       <div id="badges-catalogo"></div>
-      <p class="nota">Na app a sério, os badges ficam no perfil do atleta e a família recebe a mensagem de parabéns. O objetivo é motivar — nunca comparar nem envergonhar: só se celebram conquistas.</p>
+      <p class="nota">Na app a sério, os badges ficam no perfil do atleta e a app prepara a mensagem de parabéns. O objetivo é motivar — nunca comparar nem envergonhar: só se celebram conquistas.</p>
     </div>
   </section>
 
@@ -722,7 +722,7 @@
   <button data-ecra="treinos"><span class="ico">🎯</span>Treinos</button>
   <button data-ecra="quotas"><span class="ico">💶</span>Quotas</button>
   <button data-ecra="loja"><span class="ico">🛒</span>Loja</button>
-  <button data-ecra="familia"><span class="ico">👨‍👩‍👦</span>Família</button>
+  <button data-ecra="familia"><span class="ico">🏃</span>Atleta</button>
   <button data-ecra="faq"><span class="ico">❓</span>FAQ</button>
   <button data-ecra="pessoas"><span class="ico">👥</span>Pessoas</button>
 </nav>
@@ -787,7 +787,7 @@
     return e2;
   }
   const clubes = {
-    scf: { id:"scf", nome:"SC Fermentelos", escNome:"Petizes", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[{id:"p1", nome:"Caderneta SCF 2026/27", preco:5, desc:"O álbum de cromos da época", emoji:"📕"},{id:"p2", nome:"Saqueta de cromos", preco:1, desc:"Para completar a caderneta", emoji:"🎴"},{id:"p3", nome:"Cachecol do clube", preco:12, desc:"Verde e branco, para os dias de jogo", emoji:"🧣"}], pessoas:[{id:"u1", nome:"Américo Santos", email:"americo@exemplo.pt", tipo:"coordenador"},{id:"u2", nome:"Pedro Castro", email:"pedro@exemplo.pt", tipo:"delegado"},{id:"u3", nome:"Duarte Lopes", email:"duarte@exemplo.pt", tipo:"treinador"},{id:"u4", nome:"Família Ribeiro", email:"familia@exemplo.pt", tipo:"familia", atletaId:"a1"}], af:"aveiro", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
+    scf: { id:"scf", nome:"SC Fermentelos", escNome:"Petizes", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[{id:"p1", nome:"Caderneta SCF 2026/27", preco:5, desc:"O álbum de cromos da época", emoji:"📕"},{id:"p2", nome:"Saqueta de cromos", preco:1, desc:"Para completar a caderneta", emoji:"🎴"},{id:"p3", nome:"Cachecol do clube", preco:12, desc:"Verde e branco, para os dias de jogo", emoji:"🧣"}], pessoas:[{id:"u1", nome:"Américo Santos", email:"americo@exemplo.pt", tipo:"coordenador"},{id:"u2", nome:"Pedro Castro", email:"pedro@exemplo.pt", tipo:"delegado"},{id:"u3", nome:"Duarte Lopes", email:"duarte@exemplo.pt", tipo:"treinador"},{id:"u4", nome:"Vasco Ribeiro", email:"vasco@exemplo.pt", tipo:"familia", atletaId:"a1", atletasIds:["a1"]}], af:"aveiro", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
            staff:{delegado:"Américo S.", dp:"Pedro C.", treinador:"Duarte L.", estagiario:"Hugo C."},
            atletas:ATLETAS_SCF, jogos:JOGOS_SCF, estado:criaEstado(ATLETAS_SCF, JOGOS_SCF), jogoSel:1 },
     azul: { id:"azul", nome:"FC Vale Azul", escNome:"Petizes", quotas:{ativa:true, valor:20}, pagamentos:{b1:{set:true,out:true,nov:true}, b2:{set:true,out:true}, b3:{set:true}}, loja:[{id:"p1", nome:"Camisola de treino", preco:15, desc:"Modelo da época", emoji:"👕"},{id:"p2", nome:"Cachecol do clube", preco:10, desc:"Azul, para os dias de jogo", emoji:"🧣"}], pessoas:[{id:"u1", nome:"Direção Vale Azul", email:"coord@exemplo.pt", tipo:"coordenador"},{id:"u2", nome:"Treinador Vale Azul", email:"treinador@exemplo.pt", tipo:"treinador"}], af:"porto", sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
@@ -825,6 +825,14 @@
   let atletas = [], jogos = [], estado = {}, jogoSel = 0;
   const clube = () => clubes[clubeAtual];
   const atl = id => atletas.find(a=>a.id===id);
+  function atletasDaPessoa(p){
+    if(!p || !clubeAtual) return [];
+    const ids = (p.atletasIds && p.atletasIds.length) ? p.atletasIds : (p.atletaId ? [p.atletaId] : []);
+    const out = [];
+    (clube().escaloes||[]).forEach(e=>(e.atletas||[]).forEach(a=>{ if(ids.includes(a.id)) out.push({a, escId:e.id, escNome:e.nome}); }));
+    return out;
+  }
+  let contaAtletasIds = null, famAtletaSel = null;
   const porNum = (x,y) => x.num - y.num;
   function iniciaEstadoAtleta(id){
     jogos.forEach(j=>{
@@ -1060,7 +1068,7 @@
     }).join("");
 
     html += `<div style="margin-top:10px;">
-      ${e.pub ? '<div class="contador" style="position:static;">✅ Convocatória publicada — as famílias já a veem.</div>' : '<div class="contador" style="position:static;">📝 Rascunho — as famílias ainda não veem esta convocatória.</div>'}
+      ${e.pub ? '<div class="contador" style="position:static;">✅ Convocatória publicada — os atletas já a veem.</div>' : '<div class="contador" style="position:static;">📝 Rascunho — os atletas ainda não veem esta convocatória.</div>'}
       ${podePublicar ? `<button class="btn ${e.pub ? "claro" : "verde"}" id="btn-publicar">${e.pub ? "↩ Voltar a rascunho" : "📣 Publicar convocatória"}</button>` : ""}
     </div></div>`;
     if(j.tipo==="torneio"){
@@ -1220,7 +1228,7 @@
       mostraMensagem(
 `🙋 *QUEM VAI AO JOGO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋
 
-Famílias, precisamos de saber quem pode ir ao jogo:
+Olá a todos, precisamos de saber quem pode ir ao jogo:
 ${j.quando}
 ${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}
 📍 ${j.local}
@@ -1649,19 +1657,19 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const j = jogos.find(x=>x.id===avisoJogo);
     let txt = "";
     if(avisoTipo==="quemvai" && j){
-      txt = `🙋 *QUEM VAI AO JOGO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
+      txt = `🙋 *QUEM VAI AO JOGO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nOlá a todos, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="quemvai"){
-      txt = `🙋 *QUEM VAI AO TREINO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
+      txt = `🙋 *QUEM VAI AO TREINO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nOlá a todos, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="lembrete" && j){
       txt = `⚽ *LEMBRETE — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* ⚽\n\nÉ já ${j.quando.toLowerCase()}: ${clube().nome} 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪`;
     } else if(avisoTipo==="lembrete"){
       txt = `🏃 *LEMBRETE — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪`;
     } else if(avisoTipo==="cancelado"){
-      txt = `🌧 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! `;
+      txt = `🌧 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🌧\n\nOlá a todos, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! `;
     } else if(avisoTipo==="alterado"){
-      txt = `🕐 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
+      txt = `🕐 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🕐\n\nOlá a todos, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
     } else {
-      txt = `📄 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
+      txt = `📄 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 📄\n\nOlá a todos, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
     }
     document.getElementById("texto-aviso").value = avisosEditados[avisoJogo+"|"+avisoTipo] !== undefined ? avisosEditados[avisoJogo+"|"+avisoTipo] : txt;
     document.getElementById("ok-aviso").textContent = "";
@@ -1722,8 +1730,8 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     {q:"Como pergunto no grupo quem vai ao jogo?", a:"Duas maneiras: no separador <b>Avisos</b>, tipo <b>«Quem vai ao jogo?»</b>; ou dentro do próprio jogo (separador Jogos), no botão <b>«Perguntar quem vai ao jogo»</b>. Respondem VAI ou NÃO VAI no grupo de WhatsApp, e marcas as respostas na secção «Respostas do grupo» do jogo.", f:"Guia da app"},
     {q:"Como adiciono um atleta novo?", a:"No separador <b>Plantel</b>, botão <b>«Adicionar atleta»</b>: nome completo, número, escalão, licença e se é guarda-redes. Para corrigir ou remover, usa <b>Editar</b> / <b>Remover</b> no cartão do atleta.", f:"Guia da app"},
     {q:"Onde planeio os treinos e a tática?", a:"No separador <b>Treinos</b> — a área dos treinadores. Tem o <b>quadro tático</b> (pinos que se arrastam no campo, formações prontas do Fut 5), o <b>plano de treino</b> (exercícios com tempos e total) e os <b>recados individuais</b> («A melhorar») para dizeres a cada atleta o que treinar.", f:"Guia da app"},
-    {q:"Quem vê o quê na app?", a:"Depende da <b>função</b>: o <b>coordenador</b> vê e gere tudo; o <b>delegado</b> gere plantel, jogos, fichas e avisos; o <b>treinador</b> tem a área dos treinos e vê plantel e jogos em leitura; a <b>família</b> só vê o seu atleta — jogos em que está convocado, desafios e badges. Na app a sério, cada pessoa entra com a sua conta e a função vem com ela.", f:"Guia da app"},
-    {q:"Como funcionam as mensalidades?", a:"É uma área <b>opcional, por clube</b>: no separador <b>Quotas</b>, o coordenador ativa a mensalidade e define o valor; o delegado vai marcando os meses pagos de cada atleta, e a família vê o estado do seu atleta na sua área. Um clube sem mensalidades deixa a área desligada e nada aparece a cobrar.", f:"App Formação"},
+    {q:"Quem vê o quê na app?", a:"Depende da <b>função</b>: o <b>coordenador</b> vê e gere tudo; o <b>delegado</b> gere plantel, jogos, fichas e avisos; o <b>treinador</b> tem a área dos treinos e vê plantel e jogos em leitura; o <b>atleta</b> só vê os seus dados — jogos em que está convocado, desafios e badges; uma conta pode juntar irmãos. Na app a sério, cada pessoa entra com a sua conta e a função vem com ela.", f:"Guia da app"},
+    {q:"Como funcionam as mensalidades?", a:"É uma área <b>opcional, por clube</b>: no separador <b>Quotas</b>, o coordenador ativa a mensalidade e define o valor; o delegado vai marcando os meses pagos de cada atleta, e o atleta vê o estado na sua área. Um clube sem mensalidades deixa a área desligada e nada aparece a cobrar.", f:"App Formação"},
     {q:"O que é a loja do clube?", a:"No separador <b>Loja</b>, o clube põe produtos à venda — caderneta, cachecóis, equipamento. Quem quer comprar toca em <b>«Quero este»</b> e a app prepara a mensagem para enviar ao clube; a venda e o pagamento tratam-se fora da app, como o clube já faz hoje.", f:"App Formação"},
     {q:"Como marco as presenças do treino?", a:"No separador <b>Treinos</b>, entrada <b>Equipa</b>: um toque por atleta marca presente ou falta, e quem respondeu «vai» ao próximo jogo já vem assinalado. Na mesma entrada, a app divide os presentes em <b>grupos equilibrados</b>. Em campo, usa o <b>modo campo</b> (em Hoje): um exercício de cada vez, com letra grande e cronómetro.", f:"App Formação"},
     {q:"Quem és tu?", quem:true, a:"Sou o assistente do clube. Respondo sobre regulamentos e sobre a app, com a fonte citada. Se não souber, digo que não consta.", f:"Guia da app"}
@@ -2239,7 +2247,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   document.getElementById("am-copiar").addEventListener("click", async ()=>{
     const t = document.getElementById("am-texto");
     try{ await navigator.clipboard.writeText(t.value); }catch(err){ t.select(); document.execCommand("copy"); }
-    document.getElementById("am-ok").textContent = "✅ Mensagem copiada — é só colar na conversa da família!";
+    document.getElementById("am-ok").textContent = "✅ Mensagem copiada — é só colar no grupo de WhatsApp!";
   });
   document.getElementById("am-wa").addEventListener("click", ()=>{
     abrirWhatsApp(document.getElementById("am-texto").value);
@@ -2353,8 +2361,9 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   function preparaAcesso(ct){
     const c = clube(); if(!c) return;
     let alvo = ct.escId || null;
-    if(ct.tipo==="familia" && ct.atletaId){
-      const e = (c.escaloes||[]).find(x=>x.atletas.some(a=>a.id===ct.atletaId));
+    const prim = (ct.atletasIds && ct.atletasIds[0]) || ct.atletaId;
+    if(ct.tipo==="familia" && prim){
+      const e = (c.escaloes||[]).find(x=>x.atletas.some(a=>a.id===prim));
       if(e) alvo = e.id;
     }
     if(alvo && c.escAtualId!==alvo){ c.escAtualId = alvo; ligaEscalao(); }
@@ -2366,8 +2375,8 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador"};
     let contas;
     if(c.pessoas && c.pessoas.length){
-      contas = c.pessoas.map(p=>({ nome:p.nome, email:p.email||"", tipo:p.tipo, atletaId:p.atletaId||null, escId:p.escId||null,
-        papel: p.tipo==="familia" ? ("Família" + (p.atletaId && atl(p.atletaId) ? " · " + atl(p.atletaId).nome : "")) : ((ROT[p.tipo]||p.tipo) + (((p.tipo==="delegado"||p.tipo==="treinador") && p.escId) ? " · " + ((c.escaloes||[]).find(e=>e.id===p.escId)||{}).nome || "" : "")) }));
+      contas = c.pessoas.map(p=>({ nome:p.nome, email:p.email||"", tipo:p.tipo, atletaId:p.atletaId||null, atletasIds:p.atletasIds||null, escId:p.escId||null,
+        papel: p.tipo==="familia" ? ("Atleta" + (()=>{ const ms = atletasDaPessoa(p); return ms.length ? " · " + ms[0].a.nome + (ms.length>1 ? " +" + (ms.length-1) : "") : ""; })()) : ((ROT[p.tipo]||p.tipo) + (((p.tipo==="delegado"||p.tipo==="treinador") && p.escId) ? " · " + ((c.escaloes||[]).find(e=>e.id===p.escId)||{}).nome || "" : "")) }));
     } else {
       contas = [ {nome:"Conta do coordenador", email:"coordenador@exemplo.pt", papel:"Coordenador", tipo:"coordenador"} ];
     }
@@ -2377,6 +2386,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     box.style.display = "block";
     box.querySelectorAll("[data-conta]").forEach(b=>b.addEventListener("click", ()=>{
       const ct = contas[+b.dataset.conta];
+      contaAtletasIds = ct.atletasIds || (ct.atletaId ? [ct.atletaId] : []);
       preparaAcesso(ct);
       if(ct.tipo==="familia"){
         const sel = document.getElementById("perfil-atleta");
@@ -2604,7 +2614,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     familia:     ["familia","loja","faq"]
   };
   const LANDING = {coordenador:"clube", adjunto:"clube", delegado:"plantel", treinador:"treinos", familia:"familia"};
-  const NOME_PERFIL = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
+  const NOME_PERFIL = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado", treinador:"Treinador", familia:"Atleta"};
   function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto" || perfilAtual.tipo==="delegado"); }
   function podeGerirLoja(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto"); }
   function podeGerirJogo(){ return !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo); }
@@ -2633,7 +2643,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       atletaId = document.getElementById("perfil-atleta").value;
       if(!atletaId) return;
     }
-    perfilAtual = {tipo, atletaId};
+    perfilAtual = {tipo, atletaId, atletasIds: tipo==="familia" ? (contaAtletasIds || (atletaId ? [atletaId] : [])) : null};
     const bp = document.getElementById("btn-perfil");
     bp.style.display = "block";
     bp.textContent = "👤 " + NOME_PERFIL[tipo] + (atletaId && atl(atletaId) ? " · " + atl(atletaId).nome.split(" ")[0] : "");
@@ -2641,7 +2651,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const tabs = semEsc ? ["clube"] : TABS_POR_PERFIL[tipo];
     document.querySelectorAll("nav button").forEach(b=>{ b.style.display = tabs.includes(b.dataset.ecra) ? "flex" : "none"; });
     document.getElementById("nav").style.display = "flex";
-    document.getElementById("fam-sel-wrap").style.display = (tipo==="coordenador" || tipo==="adjunto") ? "block" : "none";
+    document.getElementById("fam-sel-wrap").style.display = (tipo==="coordenador" || tipo==="adjunto" || (tipo==="familia" && perfilAtual.atletasIds && perfilAtual.atletasIds.length>1)) ? "block" : "none";
     document.getElementById("btn-logo").style.display = tipo==="coordenador" ? "block" : "none";
     const maf = document.getElementById("menu-af"); if(maf) maf.disabled = tipo!=="coordenador";
     if(typeof aplicaBot==="function") aplicaBot();
@@ -2651,7 +2661,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
   document.getElementById("btn-perfil").addEventListener("click", ()=>mostraLogin());
-  document.getElementById("fam-atleta").addEventListener("change", desenhaFamilia);
+  document.getElementById("fam-atleta").addEventListener("change", ()=>{ famAtletaSel = document.getElementById("fam-atleta").value; desenhaFamilia(); });
   const ESCALOES_NOMES = ["Escolinhas","Petizes","Traquinas B","Traquinas A","Benjamins B","Benjamins A","Infantis","Iniciados","Juvenis","Juniores"];
   function novoEscalao(nome){
     return { id:"e"+Date.now()+Math.floor(Math.random()*999), nome, atletas:[], jogos:[], estado:{}, jogoSel:0,
@@ -2786,30 +2796,33 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const c = clube();
     if(!c.pessoas) c.pessoas = [];
     const coord = perfilAtual && perfilAtual.tipo==="coordenador";
-    const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador", familia:"Família"};
+    const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador", familia:"Atleta"};
     const nomeEsc = id => { const e = (c.escaloes||[]).find(x=>x.id===id); return e ? e.nome : ""; };
     cont.innerHTML = `
       <p class="nota">Quem pode entrar na app deste clube e com que função. É pelo <b>email</b> que a app reconhece cada pessoa no login (Google ou ligação por email). Quem não estiver nesta lista, não entra. Só o coordenador mexe nela.</p>
       <div>${c.pessoas.map(p=>`
         <div class="cartao"><div class="atleta"><div class="num" style="font-size:13px;">${p.nome.split(" ").map(x=>x[0]).slice(0,2).join("")}</div>
-          <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${(p.tipo==="delegado"||p.tipo==="treinador") && nomeEsc(p.escId) ? " · Escalão: " + esc(nomeEsc(p.escId)) : ""}${p.tipo==="familia" && p.atletaId && atl(p.atletaId) ? " · " + esc(atl(p.atletaId).nome) : ""}</div></div>
+          <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${(p.tipo==="delegado"||p.tipo==="treinador") && nomeEsc(p.escId) ? " · Escalão: " + esc(nomeEsc(p.escId)) : ""}${p.tipo==="familia" ? " · " + atletasDaPessoa(p).map(m=>esc(m.a.nome)).join(", ") : ""}</div></div>
           ${coord ? `<button class="mini" data-pessoa-rem="${p.id}" style="margin-left:auto;">Remover</button>` : ""}
         </div></div>`).join("") || '<p class="nota">Ainda não há pessoas. Adiciona a primeira abaixo.</p>'}</div>
       ${coord ? `<div class="cartao"><div style="font-weight:800; margin-bottom:8px;">➕ Adicionar pessoa</div>
         <input type="text" id="ps-nome" placeholder="Nome (ex.: Marta Silva)">
         <input type="email" id="ps-email" placeholder="Email dessa pessoa" style="margin-top:8px;">
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <select id="ps-tipo" style="flex:1;"><option value="adjunto">Coordenador adjunto — trata dos assuntos por mim</option><option value="delegado">Delegado / Diretor</option><option value="treinador">Treinador</option><option value="familia">Família de um atleta</option><option value="coordenador">Coordenador</option></select>
-          <select id="ps-atleta" style="flex:1;">${(c.escaloes||[]).map(e=>e.atletas.map(a=>`<option value="${a.id}">${esc(e.nome)} · ${a.num} — ${esc(a.nome)}</option>`).join("")).join("")}</select>
+          <select id="ps-tipo" style="flex:1;"><option value="adjunto">Coordenador adjunto — trata dos assuntos por mim</option><option value="delegado">Delegado / Diretor</option><option value="treinador">Treinador</option><option value="familia">Atleta</option><option value="coordenador">Coordenador</option></select>
+          <div id="ps-atletas-box" style="flex:1; display:none; max-height:128px; overflow:auto; border:1px solid var(--linha); border-radius:12px; padding:8px;">
+            <div class="det" style="margin-bottom:4px;">Atletas desta conta — pode ser mais do que um (irmãos):</div>
+            ${(c.escaloes||[]).map(e=>e.atletas.map(a=>`<label style="display:block; font-size:13.5px; padding:2px 0;"><input type="checkbox" class="ps-atl" value="${a.id}"> ${esc(e.nome)} · ${a.num} — ${esc(a.nome)}</label>`).join("")).join("") || '<span class="det">Ainda não há atletas.</span>'}
+          </div>
           <select id="ps-esc" style="flex:1;">${(c.escaloes||[]).map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join("")}</select>
         </div>
-        <p class="det" style="margin-top:6px;">O atleta só conta se a função for Família; o escalão só conta para Delegado e Treinador — cada um só entra no seu escalão. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
+        <p class="det" style="margin-top:6px;">Os atletas só contam se a função for Atleta; o escalão só conta para Delegado e Treinador — cada um só entra no seu escalão. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
         <button class="btn verde" id="ps-add" style="margin-top:10px;">Adicionar pessoa</button></div>` : `<p class="nota">Só o coordenador pode adicionar ou remover pessoas.</p>`}`;
     if(coord){
       const tipoSel = document.getElementById("ps-tipo");
       const atuaPs = ()=>{
         const t = tipoSel.value;
-        document.getElementById("ps-atleta").style.display = t==="familia" ? "block" : "none";
+        document.getElementById("ps-atletas-box").style.display = t==="familia" ? "block" : "none";
         document.getElementById("ps-esc").style.display = (t==="delegado"||t==="treinador") ? "block" : "none";
       };
       tipoSel.addEventListener("change", atuaPs); atuaPs();
@@ -2819,7 +2832,9 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         const tipo = document.getElementById("ps-tipo").value;
         if(!nome || !email.includes("@")){ alert("Indica o nome e um email válido."); return; }
         if(c.pessoas.some(p=>(p.email||"").toLowerCase()===email.toLowerCase())){ alert("Esse email já está na lista."); return; }
-        c.pessoas.push({id:"u"+Date.now(), nome, email, tipo, atletaId: tipo==="familia" ? document.getElementById("ps-atleta").value : null, escId: (tipo==="delegado"||tipo==="treinador") ? (document.getElementById("ps-esc")||{}).value || null : null});
+        const atletasIdsSel = tipo==="familia" ? [...document.querySelectorAll(".ps-atl:checked")].map(x=>x.value) : [];
+        if(tipo==="familia" && !atletasIdsSel.length){ alert("Escolhe pelo menos um atleta para a conta de atleta."); return; }
+        c.pessoas.push({id:"u"+Date.now(), nome, email, tipo, atletaId: atletasIdsSel[0] || null, atletasIds: atletasIdsSel, escId: (tipo==="delegado"||tipo==="treinador") ? (document.getElementById("ps-esc")||{}).value || null : null});
         desenhaPessoas();
       });
       cont.querySelectorAll("[data-pessoa-rem]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2930,7 +2945,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     cont.querySelectorAll("[data-loja-pedir]").forEach(b=>b.addEventListener("click", ()=>{
       const p = c.loja.find(x=>x.id===b.dataset.lojaPedir);
       const quem = (perfilAtual && perfilAtual.tipo==="familia" && perfilAtual.atletaId) ? atl(perfilAtual.atletaId) : null;
-      const txt = `Olá! Da loja do ${c.nome}: quero *${p.nome}* (${fmtE(p.preco)}).${quem ? " Sou da família do " + quem.nome + " (" + quem.esc + ")." : ""} Como fazemos? Obrigado!`;
+      const txt = `Olá! Da loja do ${c.nome}: quero *${p.nome}* (${fmtE(p.preco)}).${quem ? " Atleta: " + quem.nome + " (" + quem.esc + ")." : ""} Como fazemos? Obrigado!`;
       const box = document.getElementById("lj-msg");
       box.innerHTML = `<div class="cartao"><div style="font-weight:800; margin-bottom:6px;">Mensagem pronta:</div><textarea id="lj-texto" rows="4">${txt}</textarea>
       <div style="display:flex; gap:8px; margin-top:8px;"><button class="btn verde" id="lj-copiar" style="flex:1;">📋 Copiar</button><button class="btn whats" id="lj-wa" style="flex:1;">Abrir na app do WhatsApp</button></div></div>`;
@@ -2943,7 +2958,16 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const cont = document.getElementById("familia-conteudo");
     if(!cont || !clubeAtual) return;
     let a = null;
-    if(perfilAtual && perfilAtual.tipo==="familia") a = atl(perfilAtual.atletaId);
+    if(perfilAtual && perfilAtual.tipo==="familia"){
+      const meus = atletasDaPessoa(perfilAtual);
+      if(!meus.length){ cont.innerHTML = '<p class="nota">Esta conta ainda não tem atletas associados. Fala com o coordenador.</p>'; return; }
+      if(!famAtletaSel || !meus.some(m=>m.a.id===famAtletaSel)) famAtletaSel = meus[0].a.id;
+      const escSel = meus.find(m=>m.a.id===famAtletaSel).escId;
+      if(clube().escAtualId !== escSel){ clube().escAtualId = escSel; ligaEscalao(); }
+      const selF = document.getElementById("fam-atleta");
+      if(selF){ selF.innerHTML = meus.map(m=>`<option value="${m.a.id}">${m.a.num} — ${esc(m.a.nome)} (${esc(m.escNome)})</option>`).join(""); selF.value = famAtletaSel; }
+      a = atl(famAtletaSel);
+    }
     else { const sel = document.getElementById("fam-atleta"); a = atl(sel ? sel.value : null) || atletas[0]; }
     if(!a){ cont.innerHTML = '<p class="nota">Sem atletas neste clube.</p>'; return; }
     const bs = badgesDe(a.id);
@@ -2971,17 +2995,17 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
           <button class="vai ${ep.rsvp[a.id]==="vai"?"on":""}" data-fam-rsvp="vai">Vai</button>
           <button class="nao ${ep.rsvp[a.id]==="nao"?"on":""}" data-fam-rsvp="nao">Não vai</button>
         </div>
-        <div class="det" style="margin-top:6px;">A vossa resposta fica registada e a equipa técnica vê logo — sem precisarem de responder no WhatsApp.</div></div>`
+        <div class="det" style="margin-top:6px;">A resposta fica registada e a equipa técnica vê logo — sem ser preciso responder no WhatsApp.</div></div>`
       : '<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem jogos marcados para já. Quando houver, aparecem aqui.</div></div>'}
       ${qAtiva ? `<h3 class="subtitulo">💶 Mensalidade</h3>
       <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(escAtualObj().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
-      <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, falem com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
+      <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, fala com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
       <h3 class="subtitulo">🏃 Treinos e desafios</h3>
-      <p class="nota" style="margin-top:0;">É aqui que chegam os desafios que o treinador passa ao ${esc(primeiro)} para treinar em casa. Quando estiver feito, marquem abaixo — ganha badges e o treinador vê logo. 🏅</p>
+      <p class="nota" style="margin-top:0;">É aqui que chegam os desafios que o treinador passa ao ${esc(primeiro)} para treinar em casa. Quando estiver feito, basta marcar abaixo — ganha badges e o treinador vê logo. 🏅</p>
       <div id="fam-celeb"></div>
       ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Quando o treinador lançar um, aparece aqui.</p>'}
       ${feitos.length ? `<p class="nota">✅ Já completou ${feitos.length} desafio${feitos.length>1?"s":""}: ${feitos.map(d=>d.skill).join(", ")}.</p>` : ""}
-      <p class="nota">Esta é a vista da família: só o seu atleta. Nada de outros atletas, contactos ou documentos.</p>`;
+      <p class="nota">Esta é a vista do atleta: cada conta só vê os seus atletas. Nada de outros atletas, contactos ou documentos.</p>`;
     cont.querySelectorAll("[data-fam-rsvp]").forEach(b=>b.addEventListener("click", ()=>{
       if(!ep) return;
       const v = b.dataset.famRsvp;
