@@ -1035,7 +1035,7 @@
     const bq = document.getElementById("btn-quemvai");
     if(bq) bq.addEventListener("click", ()=>{
       mostraMensagem(
-`🙋 *QUEM VAI AO JOGO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋
+`🙋 *QUEM VAI AO JOGO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋
 
 Famílias, precisamos de saber quem pode ir ao jogo:
 ${j.quando}
@@ -1049,7 +1049,7 @@ Respondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigad
     if(bm) bm.addEventListener("click", ()=>{
       const lista = [...e.conv].map(id=>atl(id)).sort(porNum).map(a=>`${a.num} – ${a.nome}`).join("\n");
       mostraMensagem(
-`⚽ *JOGO — ${(clube().escNome||"Petizes").toUpperCase()}* ⚽
+`⚽ *JOGO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* ⚽
 
 ${j.quando}
 ${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}
@@ -1210,7 +1210,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const tipo = document.getElementById("j-tipo").value;
     const id = jogos.reduce((mx,j)=>Math.max(mx,j.id),0) + 1;
     jogos.push({ id, tipo,
-      comp: tipo==="encontro" ? "Encontro Mensal de " + (clube().escNome||"Petizes") : "Torneio — " + (clube().escNome||"Petizes"),
+      comp: tipo==="encontro" ? "Encontro Mensal de " + ((clube()||{}).escNome||"Petizes") : "Torneio — " + ((clube()||{}).escNome||"Petizes"),
       jornada:"—", numJogo:"—", quando, adv,
       casa: document.getElementById("j-casa").value==="1",
       local: document.getElementById("j-local").value.trim() || "—",
@@ -1248,24 +1248,24 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const j = jogos.find(x=>x.id===avisoJogo);
     let txt = "";
     if(avisoTipo==="quemvai" && j){
-      txt = `🙋 *QUEM VAI AO JOGO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
+      txt = `🙋 *QUEM VAI AO JOGO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="quemvai"){
-      txt = `🙋 *QUEM VAI AO TREINO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
+      txt = `🙋 *QUEM VAI AO TREINO? — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="lembrete" && j){
-      txt = `⚽ *LEMBRETE — ${(clube().escNome||"Petizes").toUpperCase()}* ⚽\n\nÉ já ${j.quando.toLowerCase()}: ${clube().nome} 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪`;
+      txt = `⚽ *LEMBRETE — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* ⚽\n\nÉ já ${j.quando.toLowerCase()}: ${clube().nome} 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪`;
     } else if(avisoTipo==="lembrete"){
-      txt = `🏃 *LEMBRETE — ${(clube().escNome||"Petizes").toUpperCase()}* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪`;
+      txt = `🏃 *LEMBRETE — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪`;
     } else if(avisoTipo==="cancelado"){
-      txt = `🌧 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! `;
+      txt = `🌧 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! `;
     } else if(avisoTipo==="alterado"){
-      txt = `🕐 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
+      txt = `🕐 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
     } else {
-      txt = `📄 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
+      txt = `📄 *AVISO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
     }
     document.getElementById("texto-aviso").value = avisosEditados[avisoJogo+"|"+avisoTipo] !== undefined ? avisosEditados[avisoJogo+"|"+avisoTipo] : txt;
     document.getElementById("ok-aviso").textContent = "";
   }
-  geraAviso();
+  if(clubeAtual) geraAviso();
   document.getElementById("texto-aviso").addEventListener("input", e=>{ avisosEditados[avisoJogo+"|"+avisoTipo] = e.target.value; });
   document.getElementById("btn-copiar-aviso").addEventListener("click", async ()=>{
     const t = document.getElementById("texto-aviso");
@@ -1619,7 +1619,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const data = document.getElementById("pl-data").value;
     const obj = document.getElementById("pl-objetivo").value.trim();
     const total = exercicios.reduce((s,x)=>s+(+x.dur||0), 0);
-    const txt = `🏃 *PLANO DE TREINO — ${(clube().escNome||"Petizes").toUpperCase()}*\n${data}\n${obj?"Objetivo: "+obj+"\n":""}\n` +
+    const txt = `🏃 *PLANO DE TREINO — ${((clube()||{}).escNome||"Petizes").toUpperCase()}*\n${data}\n${obj?"Objetivo: "+obj+"\n":""}\n` +
       exercicios.map((x,i)=>`${i+1}. *${x.nome||"Exercício"}* — ${x.dur} min\n${x.desc}`).join("\n\n") +
       `\n\nTotal: ${total} min`;
     try{ await navigator.clipboard.writeText(txt); }catch(err){
