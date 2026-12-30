@@ -440,6 +440,10 @@
   </section>
 
   <section id="ecra-plantel" class="ecra">
+    <div class="cartao" id="esc-switch" style="display:none; padding:10px 12px; margin-bottom:10px;">
+      <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Escalão que estás a ver</label>
+      <select id="sel-escalao-plantel" style="margin-top:4px;"></select>
+    </div>
     <h2 class="titulo" id="plantel-titulo">Plantel</h2>
     <button class="btn verde" id="btn-novo-atleta" style="margin:0 0 10px;">＋ Adicionar atleta</button>
     <div class="cartao form" id="form-atleta">
@@ -835,12 +839,21 @@
       document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
       document.getElementById("ecra-"+b.dataset.ecra).classList.add("ativo");
       window.scrollTo(0,0);
+      if(b.dataset.ecra==="plantel" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
     });
   });
 
   // ============ Plantel: lista + manutenção ============
   let editId = null;
   function desenhaPlantel(){
+    const sw = document.getElementById("esc-switch");
+    if(sw){
+      const c = clube();
+      const perf = (typeof perfilAtual !== "undefined") ? perfilAtual : null;
+      const podeTrocar = !!perf && (perf.tipo==="coordenador" || perf.tipo==="adjunto") && c && (c.escaloes||[]).length > 1;
+      sw.style.display = podeTrocar ? "block" : "none";
+      if(podeTrocar) document.getElementById("sel-escalao-plantel").innerHTML = c.escaloes.map(e=>`<option value="${e.id}" ${e.id===c.escAtualId ? "selected" : ""}>${esc(e.nome)}</option>`).join("");
+    }
     const podeEd = (typeof podeEditarPlantel==="function") ? podeEditarPlantel() : false;
     document.getElementById("btn-novo-atleta").style.display = podeEd ? "block" : "none";
     if(!podeEd) fechaForm();
@@ -887,6 +900,7 @@
     document.getElementById("form-atleta").classList.remove("aberto");
   }
   document.getElementById("btn-novo-atleta").addEventListener("click", ()=>abreForm(null));
+  document.getElementById("sel-escalao-plantel").addEventListener("change", (ev)=>{ if(typeof mudaEscalao==="function") mudaEscalao(ev.target.value); });
   document.getElementById("f-cancelar").addEventListener("click", fechaForm);
   function desenhaStaff(){
     if(!clubeAtual || !escAtualObj()) return;
@@ -2525,6 +2539,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
     document.getElementById("ecra-"+ecra).classList.add("ativo");
     window.scrollTo(0,0);
+    if(ecra==="plantel" && typeof desenhaPlantel==="function" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
   }
   function preencheSelectsAtletas(){
     const opts = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("");
