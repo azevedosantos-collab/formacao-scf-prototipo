@@ -90,7 +90,7 @@
   .chip{ border:1.5px solid #b9cdc1; background:#fff; color:var(--cinz); border-radius:999px; padding:9px 13px; font-size:13px; font-weight:700; cursor:pointer; min-height:40px; }
   .chip.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
   select{ width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; margin-bottom:10px; background:#fff; min-height:48px; }
-  input[type="search"], input[type="text"], input[type="number"]{ width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; background:#fff; }
+  input[type="search"], input[type="text"], input[type="number"], input[type="email"], input[type="password"]{ width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; background:#fff; }
   .form{ display:none; }
   .form.aberto{ display:block; }
   .form label{ display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px; }
@@ -275,6 +275,7 @@
     #ficha-print .linhas{ margin-top:10px; line-height:2.1; font-size:12px; }
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <header>
@@ -317,8 +318,6 @@
     <div class="cartao" id="criar-wrap" style="display:none;">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin-bottom:4px;">Nome do clube</label>
       <input type="text" id="novo-nome" placeholder="Ex.: Clube de Futebol Os Unidos">
-      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px;">Escalão principal</label>
-      <select id="novo-esc"><option>Petizes</option><option>Escolinhas</option><option>Traquinas B</option><option>Traquinas A</option><option>Benjamins B</option><option>Benjamins A</option><option>Infantis</option><option>Iniciados</option><option>Juvenis</option><option>Juniores</option></select>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px;">Associação de Futebol <span style="font-weight:400; color:var(--cinz);">— as regras de jogo são as desta associação</span></label>
       <select id="novo-af"></select>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Logotipo do clube <span style="font-weight:400; color:var(--cinz);">(opcional)</span></label>
@@ -435,6 +434,11 @@
   </section>
 
   <!-- PLANTEL -->
+  <section id="ecra-clube" class="ecra">
+    <h2 class="titulo">🏢 O teu clube</h2>
+    <div id="clube-conteudo"></div>
+  </section>
+
   <section id="ecra-plantel" class="ecra">
     <h2 class="titulo" id="plantel-titulo">Plantel</h2>
     <button class="btn verde" id="btn-novo-atleta" style="margin:0 0 10px;">＋ Adicionar atleta</button>
@@ -467,7 +471,7 @@
       <input type="text" id="st-estagiario" placeholder="Nome do treinador estagiário">
       <button class="btn verde" id="btn-staff">Guardar equipa técnica</button>
       <div class="ok" id="ok-staff"></div>
-      <p class="nota" id="staff-nota" style="display:none; margin-bottom:0;">Só leitura no teu perfil — a equipa técnica é definida pelo coordenador.</p>
+      <p class="nota" id="staff-nota" style="display:none; margin-bottom:0;">A equipa técnica de cada escalão é definida pelo coordenador, no separador Clube.</p>
     </div>
     <p class="nota">A manutenção faz-se aqui: <b>adicionar</b> (botão acima), <b>editar</b> e <b>remover</b> (botões em cada atleta). Nome completo e n.º de licença são os dados que a ficha oficial pede. Nas mensagens usa-se sempre nome e apelido: há dois Bernardos e dois Lourenços. Sem fotografias — só nome e número, como decidido. <i>No protótipo, as alterações vivem só nesta sessão; na app a sério ficam guardadas.</i></p>
   </section>
@@ -477,6 +481,9 @@
     <button class="btn claro" id="btn-voltar-treinos" style="display:none; margin-bottom:10px;">← Voltar à área do treinador</button>
     <h2 class="titulo">Jogos — toca num jogo para o preparar</h2>
     <button class="btn verde" id="btn-novo-jogo" style="display:none; margin-bottom:10px;">＋ Novo jogo</button>
+    <button class="btn claro" id="btn-importar-cal" style="display:none; margin-bottom:10px;">📄 Importar calendário (PDF ou texto)</button>
+    <input type="file" id="cal-file" accept="application/pdf,.pdf,.txt,.csv" style="display:none;">
+    <div class="cartao" id="cal-previa" style="display:none; margin-bottom:10px;"></div>
     <div class="cartao form" id="form-jogo" style="display:none;">
       <div style="font-weight:800; color:var(--verde-esc);">Novo jogo</div>
       <label>Adversário *</label>
@@ -700,6 +707,7 @@
 </div>
 
 <nav id="nav" style="display:none;">
+  <button data-ecra="clube"><span class="ico">🏢</span>Clube</button>
   <button data-ecra="plantel" class="ativo"><span class="ico">👥</span>Plantel</button>
   <button data-ecra="jogos"><span class="ico">📅</span>Jogos</button>
   <button data-ecra="avisos"><span class="ico">📢</span>Avisos</button>
@@ -792,6 +800,19 @@
     {id:"d1", atletaId:"b4", skill:"Passe", tarefa:"Passes contra a parede, alternando os pés", feito:true}
   ];
 
+  // Estrutura por escalões: plantel, jogos, equipa técnica e quotas vivem dentro de cada escalão.
+  Object.values(clubes).forEach(c=>{
+    if(!c.escaloes){
+      c.escaloes = [{ id:"e1", nome: c.escNome||"Petizes", atletas: c.atletas||[], jogos: c.jogos||[], estado: c.estado||{}, jogoSel: c.jogoSel||0,
+        staff: c.staff||{delegado:"", dp:"", treinador:"", estagiario:""}, presencas: c.presencas||null, desafios: c.desafios||[],
+        quotas: c.quotas||{ativa:false, valor:0}, pagamentos: c.pagamentos||{}, diretorId: null }];
+      c.escAtualId = "e1";
+    }
+  });
+  if(clubes.scf){ clubes.scf.escaloes[0].diretorId = "u2";
+    (clubes.scf.pessoas||[]).forEach(p=>{ if(p.id==="u2" || p.id==="u3") p.escId = "e1"; }); }
+  if(clubes.azul){ (clubes.azul.pessoas||[]).forEach(p=>{ if(p.tipo==="treinador") p.escId = "e1"; }); }
+
   let clubeAtual = null;
   let atletas = [], jogos = [], estado = {}, jogoSel = 0;
   const clube = () => clubes[clubeAtual];
@@ -868,11 +889,11 @@
   document.getElementById("btn-novo-atleta").addEventListener("click", ()=>abreForm(null));
   document.getElementById("f-cancelar").addEventListener("click", fechaForm);
   function desenhaStaff(){
-    if(!clubeAtual) return;
-    const s = clube().staff;
+    if(!clubeAtual || !escAtualObj()) return;
+    const s = escAtualObj().staff || {};
     const poe = (id, val) => { document.getElementById(id).value = (val && val !== "—") ? val : ""; };
     poe("st-delegado", s.delegado); poe("st-dp", s.dp); poe("st-treinador", s.treinador); poe("st-estagiario", s.estagiario);
-    const pode = !!perfilAtual && perfilAtual.tipo === "coordenador";
+    const pode = false;
     ["st-delegado", "st-dp", "st-treinador", "st-estagiario"].forEach(id => { document.getElementById(id).disabled = !pode; });
     document.getElementById("btn-staff").style.display = pode ? "block" : "none";
     document.getElementById("staff-nota").style.display = pode ? "none" : "block";
@@ -880,7 +901,7 @@
   }
   document.getElementById("btn-staff").addEventListener("click", ()=>{
     const v = id => document.getElementById(id).value.trim() || "—";
-    clube().staff = { delegado: v("st-delegado"), dp: v("st-dp"), treinador: v("st-treinador"), estagiario: v("st-estagiario") };
+    escAtualObj().staff = { delegado: v("st-delegado"), dp: v("st-dp"), treinador: v("st-treinador"), estagiario: v("st-estagiario") };
     document.getElementById("ok-staff").textContent = "✅ Equipa técnica guardada — a ficha de jogo já usa estes nomes.";
     desenhaJogos();
   });
@@ -909,6 +930,8 @@
   function desenhaJogos(){
     const bnJ = document.getElementById("btn-novo-jogo");
     if(bnJ) bnJ.style.display = (typeof podeEditarPlantel==="function" && podeEditarPlantel()) ? "block" : "none";
+    const bnI = document.getElementById("btn-importar-cal");
+    if(bnI) bnI.style.display = (typeof podeGerirJogo==="function" && podeGerirJogo()) ? "block" : "none";
     document.getElementById("lista-jogos").innerHTML = jogos.map(j=>`
       <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
         <div class="quando">${j.quando}</div>
@@ -1203,10 +1226,10 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       <table><tr><th>Função</th><th>N.º</th><th>Nome completo</th><th>Licença</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr>${linhas}</table>
       <div class="cab"><b>Capitão:</b> ${cap ? "N.º "+cap.num+" — "+cap.nome : "—"} &nbsp;&nbsp; <b>Sub-capitão:</b> ${sub ? "N.º "+sub.num+" — "+sub.nome : "—"}</div>
       <table><tr><th>Banco</th><th>Nome</th><th>N.º documento</th></tr>
-      <tr><td>Delegado</td><td>${esc(clube().staff.delegado)}</td><td></td></tr>
-      <tr><td>Diretor Pedagógico</td><td>${esc(clube().staff.dp)}</td><td></td></tr>
-      <tr><td>Treinador</td><td>${esc(clube().staff.treinador)}</td><td></td></tr>
-      <tr><td>Treinador Estagiário</td><td>${esc(clube().staff.estagiario)}</td><td></td></tr></table>
+      <tr><td>Delegado</td><td>${esc(escAtualObj().staff.delegado)}</td><td></td></tr>
+      <tr><td>Diretor Pedagógico</td><td>${esc(escAtualObj().staff.dp)}</td><td></td></tr>
+      <tr><td>Treinador</td><td>${esc(escAtualObj().staff.treinador)}</td><td></td></tr>
+      <tr><td>Treinador Estagiário</td><td>${esc(escAtualObj().staff.estagiario)}</td><td></td></tr></table>
       <div class="linhas">Resultado final: ______ — ______<br>
       Jogadores/agentes expulsos: ______________________________________________<br>
       Observações do delegado: __________________________________________________<br>
@@ -1361,6 +1384,130 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   }
 
   desenhaJogos(); desenhaEspaco();
+
+  // ============ Importar calendário (PDF/texto) ============
+  let calImportados = [];
+  function normTxt(s){ return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+  const SUB_PARA_ESC = {5:"Petizes",6:"Petizes",7:"Petizes",8:"Traquinas B",9:"Traquinas A",10:"Benjamins B",11:"Benjamins A",12:"Infantis",13:"Infantis",14:"Iniciados",15:"Iniciados",16:"Juvenis",17:"Juvenis",18:"Juniores",19:"Juniores"};
+  function escDaLinha(linha){
+    const l = normTxt(linha);
+    for(const n of ESCALOES_NOMES){ if(l.includes(normTxt(n))) return n; }
+    const m = l.match(/sub[ -]?(\d{1,2})/); if(m && SUB_PARA_ESC[m[1]]) return SUB_PARA_ESC[m[1]];
+    const j = l.match(/juniores?\s+([a-g])\b/);
+    if(j) return {g:"Petizes",f:"Traquinas B",e:"Benjamins B",d:"Infantis",c:"Iniciados",b:"Juvenis",a:"Juniores"}[j[1]] || null;
+    return null;
+  }
+  function analisaCalendario(texto){
+    const c = clube(); const meuNome = normTxt(c ? c.nome : "");
+    let escCtx = (c && c.escNome) || "Petizes";
+    const jogos = []; const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+    for(const bruta of texto.split(/\r?\n/)){
+      const linha = bruta.trim(); if(!linha) continue;
+      const temData = /\d{1,2}[\/-]\d{1,2}([\/-]\d{2,4})?/.test(linha);
+      const escNovo = escDaLinha(linha);
+      if(escNovo && !temData){ escCtx = escNovo; continue; }
+      if(escNovo && temData && linha.length < 42) escCtx = escNovo;
+      const md = linha.match(/(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?/);
+      if(!md) continue;
+      const mh = linha.match(/(\d{1,2})[:h](\d{2})/);
+      const dd = md[1].padStart(2,"0"), mm = md[2].padStart(2,"0");
+      const ano = md[3] ? (md[3].length===2 ? "20"+md[3] : md[3]) : "2027";
+      const hora = mh ? mh[1].padStart(2,"0")+":"+mh[2] : "14:00";
+      let resto = linha.slice((md.index||0) + md[0].length);
+      if(mh && (mh.index||0) > (md.index||0)) resto = linha.slice((mh.index||0) + mh[0].length);
+      resto = resto.replace(/^[\s\-–—|·]+/, "").trim();
+      const partes = resto.split(/\s+[-–—]\s+|\s+vs\.?\s+/i).map(s=>s.trim()).filter(Boolean);
+      if(!partes.length) continue;
+      let adv, casa = true, local = "", incerto = false;
+      if(partes.length >= 2){
+        const e1 = partes[0], e2 = partes[1];
+        const eMeu = (x)=>{ const nx = normTxt(x); return !!nx && !!meuNome && (nx.includes(meuNome) || meuNome.includes(nx)); };
+        if(eMeu(e1)){ adv = e2; casa = true; }
+        else if(eMeu(e2)){ adv = e1; casa = false; }
+        else { adv = e2; casa = true; incerto = true; }
+        if(partes.length >= 3) local = partes.slice(2).join(" - ");
+      } else { adv = partes[0]; incerto = true; }
+      if(!adv || adv.length < 2) continue;
+      const dt = new Date(+ano, +mm-1, +dd);
+      const quando = DIAS[dt.getDay()] + ", " + dd + "/" + mm + "/" + ano + " · " + hora.replace(":", "h");
+      const [hh, mi] = hora.split(":").map(Number);
+      const concDt = new Date(+ano, +mm-1, +dd, hh, mi - 45);
+      const conc = String(concDt.getHours()).padStart(2,"0") + "h" + String(concDt.getMinutes()).padStart(2,"0");
+      jogos.push({ escNome: escCtx, incerto, jogo: { id:"imp"+Date.now()+jogos.length+Math.floor(Math.random()*999), tipo:"torneio", comp:"Calendário importado", jornada:"—", numJogo:"—", quando, adv, casa, local: local || "Campo a definir", conc } });
+    }
+    return jogos;
+  }
+  function mostraPreviaCal(){
+    const box = document.getElementById("cal-previa");
+    if(!calImportados.length){
+      box.style.display = "block";
+      box.innerHTML = "<b>Não encontrei jogos legíveis neste ficheiro.</b><div class='det' style='margin-top:4px;'>As linhas precisam de data (dd/mm/aaaa), hora e as duas equipas. Se o PDF for uma imagem digitalizada, a app não consegue ler o texto.</div>";
+      return;
+    }
+    const c = clube(); const grupos = {};
+    calImportados.forEach(x=>{ (grupos[x.escNome] = grupos[x.escNome]||[]).push(x); });
+    box.innerHTML = `<div style="font-weight:800;">📄 Calendário lido — ${calImportados.length} jogos</div>` +
+      Object.entries(grupos).map(([nome, lista])=>{
+        const existe = (c.escaloes||[]).some(e=>e.nome===nome);
+        return `<div style="margin-top:8px;"><b>${esc(nome)}</b> — ${lista.length} jogos${existe ? "" : " · <i>escalão ainda não existe — será criado</i>"}<br><span class="det">${lista.map(x=>esc(x.jogo.quando) + " — " + esc(x.jogo.adv) + (x.incerto ? " ⚠ (confirma: não identifiquei o teu clube nesta linha)" : "")).join("<br>")}</span></div>`;
+      }).join("") +
+      `<button class="btn verde" id="btn-cal-confirmar" style="margin-top:10px;">✅ Criar o calendário</button>
+       <button class="btn claro" id="btn-cal-cancelar" style="margin-top:6px;">Cancelar</button>`;
+    box.style.display = "block";
+    document.getElementById("btn-cal-cancelar").addEventListener("click", ()=>{ calImportados = []; box.style.display = "none"; });
+    document.getElementById("btn-cal-confirmar").addEventListener("click", confirmaCal);
+  }
+  function confirmaCal(){
+    const c = clube(); const coord = !!perfilAtual && perfilAtual.tipo==="coordenador";
+    let criados = 0; const escNovos = [], ignorados = [];
+    const porEsc = {};
+    calImportados.forEach(x=>{ (porEsc[x.escNome] = porEsc[x.escNome]||[]).push(x.jogo); });
+    Object.entries(porEsc).forEach(([nome, lista])=>{
+      let e = (c.escaloes||[]).find(x=>x.nome===nome);
+      if(!e){
+        if(!coord){ ignorados.push(nome); return; }
+        e = novoEscalao(nome); c.escaloes.push(e); escNovos.push(nome);
+      }
+      lista.forEach(j=>{ if(!e.jogos.some(x=>x.quando===j.quando && x.adv===j.adv)){ e.jogos.push(j); criados++; } });
+    });
+    calImportados = [];
+    ligaEscalao(); desenhaJogos(); desenhaEspaco(); if(typeof desenhaClube==="function") desenhaClube();
+    const box = document.getElementById("cal-previa");
+    box.style.display = "block";
+    box.innerHTML = `<b>✅ Calendário criado:</b> ${criados} jogos adicionados.${escNovos.length ? " Escalões criados: " + escNovos.map(esc).join(", ") + "." : ""}${ignorados.length ? " Sem permissão para criar escalões: " + ignorados.map(esc).join(", ") + " (pede ao coordenador)." : ""} Jogos repetidos foram ignorados.`;
+  }
+  async function leFicheiroCal(file){
+    const box = document.getElementById("cal-previa");
+    box.style.display = "block"; box.innerHTML = "⏳ A ler o ficheiro…";
+    try {
+      let texto = "";
+      if(file.type === "application/pdf" || /\.pdf$/i.test(file.name)){
+        if(!window.pdfjsLib) throw new Error("sem leitor de PDF");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+        for(let p=1; p<=pdf.numPages; p++){
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          const linhas = {};
+          tc.items.forEach(it=>{ const y = Math.round(it.transform[5]); (linhas[y] = linhas[y]||[]).push(it.str); });
+          Object.keys(linhas).sort((a,b)=>b-a).forEach(y=>{ texto += linhas[y].join(" ") + "\n"; });
+        }
+      } else {
+        texto = await file.text();
+      }
+      calImportados = analisaCalendario(texto);
+      mostraPreviaCal();
+    } catch(e){
+      box.innerHTML = "<b>Não consegui ler este ficheiro.</b><div class='det' style='margin-top:4px;'>Para PDF é preciso internet (o leitor de PDF carrega da rede no protótipo). Em alternativa, importa o calendário em .txt ou .csv.</div>";
+    }
+  }
+  const btnImp = document.getElementById("btn-importar-cal");
+  if(btnImp) btnImp.addEventListener("click", ()=>document.getElementById("cal-file").click());
+  const calFile = document.getElementById("cal-file");
+  if(calFile) calFile.addEventListener("change", ()=>{ if(calFile.files[0]) leFicheiroCal(calFile.files[0]); calFile.value = ""; });
+  window.FormacaoCal = { analisa: analisaCalendario, previa: mostraPreviaCal, confirma: confirmaCal, setImp: v=>{ calImportados = v; } };
+
   const btnNJ = document.getElementById("btn-novo-jogo");
   if(btnNJ) btnNJ.addEventListener("click", ()=>{
     const f = document.getElementById("form-jogo");
@@ -1667,7 +1814,8 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function desenhaPresencas(){
     const cont = document.getElementById("pres-conteudo");
     if(!cont || !clubeAtual) return;
-    const c = clube();
+    const c = escAtualObj();
+    if(!c) return;
     if(!c.presencas){
       c.presencas = {};
       const prox = jogos[0] || null; const ep = prox ? estado[prox.id] : null;
@@ -1684,7 +1832,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function desenhaGrupos(){
     const cont = document.getElementById("grupos-conteudo");
     if(!cont || !clubeAtual) return;
-    const presentes = atletas.filter(a=>(clube().presencas||{})[a.id]);
+    const presentes = atletas.filter(a=>(escAtualObj().presencas||{})[a.id]);
     cont.innerHTML = `
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <label style="font-size:13px; font-weight:700;">Nº de grupos:</label>
@@ -1994,10 +2142,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.getElementById("am-ok").textContent = "";
     z.scrollIntoView({behavior:"smooth"});
     if(clubeAtual){
-      if(!clube().desafios) clube().desafios = [];
-      const jaExiste = tarefa && clube().desafios.some(d=>d.atletaId===a.id && d.skill===(skillSel || "Desafio livre") && d.tarefa===tarefa && !d.feito);
+      if(!escAtualObj().desafios) escAtualObj().desafios = [];
+      const jaExiste = tarefa && escAtualObj().desafios.some(d=>d.atletaId===a.id && d.skill===(skillSel || "Desafio livre") && d.tarefa===tarefa && !d.feito);
       if(tarefa && !jaExiste){
-        clube().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: skillSel || "Desafio livre", tarefa: tarefa, feito:false});
+        escAtualObj().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: skillSel || "Desafio livre", tarefa: tarefa, feito:false});
         if(typeof desenhaDesafios==="function") desenhaDesafios();
       }
     }
@@ -2045,22 +2193,38 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     preencheAF();
     const sel = document.getElementById("sel-clube");
     const anterior = sel.value;
-    sel.innerHTML = Object.values(clubes).map(c=>`<option value="${c.id}">${c.nome} — Petizes · ${c.atletas.length} atletas · ${c.jogos.length} jogos</option>`).join("");
+    sel.innerHTML = Object.values(clubes).map(c=>`<option value="${c.id}">${c.nome} — ${(c.escaloes||[]).length} escalões · código ${c.codigo}</option>`).join("");
     if(anterior && clubes[anterior]) sel.value = anterior;
   }
+  function escAtualObj(){
+    const c = clube(); if(!c) return null;
+    return (c.escaloes||[]).find(e=>e.id===c.escAtualId) || (c.escaloes||[])[0] || null;
+  }
+  function ligaEscalao(){
+    const c = clube(), e = escAtualObj(); if(!c) return;
+    if(!e){ atletas = []; jogos = []; estado = {}; jogoSel = 0; return; }
+    c.escNome = e.nome;
+    if(!e.estado) e.estado = {};
+    if(!e.desafios) e.desafios = [];
+    if(!e.quotas) e.quotas = {ativa:false, valor:0};
+    if(!e.pagamentos) e.pagamentos = {};
+    if(!e.staff) e.staff = {delegado:"", dp:"", treinador:"", estagiario:""};
+    atletas = e.atletas; jogos = e.jogos; estado = e.estado;
+    jogoSel = e.jogoSel || (jogos[0] ? jogos[0].id : 0);
+    document.getElementById("hdr-sub").textContent = e.nome + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+  }
   function carregaClube(id){
-    if(clubeAtual && clubes[clubeAtual]) clubes[clubeAtual].jogoSel = jogoSel;
+    if(clubeAtual && clubes[clubeAtual]){ clubes[clubeAtual].jogoSel = jogoSel; const eo = escAtualObj(); if(eo) eo.jogoSel = jogoSel; }
     clubeAtual = id;
     const c = clube();
-    atletas = c.atletas; jogos = c.jogos; estado = c.estado;
-    jogoSel = c.jogoSel || (jogos[0] ? jogos[0].id : 0);
+    ligaEscalao();
     document.documentElement.style.setProperty("--clube", c.cor);
     document.documentElement.style.setProperty("--verde", c.cor);
     document.documentElement.style.setProperty("--clube2", c.cor2 || c.cor);
     document.documentElement.style.setProperty("--clube3", c.cor3 || c.cor2 || c.cor);
     document.getElementById("hdr-cores").innerHTML = [c.cor, c.cor2, c.cor3].filter(Boolean).map(x=>`<span class="cdot" style="background:${x}"></span>`).join("");
     document.getElementById("hdr-nome").textContent = c.nome;
-    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+    document.getElementById("hdr-sub").textContent = (escAtualObj() ? escAtualObj().nome : "Sem escalão ainda") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
     const selAf = document.getElementById("menu-af");
     if(selAf){ selAf.innerHTML = AF_LISTA.map(([k,n])=>`<option value="${k}">${n}</option>`).join(""); selAf.value = c.af || "aveiro"; }
     const emb = document.getElementById("hdr-emblema");
@@ -2099,14 +2263,24 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.getElementById("login-msg").innerHTML = "";
     window.scrollTo(0,0);
   }
+  function preparaAcesso(ct){
+    const c = clube(); if(!c) return;
+    let alvo = ct.escId || null;
+    if(ct.tipo==="familia" && ct.atletaId){
+      const e = (c.escaloes||[]).find(x=>x.atletas.some(a=>a.id===ct.atletaId));
+      if(e) alvo = e.id;
+    }
+    if(alvo && c.escAtualId!==alvo){ c.escAtualId = alvo; ligaEscalao(); }
+  }
   function desenhaContasDemo(){
     const box = document.getElementById("login-contas");
     const c = clube();
+    if(!c){ box.style.display = "none"; return; }
     const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador"};
     let contas;
     if(c.pessoas && c.pessoas.length){
-      contas = c.pessoas.map(p=>({ nome:p.nome, email:p.email||"", tipo:p.tipo, atletaId:p.atletaId||null,
-        papel: p.tipo==="familia" ? ("Família" + (p.atletaId && atl(p.atletaId) ? " · " + atl(p.atletaId).nome : "")) : (ROT[p.tipo]||p.tipo) }));
+      contas = c.pessoas.map(p=>({ nome:p.nome, email:p.email||"", tipo:p.tipo, atletaId:p.atletaId||null, escId:p.escId||null,
+        papel: p.tipo==="familia" ? ("Família" + (p.atletaId && atl(p.atletaId) ? " · " + atl(p.atletaId).nome : "")) : ((ROT[p.tipo]||p.tipo) + (((p.tipo==="delegado"||p.tipo==="treinador") && p.escId) ? " · " + ((c.escaloes||[]).find(e=>e.id===p.escId)||{}).nome || "" : "")) }));
     } else {
       contas = [ {nome:"Conta do coordenador", email:"coordenador@exemplo.pt", papel:"Coordenador", tipo:"coordenador"} ];
     }
@@ -2116,6 +2290,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     box.style.display = "block";
     box.querySelectorAll("[data-conta]").forEach(b=>b.addEventListener("click", ()=>{
       const ct = contas[+b.dataset.conta];
+      preparaAcesso(ct);
       if(ct.tipo==="familia"){
         const sel = document.getElementById("perfil-atleta");
         if(sel){ sel.innerHTML = atletas.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join(""); sel.value = ct.atletaId; }
@@ -2136,7 +2311,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(!perfilAtual || perfilAtual.tipo!=="coordenador"){ ev.target.value = (clube()||{}).af || "aveiro"; return; }
     clube().af = ev.target.value;
     const c = clube();
-    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+    document.getElementById("hdr-sub").textContent = (escAtualObj() ? escAtualObj().nome : "Sem escalão ainda") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
     desenhaEspaco();
   });
   const menuClube = document.getElementById("menu-clube");
@@ -2181,9 +2356,8 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const id = "clube" + Date.now();
     const sigla = nome.split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase() || "CLB";
     const codigo = sigla + Math.floor(1000 + Math.random()*9000);
-    clubes[id] = { id, nome, escNome: document.getElementById("novo-esc").value, af: (document.getElementById("novo-af")||{}).value || "aveiro", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[], pessoas:[{id:"u1", nome:"Coordenador do clube", email:"coordenador@exemplo.pt", tipo:"coordenador"}], sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
-      staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
-      atletas:[], jogos:[], estado:{}, jogoSel:0 };
+    clubes[id] = { id, nome, escNome: "—", af: (document.getElementById("novo-af")||{}).value || "aveiro", loja:[], pessoas:[{id:"u1", nome:"Coordenador do clube", email:"coordenador@exemplo.pt", tipo:"coordenador"}], sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
+      escaloes: [], escAtualId: null };
     ok.textContent = "✅ Clube criado! O teu código é " + codigo + " — a entrar…";
     setTimeout(()=>carregaClube(id), 700);
   });
@@ -2244,7 +2418,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     {id:"completo",  ico:"🏅", nome:"Craque Completo",  regra:"Completar 5 desafios",            teste:f=>f.length>=5}
   ];
   let ultimoGanho = null;
-  function listaDesafios(){ if(!clube().desafios) clube().desafios = []; return clube().desafios; }
+  function listaDesafios(){ const e = escAtualObj(); if(!e) return []; if(!e.desafios) e.desafios = []; return e.desafios; }
   function feitosDe(atletaId){ return listaDesafios().filter(d=>d.atletaId===atletaId && d.feito); }
   function badgesDe(atletaId){
     const a = atl(atletaId); if(!a) return [];
@@ -2336,13 +2510,13 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   // ============ Acessos por função (perfis) ============
   let perfilAtual = null;
   const TABS_POR_PERFIL = {
-    coordenador: ["plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
-    adjunto: ["plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
+    coordenador: ["clube","plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
+    adjunto: ["clube","plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
     delegado:    ["plantel","jogos","avisos","quotas","loja","faq"],
     treinador:   ["plantel","jogos","treinos","loja","faq"],
     familia:     ["familia","loja","faq"]
   };
-  const LANDING = {coordenador:"plantel", adjunto:"plantel", delegado:"plantel", treinador:"treinos", familia:"familia"};
+  const LANDING = {coordenador:"clube", adjunto:"clube", delegado:"plantel", treinador:"treinos", familia:"familia"};
   const NOME_PERFIL = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
   function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto" || perfilAtual.tipo==="delegado"); }
   function podeGerirJogo(){ return !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo); }
@@ -2374,19 +2548,126 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const bp = document.getElementById("btn-perfil");
     bp.style.display = "block";
     bp.textContent = "👤 " + NOME_PERFIL[tipo] + (atletaId && atl(atletaId) ? " · " + atl(atletaId).nome.split(" ")[0] : "");
-    const tabs = TABS_POR_PERFIL[tipo];
+    const semEsc = !escAtualObj();
+    const tabs = semEsc ? ["clube"] : TABS_POR_PERFIL[tipo];
     document.querySelectorAll("nav button").forEach(b=>{ b.style.display = tabs.includes(b.dataset.ecra) ? "flex" : "none"; });
     document.getElementById("nav").style.display = "flex";
     document.getElementById("fam-sel-wrap").style.display = (tipo==="coordenador" || tipo==="adjunto") ? "block" : "none";
     document.getElementById("btn-logo").style.display = tipo==="coordenador" ? "block" : "none";
     const maf = document.getElementById("menu-af"); if(maf) maf.disabled = tipo!=="coordenador";
     if(typeof aplicaBot==="function") aplicaBot();
-    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas();
+    if(semEsc){ if(typeof desenhaClube==="function") desenhaClube(); vaiPara("clube"); return; }
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas(); if(typeof desenhaClube==="function") desenhaClube();
     vaiPara(LANDING[tipo]);
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
   document.getElementById("btn-perfil").addEventListener("click", ()=>mostraLogin());
   document.getElementById("fam-atleta").addEventListener("change", desenhaFamilia);
+  const ESCALOES_NOMES = ["Escolinhas","Petizes","Traquinas B","Traquinas A","Benjamins B","Benjamins A","Infantis","Iniciados","Juvenis","Juniores"];
+  function novoEscalao(nome){
+    return { id:"e"+Date.now()+Math.floor(Math.random()*999), nome, atletas:[], jogos:[], estado:{}, jogoSel:0,
+      staff:{delegado:"", dp:"", treinador:"", estagiario:""}, presencas:null, desafios:[], quotas:{ativa:false, valor:0}, pagamentos:{}, diretorId:null };
+  }
+  function mudaEscalao(id){
+    const c = clube(); if(!c || c.escAtualId===id) return;
+    const eo = escAtualObj(); if(eo) eo.jogoSel = jogoSel;
+    c.escAtualId = id;
+    ligaEscalao();
+    if(perfilAtual){ entraComPerfil(perfilAtual.tipo); vaiPara("plantel"); }
+  }
+  function desenhaClube(){
+    const cont = document.getElementById("clube-conteudo");
+    if(!cont || !clubeAtual) return;
+    const c = clube();
+    const coord = !!perfilAtual && perfilAtual.tipo==="coordenador";
+    const escs = c.escaloes || [];
+    const totalAtl = escs.reduce((s,e)=>s+e.atletas.length, 0);
+    let h = `<div class="cartao"><div class="det" style="font-size:13.5px; line-height:1.6;">
+      🏳️ <b>${esc(c.nome)}</b> · ${nomeAF(c.af||"aveiro")} · código <b>${esc(c.codigo)}</b><br>
+      ${escs.length} escalões · ${totalAtl} atletas · ${(c.pessoas||[]).length} pessoas com acesso</div></div>`;
+    if(!escs.length){
+      h += `<div class="cartao"><b>${coord ? "Primeiro passo: cria os escalões do clube." : "O coordenador ainda está a montar os escalões do clube."}</b>
+        <div class="det" style="margin-top:4px;">${coord ? "Define cada escalão, o seu diretor e a sua equipa técnica. Depois, dentro de cada escalão, o diretor monta o plantel e os jogos — os atletas vivem dentro de cada escalão, não no clube." : "Quando o teu escalão estiver criado e atribuído, entras direto nele."}</div></div>`;
+    }
+    h += escs.map(e=>{
+      const dir = (c.pessoas||[]).find(p=>p.id===e.diretorId);
+      const atual = e.id===c.escAtualId;
+      return `<div class="cartao">
+        <div class="atleta"><div><div class="nome">${atual ? "✓ " : ""}${esc(e.nome)}</div>
+          <div class="det">${e.atletas.length} atletas · ${e.jogos.length} jogos</div>
+          <div class="det">Diretor: <b>${esc(e.staff.delegado||"—")}</b>${dir ? " (" + esc(dir.email||"") + ")" : ""} · Treinador: <b>${esc(e.staff.treinador||"—")}</b></div></div>
+          ${atual ? '<span class="tag">Estás aqui</span>' : `<button class="mini" data-clube-entrar="${e.id}">Entrar neste escalão</button>`}
+        </div>
+        ${coord ? `<div style="margin-top:10px; border-top:1px solid var(--linha); padding-top:10px;">
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Diretor deste escalão (conta de acesso)</label>
+          <select data-esc-diretor="${e.id}" style="margin:4px 0 8px;">
+            <option value="">— Por atribuir —</option>
+            ${(c.pessoas||[]).filter(p=>p.tipo!=="familia").map(p=>`<option value="${p.id}" ${e.diretorId===p.id ? "selected" : ""}>${esc(p.nome)} · ${esc(p.email||"")}</option>`).join("")}
+          </select>
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Nome do diretor / delegado</label>
+          <input type="text" data-esc-staff="${e.id}:delegado" value="${esc(e.staff.delegado||"")}" placeholder="Nome do diretor">
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Diretor pedagógico</label>
+          <input type="text" data-esc-staff="${e.id}:dp" value="${esc(e.staff.dp||"")}" placeholder="Nome do diretor pedagógico">
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Treinador</label>
+          <input type="text" data-esc-staff="${e.id}:treinador" value="${esc(e.staff.treinador||"")}" placeholder="Nome do treinador">
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Treinador estagiário / formando</label>
+          <input type="text" data-esc-staff="${e.id}:estagiario" value="${esc(e.staff.estagiario||"")}" placeholder="Nome do estagiário">
+          <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Nome do escalão</label>
+          <select data-esc-nome="${e.id}" style="margin:4px 0 8px;">${ESCALOES_NOMES.map(n=>`<option ${n===e.nome ? "selected" : ""}>${n}</option>`).join("")}</select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="mini" data-esc-guardar="${e.id}">💾 Guardar diretor e equipa técnica</button>
+            <button class="mini perigo" data-esc-remover="${e.id}" ${escs.length<=1 ? "disabled style='opacity:.4;'" : ""}>🗑 Remover escalão</button>
+          </div>
+          <div class="ok" data-esc-ok="${e.id}"></div>
+        </div>` : ""}
+      </div>`;
+    }).join("");
+    if(coord){
+      const usados = escs.map(e=>e.nome);
+      const livres = ESCALOES_NOMES.filter(n=>!usados.includes(n));
+      h += `<div class="cartao"><h3 class="subtitulo" style="margin-top:0;">➕ Novo escalão</h3>
+        ${livres.length ? `<select id="clube-novo-esc">${livres.map(n=>`<option>${n}</option>`).join("")}</select>
+        <button class="btn verde" id="btn-criar-escalao" style="margin-top:8px;">Criar escalão</button>
+        <div class="det" style="margin-top:6px;">Depois de criado, atribui-lhe o diretor e a equipa técnica no cartão dele, e entra no escalão para o diretor montar o plantel.</div>`
+        : `<div class="det">Já criaste todos os escalões da lista.</div>`}
+      </div>`;
+    }
+    cont.innerHTML = h;
+    cont.querySelectorAll("[data-clube-entrar]").forEach(b=>b.addEventListener("click", ()=>mudaEscalao(b.dataset.clubeEntrar)));
+    cont.querySelectorAll("[data-esc-guardar]").forEach(b=>b.addEventListener("click", ()=>{
+      const e = escs.find(x=>x.id===b.dataset.escGuardar); if(!e) return;
+      const dirSel = cont.querySelector(`[data-esc-diretor="${e.id}"]`);
+      e.diretorId = dirSel && dirSel.value ? dirSel.value : null;
+      ["delegado","dp","treinador","estagiario"].forEach(k=>{
+        const inp = cont.querySelector(`[data-esc-staff="${e.id}:${k}"]`);
+        if(inp) e.staff[k] = inp.value.trim();
+      });
+      if(e.diretorId && !e.staff.delegado){
+        const p = (c.pessoas||[]).find(x=>x.id===e.diretorId);
+        if(p) e.staff.delegado = p.nome;
+      }
+      const dirPessoa = (c.pessoas||[]).find(p=>p.id===e.diretorId);
+      if(dirPessoa){ dirPessoa.escId = e.id; if(dirPessoa.tipo==="coordenador") {} else if(dirPessoa.tipo!=="delegado" && dirPessoa.tipo!=="adjunto") dirPessoa.tipo = "delegado"; }
+      const nomeSel = cont.querySelector(`[data-esc-nome="${e.id}"]`);
+      if(nomeSel && nomeSel.value !== e.nome){ e.nome = nomeSel.value; if(e.id===c.escAtualId) ligaEscalao(); }
+      desenhaClube(); if(typeof desenhaStaff==="function") desenhaStaff();
+      const ok = document.querySelector(`[data-esc-ok="${e.id}"]`);
+      if(ok) ok.textContent = "✅ Diretor e equipa técnica guardados.";
+    }));
+    cont.querySelectorAll("[data-esc-remover]").forEach(b=>b.addEventListener("click", ()=>{
+      const e = escs.find(x=>x.id===b.dataset.escRemover); if(!e) return;
+      if(e.atletas.length && !b.dataset.armado){ b.dataset.armado = "1"; b.textContent = `⚠ Tem ${e.atletas.length} atletas — tocar outra vez para remover`; return; }
+      c.escaloes = escs.filter(x=>x.id!==e.id);
+      if(c.escAtualId===e.id) c.escAtualId = (c.escaloes[0]||{}).id || null;
+      ligaEscalao(); desenhaClube();
+    }));
+    const bc = document.getElementById("btn-criar-escalao");
+    if(bc) bc.addEventListener("click", ()=>{
+      const nome = document.getElementById("clube-novo-esc").value;
+      c.escaloes.push(novoEscalao(nome));
+      desenhaClube();
+    });
+  }
   function desenhaPessoas(){
     const cont = document.getElementById("pessoas-conteudo");
     if(!cont || !clubeAtual) return;
@@ -2394,11 +2675,12 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     if(!c.pessoas) c.pessoas = [];
     const coord = perfilAtual && perfilAtual.tipo==="coordenador";
     const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador", familia:"Família"};
+    const nomeEsc = id => { const e = (c.escaloes||[]).find(x=>x.id===id); return e ? e.nome : ""; };
     cont.innerHTML = `
       <p class="nota">Quem pode entrar na app deste clube e com que função. É pelo <b>email</b> que a app reconhece cada pessoa no login (Google ou ligação por email). Quem não estiver nesta lista, não entra. Só o coordenador mexe nela.</p>
       <div>${c.pessoas.map(p=>`
         <div class="cartao"><div class="atleta"><div class="num" style="font-size:13px;">${p.nome.split(" ").map(x=>x[0]).slice(0,2).join("")}</div>
-          <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${p.tipo==="familia" && p.atletaId && atl(p.atletaId) ? " · " + esc(atl(p.atletaId).nome) : ""}</div></div>
+          <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${(p.tipo==="delegado"||p.tipo==="treinador") && nomeEsc(p.escId) ? " · Escalão: " + esc(nomeEsc(p.escId)) : ""}${p.tipo==="familia" && p.atletaId && atl(p.atletaId) ? " · " + esc(atl(p.atletaId).nome) : ""}</div></div>
           ${coord ? `<button class="mini" data-pessoa-rem="${p.id}" style="margin-left:auto;">Remover</button>` : ""}
         </div></div>`).join("") || '<p class="nota">Ainda não há pessoas. Adiciona a primeira abaixo.</p>'}</div>
       ${coord ? `<div class="cartao"><div style="font-weight:800; margin-bottom:8px;">➕ Adicionar pessoa</div>
@@ -2406,9 +2688,10 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         <input type="email" id="ps-email" placeholder="Email dessa pessoa" style="margin-top:8px;">
         <div style="display:flex; gap:8px; margin-top:8px;">
           <select id="ps-tipo" style="flex:1;"><option value="adjunto">Coordenador adjunto — trata dos assuntos por mim</option><option value="delegado">Delegado / Diretor</option><option value="treinador">Treinador</option><option value="familia">Família de um atleta</option><option value="coordenador">Coordenador</option></select>
-          <select id="ps-atleta" style="flex:1;">${[...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("")}</select>
+          <select id="ps-atleta" style="flex:1;">${(c.escaloes||[]).map(e=>e.atletas.map(a=>`<option value="${a.id}">${esc(e.nome)} · ${a.num} — ${esc(a.nome)}</option>`).join("")).join("")}</select>
+          <select id="ps-esc" style="flex:1;">${(c.escaloes||[]).map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join("")}</select>
         </div>
-        <p class="det" style="margin-top:6px;">O atleta só conta se a função for Família. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
+        <p class="det" style="margin-top:6px;">O atleta só conta se a função for Família; o escalão só conta para Delegado e Treinador — cada um só entra no seu escalão. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
         <button class="btn verde" id="ps-add" style="margin-top:10px;">Adicionar pessoa</button></div>` : `<p class="nota">Só o coordenador pode adicionar ou remover pessoas.</p>`}`;
     if(coord){
       document.getElementById("ps-add").addEventListener("click", ()=>{
@@ -2417,7 +2700,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         const tipo = document.getElementById("ps-tipo").value;
         if(!nome || !email.includes("@")){ alert("Indica o nome e um email válido."); return; }
         if(c.pessoas.some(p=>(p.email||"").toLowerCase()===email.toLowerCase())){ alert("Esse email já está na lista."); return; }
-        c.pessoas.push({id:"u"+Date.now(), nome, email, tipo, atletaId: tipo==="familia" ? document.getElementById("ps-atleta").value : null});
+        c.pessoas.push({id:"u"+Date.now(), nome, email, tipo, atletaId: tipo==="familia" ? document.getElementById("ps-atleta").value : null, escId: (tipo==="delegado"||tipo==="treinador") ? (document.getElementById("ps-esc")||{}).value || null : null});
         desenhaPessoas();
       });
       cont.querySelectorAll("[data-pessoa-rem]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2433,7 +2716,8 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   function desenhaQuotas(){
     const cont = document.getElementById("quotas-conteudo");
     if(!cont || !clubeAtual) return;
-    const c = clube();
+    const c = escAtualObj();
+    if(!c) return;
     if(!c.quotas) c.quotas = {ativa:false, valor:0};
     if(!c.pagamentos) c.pagamentos = {};
     const q = c.quotas;
@@ -2549,8 +2833,8 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const prox = jogos[0] || null;
     const ep = prox ? estado[prox.id] : null;
     const primeiro = a.nome.split(" ")[0];
-    const qAtiva = clube().quotas && clube().quotas.ativa;
-    const qPg = (clube().pagamentos && clube().pagamentos[a.id]) || {};
+    const qAtiva = escAtualObj().quotas && escAtualObj().quotas.ativa;
+    const qPg = (escAtualObj().pagamentos && escAtualObj().pagamentos[a.id]) || {};
     const qPagos = MESES_Q.filter(([k])=>qPg[k]).map(([,l])=>l);
     const qFalta = MESES_Q.filter(([k])=>!qPg[k]);
     cont.innerHTML = `
@@ -2571,8 +2855,8 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         <div class="det" style="margin-top:6px;">A vossa resposta fica registada e a equipa técnica vê logo — sem precisarem de responder no WhatsApp.</div></div>`
       : '<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem jogos marcados para já. Quando houver, aparecem aqui.</div></div>'}
       ${qAtiva ? `<h3 class="subtitulo">💶 Mensalidade</h3>
-      <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(clube().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
-      <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*clube().quotas.valor) + "). Qualquer dúvida, falem com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
+      <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(escAtualObj().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
+      <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, falem com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
       <h3 class="subtitulo">🎯 Os meus desafios</h3>
       ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Bom trabalho!</p>'}
       ${feitos.length ? `<p class="nota">✅ Já completou ${feitos.length} desafio${feitos.length>1?"s":""}: ${feitos.map(d=>d.skill).join(", ")}.</p>` : ""}
