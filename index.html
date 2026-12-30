@@ -390,7 +390,7 @@
     </button>
     <button class="clube-card" data-perfil="delegado">
       <span class="sigla" style="background:#00bb7f;">📋</span>
-      <span><span class="cnome">Delegado / Diretor de equipa</span><br><span class="cdet">A gestão do escalão: plantel, jogos, convocatórias, fichas e avisos aos pais.</span></span>
+      <span><span class="cnome">Delegado / Diretor de equipa</span><br><span class="cdet">A gestão do escalão: plantel, jogos, convocatórias, fichas e avisos ao grupo de WhatsApp.</span></span>
     </button>
     <button class="clube-card" data-perfil="treinador">
       <span class="sigla" style="background:#2f7df6;">🏃</span>
@@ -526,7 +526,7 @@
     <button class="btn claro" id="btn-copiar-aviso">📋 Copiar aviso</button>
     <button class="btn wa" id="btn-wa-aviso">Abrir na app do WhatsApp</button>
     <div class="ok" id="ok-aviso"></div>
-    <p class="nota">Na app a sério, o aviso fica registado (o quê, quando, quem enviou) — e as respostas dos pais ao «quem vai» entram no separador do jogo.</p>
+    <p class="nota">Na app a sério, o aviso fica registado (o quê, quando, quem enviou) — e as respostas ao «quem vai» entram no separador do jogo.</p>
   </section>
 
   <!-- FAQ -->
@@ -625,14 +625,14 @@
     </div>
 
     <div id="sub-melhorar" style="display:none;">
-      <p class="nota" style="margin-top:0;">Um recado individual por atleta: o que precisa de melhorar e um desafio simples para treinar em casa. Nos Petizes, a mensagem vai para os pais — são eles que treinam com o craque.</p>
+      <p class="nota" style="margin-top:0;">Um recado individual por atleta: o que precisa de melhorar e um desafio simples para treinar em casa.</p>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:4px 0;">Atleta</label>
       <select id="am-atleta"></select>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:4px 0;">Precisa de melhorar (toca para escolher)</label>
       <div class="chips" id="am-chips"></div>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:4px 0;">O desafio / o que treinar</label>
       <input type="text" id="am-tarefa" placeholder="Ex.: 10 minutos de toques só com o pé esquerdo, no quintal">
-      <button class="btn verde" id="am-gerar">💬 Gerar a mensagem para os pais</button>
+      <button class="btn verde" id="am-gerar">💬 Gerar a mensagem</button>
       <div id="am-zona" style="display:none; margin-top:12px;">
         <textarea id="am-texto"></textarea>
         <button class="btn claro" id="am-copiar">📋 Copiar mensagem</button>
@@ -986,13 +986,13 @@
         </div></div>`;
     }
 
-    // Mensagens para os pais
+    // Mensagens para o grupo de WhatsApp
     html += `<div class="chips fixa" id="jogo-sub-chips" style="margin-top:14px;">
       <button class="chip" data-jsec="respostas">👨‍👩‍👦 Respostas</button>
       <button class="chip" data-jsec="conv">📣 Convocatória</button>
       <button class="chip" data-jsec="ficha">📋 Ficha</button>
       ${j.tipo==="torneio" ? '<button class="chip" data-jsec="periodos">⏱ Períodos</button>' : ""}
-    </div><div class="jsec" data-jsec="respostas"><h3 class="subtitulo">💬 Mensagens para o grupo dos pais</h3>
+    </div><div class="jsec" data-jsec="respostas"><h3 class="subtitulo">💬 Mensagens para o grupo de WhatsApp</h3>
       <button class="btn verde" id="btn-quemvai">🙋 Perguntar quem vai ao jogo</button>
       <button class="btn claro" id="btn-mensagem">📣 Gerar a convocatória</button>
       <div id="zona-mensagem" style="display:none; margin-top:12px;">
@@ -1001,12 +1001,12 @@
         <button class="btn wa" id="btn-wa">Abrir na app do WhatsApp</button>
         <div class="ok" id="ok-copia"></div>
       </div>
-      ${gerirJogo ? "" : '<p class="nota">👀 Modo de leitura (Treinador): as respostas dos pais, a convocatória e as mensagens são geridas pelo delegado. Podes ver tudo e imprimir a ficha.</p>'}`;
+      ${gerirJogo ? "" : '<p class="nota">👀 Modo de leitura (Treinador): as respostas, a convocatória e as mensagens são geridas pelo delegado. Podes ver tudo e imprimir a ficha.</p>'}`;
 
-    // Respostas dos pais
+    // Respostas do grupo
     const cont = {vai:0, nao:0, sem:0};
     atletas.forEach(a=>cont[e.rsvp[a.id]]++);
-    html += `<h3 class="subtitulo">👨‍👩‍👦 Respostas dos pais — ${cont.vai} vão · ${cont.nao} não vão · ${cont.sem} sem resposta</h3>`;
+    html += `<h3 class="subtitulo">💬 Respostas do grupo — ${cont.vai} vão · ${cont.nao} não vão · ${cont.sem} sem resposta</h3>`;
     html += ordenados.map(a=>`
       <div class="cartao atleta">
         <div class="num">${a.num}</div>
@@ -1670,7 +1670,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   const ajuda = [
     {q:"Como imprimo a ficha de jogo?", a:"No separador <b>Jogos</b>, escolhe o jogo, marca os convocados e toca em <b>«Imprimir a ficha (Modelo 21)»</b>. A ficha sai só com a convocatória — <b>os períodos vão em branco</b>, para preencher à mão no campo. Não é preciso preencher períodos nenhuns antes.", f:"Guia da app"},
     {q:"Como marco os períodos dos atletas?", a:"A grelha de períodos (separador <b>Jogos</b>, dentro do jogo) é um <b>apoio opcional</b>: serve para ires marcando no telemóvel durante o jogo, ou registares depois a partir do papel. E é <b>só dos Petizes</b> — os outros escalões não têm grelha. O botão «Sugerir distribuição» propõe uma distribuição que cumpre a regra.", f:"Guia da app"},
-    {q:"Como pergunto aos pais quem vai ao jogo?", a:"Duas maneiras: no separador <b>Avisos</b>, tipo <b>«Quem vai ao jogo?»</b>; ou dentro do próprio jogo (separador Jogos), no botão <b>«Perguntar quem vai ao jogo»</b>. Os pais respondem VAI ou NÃO VAI no grupo, e marcas as respostas na secção «Respostas dos pais» do jogo.", f:"Guia da app"},
+    {q:"Como pergunto no grupo quem vai ao jogo?", a:"Duas maneiras: no separador <b>Avisos</b>, tipo <b>«Quem vai ao jogo?»</b>; ou dentro do próprio jogo (separador Jogos), no botão <b>«Perguntar quem vai ao jogo»</b>. Respondem VAI ou NÃO VAI no grupo de WhatsApp, e marcas as respostas na secção «Respostas do grupo» do jogo.", f:"Guia da app"},
     {q:"Como adiciono um atleta novo?", a:"No separador <b>Plantel</b>, botão <b>«Adicionar atleta»</b>: nome completo, número, escalão, licença e se é guarda-redes. Para corrigir ou remover, usa <b>Editar</b> / <b>Remover</b> no cartão do atleta.", f:"Guia da app"},
     {q:"Onde planeio os treinos e a tática?", a:"No separador <b>Treinos</b> — a área dos treinadores. Tem o <b>quadro tático</b> (pinos que se arrastam no campo, formações prontas do Fut 5), o <b>plano de treino</b> (exercícios com tempos e total) e os <b>recados individuais</b> («A melhorar») para dizeres a cada atleta o que treinar.", f:"Guia da app"},
     {q:"Quem vê o quê na app?", a:"Depende da <b>função</b>: o <b>coordenador</b> vê e gere tudo; o <b>delegado</b> gere plantel, jogos, fichas e avisos; o <b>treinador</b> tem a área dos treinos e vê plantel e jogos em leitura; a <b>família</b> só vê o seu atleta — jogos em que está convocado, desafios e badges. Na app a sério, cada pessoa entra com a sua conta e a função vem com ela.", f:"Guia da app"},
@@ -1839,7 +1839,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
         </div></div>
       ${prox ? `<div class="cartao"><div style="font-weight:800;">⚽ Próximo jogo</div>
         <div class="det" style="font-size:13.5px; margin-top:2px;">${prox.quando} — ${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
-        <div class="det">Confirmados pelos pais: ${conf} · Sem resposta: ${semR} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
+        <div class="det">Confirmados: ${conf} · Sem resposta: ${semR} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
         <button class="btn claro" id="hj-jogo" style="margin-top:10px;">Preparar o jogo →</button></div>` : ""}
       <p class="nota">A semana do treinador: planear → marcar presenças → formar grupos → treinar em modo campo → fechar com notas → preparar o jogo.</p>`;
     document.getElementById("hj-pres").addEventListener("click", ()=>mostraSub("equipa"));
@@ -2556,6 +2556,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   const LANDING = {coordenador:"clube", adjunto:"clube", delegado:"plantel", treinador:"treinos", familia:"familia"};
   const NOME_PERFIL = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
   function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto" || perfilAtual.tipo==="delegado"); }
+  function podeGerirLoja(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto"); }
   function podeGerirJogo(){ return !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo); }
   function vaiPara(ecra){
     document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("ativo", x.dataset.ecra===ecra));
@@ -2827,9 +2828,9 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     if(!cont || !clubeAtual) return;
     const c = clube();
     if(!c.loja) c.loja = [];
-    const gerir = podeEditarPlantel();
+    const gerir = podeGerirLoja();
     cont.innerHTML = `
-      <p class="nota">Produtos do clube à venda. ${gerir ? "Gere o catálogo abaixo." : "Para pedir, toca em «Quero este» — a mensagem fica pronta a enviar ao clube."}</p>
+      <p class="nota">Produtos do clube à venda. ${gerir ? "Gere o catálogo abaixo." : "Só o coordenador (ou quem ele delegar) cria produtos. Para pedir, toca em «Quero este» — a mensagem fica pronta a enviar ao clube."}</p>
       ${gerir ? `<div class="cartao"><div style="font-weight:800; margin-bottom:8px;">➕ Novo produto</div>
         <input type="text" id="lj-nome" placeholder="Nome do produto (ex.: Cachecol do clube)">
         <div style="display:flex; gap:8px; margin-top:8px;"><input type="number" id="lj-preco" min="0" step="0.5" placeholder="Preço (€)" style="flex:1;">
