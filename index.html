@@ -145,10 +145,12 @@
     --papel:#090d12; --linha:#22303d; --tinta:#e9eff5; --cinz:#93a4b5;
     --verde:#00bb7f; --verde-esc:#3ddc97; --verde-fundo:#0c2b20;
     --ambar:#f99c00; --ambar-fundo:#2b2008; --vermelho:#ff6b5e;
+    --fundo:#090d12; --cartao:#10161d; --verde-claro:#0c2b20;
+    --verm:#ff6b5e; --verm-fundo:#2b130f;
     --clube:#00bb7f;
   }
   html{ color-scheme:dark; }
-  body{ background:var(--papel); }
+  body{ background:var(--papel); color:var(--tinta); }
   header{ background:#0b1118; border-bottom:3px solid var(--clube); }
   header .sub{ color:var(--cinz); }
   .cartao, .ex{ background:#10161d; }
@@ -170,7 +172,17 @@
   nav{ background:#0b1118; border-top-color:var(--linha); }
   nav button{ color:var(--cinz); }
   nav button.ativo{ color:var(--clube); }
-  .tag.gr{ background:#2b130f; }
+  .tag{ background:#131c26; }
+  .tag.gr{ background:#12283f; color:#7db8ff; }
+  .jogo.sel{ background:#0e1a24; }
+  .conv.on{ background:#0e1a24; }
+  .mini{ background:#131c26; border-color:var(--linha); color:var(--tinta); }
+  .mini.verm{ border-color:#5a2b25; }
+  .btn.perigo{ background:#131c26; }
+  .resumo-per .rp{ background:#131c26; }
+  .resumo-per .rp.mau{ border-color:#5a2b25; }
+  .resumo-per .rp.meio{ border-color:#5a4510; }
+  .papel{ color:#7db8ff; }
   /* Escolha de clube */
   .clube-card{ display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:#10161d; border:1px solid var(--linha); border-radius:18px; padding:14px; margin-bottom:10px; cursor:pointer; color:var(--tinta); }
   .clube-card .sigla{ width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff; flex:0 0 auto; overflow:hidden; }
