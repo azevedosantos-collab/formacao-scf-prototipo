@@ -482,11 +482,15 @@
 
   <!-- JOGOS -->
   <section id="ecra-jogos" class="ecra">
+    <div class="cartao" id="esc-switch-jogos" style="display:none; padding:10px 12px; margin-bottom:10px;">
+      <label style="font-size:12.5px; font-weight:700; color:var(--cinz);">Escalão que estás a ver</label>
+      <select id="sel-escalao-jogos" style="margin-top:4px;"></select>
+    </div>
     <button class="btn claro" id="btn-voltar-treinos" style="display:none; margin-bottom:10px;">← Voltar à área do treinador</button>
     <h2 class="titulo">Jogos — toca num jogo para o preparar</h2>
     <button class="btn verde" id="btn-novo-jogo" style="display:none; margin-bottom:10px;">＋ Novo jogo</button>
-    <button class="btn claro" id="btn-importar-cal" style="display:none; margin-bottom:10px;">📄 Importar calendário (PDF ou texto)</button>
-    <input type="file" id="cal-file" accept="application/pdf,.pdf,.txt,.csv" style="display:none;">
+    <button class="btn claro" id="btn-importar-cal" style="display:none; margin-bottom:10px;">📄 Importar calendário (PDF, Excel, Word ou texto)</button>
+    <input type="file" id="cal-file" accept="application/pdf,.pdf,.txt,.csv,.xlsx,.xls,.docx,.doc" style="display:none;">
     <div class="cartao" id="cal-previa" style="display:none; margin-bottom:10px;"></div>
     <div class="cartao form" id="form-jogo" style="display:none;">
       <div style="font-weight:800; color:var(--verde-esc);">Novo jogo</div>
@@ -840,20 +844,14 @@
       document.getElementById("ecra-"+b.dataset.ecra).classList.add("ativo");
       window.scrollTo(0,0);
       if(b.dataset.ecra==="plantel" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
+      if(b.dataset.ecra==="jogos" && typeof clubeAtual!=="undefined" && clubeAtual && typeof desenhaJogos==="function") desenhaJogos();
     });
   });
 
   // ============ Plantel: lista + manutenção ============
   let editId = null;
   function desenhaPlantel(){
-    const sw = document.getElementById("esc-switch");
-    if(sw){
-      const c = clube();
-      const perf = (typeof perfilAtual !== "undefined") ? perfilAtual : null;
-      const podeTrocar = !!perf && (perf.tipo==="coordenador" || perf.tipo==="adjunto") && c && (c.escaloes||[]).length > 1;
-      sw.style.display = podeTrocar ? "block" : "none";
-      if(podeTrocar) document.getElementById("sel-escalao-plantel").innerHTML = c.escaloes.map(e=>`<option value="${e.id}" ${e.id===c.escAtualId ? "selected" : ""}>${esc(e.nome)}</option>`).join("");
-    }
+    if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-plantel", "esc-switch");
     const podeEd = (typeof podeEditarPlantel==="function") ? podeEditarPlantel() : false;
     document.getElementById("btn-novo-atleta").style.display = podeEd ? "block" : "none";
     if(!podeEd) fechaForm();
@@ -901,6 +899,7 @@
   }
   document.getElementById("btn-novo-atleta").addEventListener("click", ()=>abreForm(null));
   document.getElementById("sel-escalao-plantel").addEventListener("change", (ev)=>{ if(typeof mudaEscalao==="function") mudaEscalao(ev.target.value); });
+  document.getElementById("sel-escalao-jogos").addEventListener("change", (ev)=>{ if(typeof mudaEscalao==="function") mudaEscalao(ev.target.value); });
   document.getElementById("f-cancelar").addEventListener("click", fechaForm);
   function desenhaStaff(){
     if(!clubeAtual || !escAtualObj()) return;
@@ -942,6 +941,7 @@
 
   // ============ Jogos: lista ============
   function desenhaJogos(){
+    if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-jogos", "esc-switch-jogos");
     const bnJ = document.getElementById("btn-novo-jogo");
     if(bnJ) bnJ.style.display = (typeof podeEditarPlantel==="function" && podeEditarPlantel()) ? "block" : "none";
     const bnI = document.getElementById("btn-importar-cal");
@@ -1416,7 +1416,9 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     let escCtx = (c && c.escNome) || "Petizes";
     const jogos = []; const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
     for(const bruta of texto.split(/\r?\n/)){
-      const linha = bruta.trim(); if(!linha) continue;
+      let linha = bruta.trim(); if(!linha) continue;
+      const iso = linha.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if(iso) linha = linha.replace(iso[0], iso[3] + "/" + iso[2] + "/" + iso[1]);
       const temData = /\d{1,2}[\/-]\d{1,2}([\/-]\d{2,4})?/.test(linha);
       const escNovo = escDaLinha(linha);
       if(escNovo && !temData){ escCtx = escNovo; continue; }
@@ -1430,7 +1432,8 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       let resto = linha.slice((md.index||0) + md[0].length);
       if(mh && (mh.index||0) > (md.index||0)) resto = linha.slice((mh.index||0) + mh[0].length);
       resto = resto.replace(/^[\s\-–—|·]+/, "").trim();
-      const partes = resto.split(/\s+[-–—]\s+|\s+vs\.?\s+/i).map(s=>s.trim()).filter(Boolean);
+      let partes = resto.split(/\s+[-–—]\s+|\s+vs\.?\s+/i).map(s=>s.trim()).filter(Boolean);
+      if(partes.length===1 && resto.includes(",")) partes = resto.split(",").map(s=>s.trim()).filter(Boolean);
       if(!partes.length) continue;
       let adv, casa = true, local = "", incerto = false;
       if(partes.length >= 2){
@@ -1490,12 +1493,32 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     box.style.display = "block";
     box.innerHTML = `<b>✅ Calendário criado:</b> ${criados} jogos adicionados.${escNovos.length ? " Escalões criados: " + escNovos.map(esc).join(", ") + "." : ""}${ignorados.length ? " Sem permissão para criar escalões: " + ignorados.map(esc).join(", ") + " (pede ao coordenador)." : ""} Jogos repetidos foram ignorados.`;
   }
+  function carregaLib(url, nome){
+    return new Promise((res, rej)=>{
+      if(window[nome]) return res();
+      const s = document.createElement("script");
+      s.src = url; s.onload = ()=>res(); s.onerror = ()=>rej(new Error("lib"));
+      document.head.appendChild(s);
+    });
+  }
   async function leFicheiroCal(file){
     const box = document.getElementById("cal-previa");
     box.style.display = "block"; box.innerHTML = "⏳ A ler o ficheiro…";
     try {
       let texto = "";
-      if(file.type === "application/pdf" || /\.pdf$/i.test(file.name)){
+      const nomeF = (file.name||"").toLowerCase();
+      if(/\.xlsx?$/.test(nomeF)){
+        await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "XLSX");
+        const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
+        texto = wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n");
+      } else if(/\.docx$/.test(nomeF)){
+        await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js", "mammoth");
+        const r = await mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()});
+        texto = r.value || "";
+      } else if(/\.doc$/.test(nomeF)){
+        box.innerHTML = "<b>Este é o formato Word antigo (.doc).</b><div class='det' style='margin-top:4px;'>Abre o ficheiro no Word e guarda como .docx — depois importa outra vez.</div>";
+        return;
+      } else if(file.type === "application/pdf" || /\.pdf$/i.test(nomeF)){
         if(!window.pdfjsLib) throw new Error("sem leitor de PDF");
         pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         const buf = await file.arrayBuffer();
@@ -1513,7 +1536,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       calImportados = analisaCalendario(texto);
       mostraPreviaCal();
     } catch(e){
-      box.innerHTML = "<b>Não consegui ler este ficheiro.</b><div class='det' style='margin-top:4px;'>Para PDF é preciso internet (o leitor de PDF carrega da rede no protótipo). Em alternativa, importa o calendário em .txt ou .csv.</div>";
+      box.innerHTML = "<b>Não consegui ler este ficheiro.</b><div class='det' style='margin-top:4px;'>No protótipo, os leitores de PDF, Excel e Word carregam da internet — confirma a ligação e tenta outra vez. As linhas têm de ter data, hora e as duas equipas.</div>";
     }
   }
   const btnImp = document.getElementById("btn-importar-cal");
@@ -2572,7 +2595,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const maf = document.getElementById("menu-af"); if(maf) maf.disabled = tipo!=="coordenador";
     if(typeof aplicaBot==="function") aplicaBot();
     if(semEsc){ if(typeof desenhaClube==="function") desenhaClube(); vaiPara("clube"); return; }
-    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas(); if(typeof desenhaClube==="function") desenhaClube();
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); if(typeof desenhaJogos==="function") desenhaJogos(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas(); if(typeof desenhaClube==="function") desenhaClube();
     vaiPara(LANDING[tipo]);
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
@@ -2583,12 +2606,25 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     return { id:"e"+Date.now()+Math.floor(Math.random()*999), nome, atletas:[], jogos:[], estado:{}, jogoSel:0,
       staff:{delegado:"", dp:"", treinador:"", estagiario:""}, presencas:null, desafios:[], quotas:{ativa:false, valor:0}, pagamentos:{}, diretorId:null };
   }
+  function preencheSeletorEscalao(selId, wrapId){
+    const wrap = document.getElementById(wrapId); if(!wrap) return;
+    const c = clube();
+    const perf = (typeof perfilAtual !== "undefined") ? perfilAtual : null;
+    const pode = !!perf && (perf.tipo==="coordenador" || perf.tipo==="adjunto") && !!c && (c.escaloes||[]).length > 1;
+    wrap.style.display = pode ? "block" : "none";
+    if(pode){ const sel = document.getElementById(selId); if(sel) sel.innerHTML = c.escaloes.map(e=>`<option value="${e.id}" ${e.id===c.escAtualId ? "selected" : ""}>${esc(e.nome)}</option>`).join(""); }
+  }
   function mudaEscalao(id){
     const c = clube(); if(!c || c.escAtualId===id) return;
     const eo = escAtualObj(); if(eo) eo.jogoSel = jogoSel;
     c.escAtualId = id;
     ligaEscalao();
-    if(perfilAtual){ entraComPerfil(perfilAtual.tipo); vaiPara("plantel"); }
+    if(perfilAtual){
+      const ecraAtual = ((document.querySelector(".ecra.ativo")||{}).id || "").replace("ecra-","");
+      entraComPerfil(perfilAtual.tipo);
+      const tabs = TABS_POR_PERFIL[perfilAtual.tipo] || [];
+      vaiPara(tabs.includes(ecraAtual) ? ecraAtual : "plantel");
+    }
   }
   function desenhaClube(){
     const cont = document.getElementById("clube-conteudo");
@@ -2709,6 +2745,13 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         <p class="det" style="margin-top:6px;">O atleta só conta se a função for Família; o escalão só conta para Delegado e Treinador — cada um só entra no seu escalão. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
         <button class="btn verde" id="ps-add" style="margin-top:10px;">Adicionar pessoa</button></div>` : `<p class="nota">Só o coordenador pode adicionar ou remover pessoas.</p>`}`;
     if(coord){
+      const tipoSel = document.getElementById("ps-tipo");
+      const atuaPs = ()=>{
+        const t = tipoSel.value;
+        document.getElementById("ps-atleta").style.display = t==="familia" ? "block" : "none";
+        document.getElementById("ps-esc").style.display = (t==="delegado"||t==="treinador") ? "block" : "none";
+      };
+      tipoSel.addEventListener("change", atuaPs); atuaPs();
       document.getElementById("ps-add").addEventListener("click", ()=>{
         const nome = document.getElementById("ps-nome").value.trim();
         const email = document.getElementById("ps-email").value.trim();
