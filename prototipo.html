@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Formação SCFermentelos — Protótipo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --verde:#0b6e35; --verde-esc:#084f27; --verde-claro:#e7f4ec; --cinz:#5b6b60;
+    --fundo:#f4f7f5; --cartao:#ffffff; --linha:#dde7e0; --ambar:#b7791f; --ambar-fundo:#fdf3e0;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--fundo); color:#14231a; padding-bottom:84px; }
+  header{ background:linear-gradient(135deg,var(--verde) 0%,var(--verde-esc) 100%); color:#fff; padding:16px 16px 14px; position:sticky; top:0; z-index:5; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+  .topo{ display:flex; align-items:center; gap:12px; }
+  .emblema{ width:52px; height:52px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto; font-weight:800; color:var(--verde); font-size:15px; border:2px solid rgba(255,255,255,.7); }
+  .emblema img{ width:100%; height:100%; object-fit:cover; }
+  header h1{ font-size:19px; line-height:1.15; }
+  header .sub{ font-size:13px; opacity:.92; margin-top:2px; }
+  .demo{ margin-top:10px; background:rgba(255,255,255,.16); border:1px dashed rgba(255,255,255,.65); color:#fff; font-size:12px; padding:6px 9px; border-radius:8px; }
+  main{ padding:14px 14px 4px; max-width:640px; margin:0 auto; }
+  .ecra{ display:none; }
+  .ecra.ativo{ display:block; }
+  h2.titulo{ font-size:16px; margin:4px 0 10px; color:var(--verde-esc); }
+  .cartao{ background:var(--cartao); border:1px solid var(--linha); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(10,60,30,.05); }
+  .atleta{ display:flex; align-items:center; gap:12px; }
+  .num{ width:40px; height:40px; border-radius:50%; background:var(--verde-claro); color:var(--verde-esc); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px; flex:0 0 auto; border:2px solid var(--verde); }
+  .atleta .nome{ font-weight:600; font-size:16px; }
+  .atleta .det{ font-size:12.5px; color:var(--cinz); }
+  .tag{ margin-left:auto; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#eef2f0; color:var(--cinz); white-space:nowrap; }
+  .tag.sub6{ background:var(--ambar-fundo); color:var(--ambar); }
+  .staff{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--linha); font-size:14.5px; }
+  .staff:last-child{ border-bottom:none; }
+  .staff b{ color:var(--verde-esc); }
+  .jogo .quando{ font-weight:800; font-size:16px; color:var(--verde-esc); }
+  .jogo .adv{ font-size:16px; font-weight:600; margin:3px 0; }
+  .jogo .det{ font-size:13px; color:var(--cinz); line-height:1.5; }
+  .jogo.sel{ outline:2px solid var(--verde); background:#fbfefc; }
+  .btn{ display:block; width:100%; border:none; border-radius:12px; padding:13px; font-size:15.5px; font-weight:700; cursor:pointer; margin-top:8px; }
+  .btn.verde{ background:var(--verde); color:#fff; }
+  .btn.verde:active{ background:var(--verde-esc); }
+  .btn.claro{ background:var(--verde-claro); color:var(--verde-esc); }
+  .btn.wa{ background:#25D366; color:#06330f; }
+  .conv{ display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; }
+  .conv .check{ margin-left:auto; width:28px; height:28px; border-radius:50%; border:2px solid #b9cdc1; display:flex; align-items:center; justify-content:center; font-size:16px; color:#fff; flex:0 0 auto; }
+  .conv.on .check{ background:var(--verde); border-color:var(--verde); }
+  .conv.on{ background:#fbfefc; }
+  .conv:not(.on) .nome, .conv:not(.on) .det{ opacity:.45; }
+  .contador{ position:sticky; top:104px; z-index:4; background:var(--verde-esc); color:#fff; border-radius:12px; padding:10px 14px; font-weight:700; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  textarea{ width:100%; min-height:300px; border:1px solid var(--linha); border-radius:12px; padding:12px; font-size:14px; font-family:inherit; line-height:1.5; background:#fff; }
+  .jubas-item{ display:flex; align-items:center; gap:12px; }
+  .jubas-item .pos{ width:30px; text-align:center; font-weight:800; color:var(--cinz); }
+  .jubas-item.atual{ background:var(--verde-claro); border-color:var(--verde); }
+  .jubas-item.prox{ background:var(--ambar-fundo); border-color:#ecd9ac; }
+  .etiqueta{ font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; margin-left:auto; white-space:nowrap; }
+  .etiqueta.tem{ background:var(--verde); color:#fff; }
+  .etiqueta.segue{ background:var(--ambar); color:#fff; }
+  nav{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--linha); display:flex; z-index:10; box-shadow:0 -2px 10px rgba(0,0,0,.06); }
+  nav button{ flex:1; background:none; border:none; padding:9px 2px 11px; font-size:11.5px; font-weight:600; color:var(--cinz); cursor:pointer; }
+  nav button .ico{ display:block; font-size:21px; margin-bottom:2px; }
+  nav button.ativo{ color:var(--verde); }
+  .nota{ font-size:12.5px; color:var(--cinz); line-height:1.55; margin:8px 2px 14px; }
+  .ok{ text-align:center; color:var(--verde-esc); font-weight:700; font-size:13.5px; min-height:20px; margin-top:6px; }
+  .periodos{ display:flex; gap:6px; margin-top:8px; }
+  .per{ flex:1; text-align:center; padding:7px 0; border-radius:9px; border:1.5px solid #b9cdc1; font-size:12.5px; font-weight:700; color:var(--cinz); cursor:pointer; user-select:none; }
+  .per.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
+  .papel{ font-size:11px; font-weight:800; color:var(--ambar); }
+  .sem-jogo{ background:var(--ambar-fundo); border:1px solid #ecd9ac; color:var(--ambar); font-size:12.5px; font-weight:700; border-radius:9px; padding:7px 10px; margin-top:8px; display:none; }
+  .faq-q{ font-weight:700; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .faq-q .seta{ color:var(--verde); font-size:18px; flex:0 0 auto; }
+  .faq-a{ display:none; font-size:14px; line-height:1.55; margin-top:8px; }
+  .faq-a .fonte{ display:block; margin-top:6px; font-size:12px; color:var(--cinz); font-style:italic; }
+  .faq-item.aberto .faq-a{ display:block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <div class="emblema"><img src="data:image/jpeg;base64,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" alt="SCF" onerror="this.parentNode.textContent='SCF'"></div>
+    <div>
+      <h1>Formação SCFermentelos</h1>
+      <div class="sub">Petizes · época atual: 2026/2027 ▾</div>
+    </div>
+  </div>
+  <div class="demo">🧪 PROTÓTIPO — dados de demonstração. Nada aqui é real nem fica guardado.</div>
+</header>
+
+<main>
+  <!-- PLANTEL -->
+  <section id="ecra-plantel" class="ecra ativo">
+    <h2 class="titulo">Plantel — 11 craques</h2>
+    <div id="lista-plantel"></div>
+    <h2 class="titulo" style="margin-top:16px;">Equipa técnica</h2>
+    <div class="cartao">
+      <div class="staff"><span>Delegado</span><b>Américo S.</b></div>
+      <div class="staff"><span>Treinador</span><b>Duarte L.</b></div>
+      <div class="staff"><span>Treinador estagiário</span><b>Hugo C.</b></div>
+      <div class="staff"><span>Diretor pedagógico</span><b>Pedro C.</b></div>
+    </div>
+    <p class="nota">Nome completo e n.º de licença são obrigatórios — são os dados que a ficha oficial da AFA pede. Data de nascimento e contacto do encarregado completam o registo. Sem fotografias — só nome e número, como decidido.</p>
+  </section>
+
+  <!-- JOGOS -->
+  <section id="ecra-jogos" class="ecra">
+    <h2 class="titulo">Próximos jogos e treinos</h2>
+    <div id="lista-jogos"></div>
+    <p class="nota">Na convocatória escolhes o jogo e marcas os convocados — a mensagem para o WhatsApp é gerada a partir daí.</p>
+  </section>
+
+  <!-- CONVOCATÓRIA -->
+  <section id="ecra-conv" class="ecra">
+    <h2 class="titulo">Convocatória</h2>
+    <div id="conv-jogos"></div>
+    <div class="contador"><span id="contador-txt">0 convocados</span><span>Petizes 🟢⚪</span></div>
+    <div id="lista-conv"></div>
+    <button class="btn verde" id="btn-mensagem">📣 Gerar mensagem para o WhatsApp</button>
+    <div id="zona-mensagem" style="display:none; margin-top:12px;">
+      <textarea id="texto-mensagem" readonly></textarea>
+      <button class="btn claro" id="btn-copiar">📋 Copiar mensagem</button>
+      <button class="btn wa" id="btn-wa">Abrir no WhatsApp</button>
+      <div class="ok" id="ok-copia"></div>
+    </div>
+  </section>
+
+  <!-- FICHAS -->
+  <section id="ecra-fichas" class="ecra">
+    <h2 class="titulo">📋 Ficha de jogo — modelo oficial AFA</h2>
+    <div class="cartao">
+      <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
+        <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b><br>
+        Relação dos Técnicos e dos Jogadores Efetivos e Suplentes · Programa Grassroots<br>
+        <b>Prova:</b> Torneio Inverno Sub/7 – Petizes · <b>Jornada:</b> 7 · <b>Jogo n.º:</b> 1720.20.020.0<br>
+        <b>Visitado:</b> SC Fermentelos · <b>Visitante:</b> AC Famalicão<br>
+        <b>Data:</b> 09/01/2027 · <b>Campo:</b> Parque Desp. Constantino Marques Duarte<br>
+        📄 <b>Modelo 21</b> — entregar em triplicado ao Diretor Pedagógico, <b>30 min antes</b> do jogo.
+      </div>
+    </div>
+    <div class="cartao" style="background:var(--ambar-fundo); border-color:#ecd9ac;">
+      <div style="font-weight:700; font-size:14.5px;">🏠 Encontro em casa — obrigações do clube organizador</div>
+      <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
+        ☐ Cartaz do evento elaborado e enviado ao Gabinete Técnico da AFA<br>
+        ☐ Mapa de jogos enviado aos clubes e à AFA — <b>mínimo 8 dias antes</b> (N020, cap. V)
+      </div>
+    </div>
+    <p class="nota" style="margin-top:0;">Regra oficial dos Petizes (N019, art. 48.º): 5 períodos de 10 min e **todos jogam exatamente 2 períodos** — ninguém em 3 consecutivos, ninguém em 4. Toca nos períodos (P1–P5) e a app valida a regra contigo.</p>
+    <div id="lista-ficha"></div>
+    <div class="cartao">
+      <div class="staff"><span>Capitão</span><b>N.º 5 — Lourenço</b></div>
+      <div class="staff"><span>Sub-capitão</span><b>N.º 10 — Vasco</b></div>
+      <div class="staff"><span>Delegado</span><b>Américo S. · Doc. •••</b></div>
+      <div class="staff"><span>Diretor Pedagógico</span><b>Pedro C. · Doc. •••</b></div>
+      <div class="staff"><span>Treinador</span><b>Duarte L. · Doc. •••</b></div>
+      <div class="staff"><span>Treinador Estagiário</span><b>Hugo C. · Doc. •••</b></div>
+      <div class="staff"><span>Visto do D. Pedagógico</span><b>☐ por validar</b></div>
+    </div>
+    <button class="btn verde" id="btn-pdf">🖨 Gerar ficha em PDF (modelo AFA)</button>
+    <div class="ok" id="ok-ficha"></div>
+    <p class="nota">No protótipo o botão só simula. Na app a sério, sai o PDF no formato oficial, pronto a levar para o jogo, e a ficha fica arquivada.</p>
+  </section>
+
+  <!-- AVISOS -->
+  <section id="ecra-avisos" class="ecra">
+    <h2 class="titulo">📢 Avisos à equipa</h2>
+    <div class="cartao">
+      <div class="nome" style="font-weight:700;">🌧 Treino de quinta cancelado</div>
+      <div class="det" style="font-size:13px;color:var(--cinz);">Campo alagado · avisado hoje às 17h42 no grupo</div>
+    </div>
+    <div class="cartao">
+      <div class="nome" style="font-weight:700;">🩺 Exames médicos — 2 por entregar</div>
+      <div class="det" style="font-size:13px;color:var(--cinz);">Lembrete gerado a partir de Documentos e prazos</div>
+    </div>
+    <h2 class="titulo" style="margin-top:16px;">Aviso rápido — escolhe o tipo</h2>
+    <button class="btn claro" data-aviso="cancelado">🌧 Treino cancelado</button>
+    <button class="btn claro" data-aviso="alterado">🕐 Treino alterado</button>
+    <button class="btn claro" data-aviso="lembrete">⚽ Lembrete de jogo</button>
+    <button class="btn claro" data-aviso="documento">📄 Documento em falta</button>
+    <div id="zona-aviso" style="display:none; margin-top:12px;">
+      <textarea id="texto-aviso" readonly></textarea>
+      <button class="btn claro" id="btn-copiar-aviso">📋 Copiar aviso</button>
+      <button class="btn wa" id="btn-wa-aviso">Abrir no WhatsApp</button>
+      <div class="ok" id="ok-aviso"></div>
+    </div>
+    <p class="nota">O aviso fica registado na app (o quê, quando, quem enviou) — e o texto sai formatado para colar no grupo, como já fazes hoje à mão.</p>
+  </section>
+
+  <!-- FAQ -->
+  <section id="ecra-faq" class="ecra">
+    <h2 class="titulo">❓ FAQ dos Diretores</h2>
+    <p class="nota" style="margin-top:0;">Respostas verificadas nos regulamentos da AFA 2026/2027 — cada uma com a fonte. É a mesma FAQ para todos os escalões do clube.</p>
+    <input id="faq-busca" type="search" placeholder="🔎 Procurar na FAQ… (ex.: ficha, seguro, cartaz)" style="width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; margin-bottom:10px;">
+    <div id="lista-faq"></div>
+    <div class="cartao" style="background:var(--verde-claro); border-color:var(--verde);">
+      <div style="font-weight:700; font-size:14.5px;">🤖 E um bot que responda a perguntas?</div>
+      <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
+        Está no desenho (fase 3), mas **só responde a partir desta FAQ e dos regulamentos** — com a fonte citada. Se a resposta não estiver na base, diz que não consta. Regras e prazos não se inventam: uma resposta errada sobre uma suspensão custa pontos e multas.
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-ecra="plantel" class="ativo"><span class="ico">👥</span>Plantel</button>
+  <button data-ecra="jogos"><span class="ico">📅</span>Jogos</button>
+  <button data-ecra="conv"><span class="ico">📣</span>Convoc.</button>
+  <button data-ecra="fichas"><span class="ico">📋</span>Fichas</button>
+  <button data-ecra="avisos"><span class="ico">📢</span>Avisos</button>
+  <button data-ecra="faq"><span class="ico">❓</span>FAQ</button>
+</nav>
+
+<script>
+  // Dados de demonstração (nomes fictícios, estrutura igual à dos Petizes)
+  const atletas = [
+    {num:1,  nome:"Afonso",   esc:"Sub-7", lic:"1501001"},
+    {num:2,  nome:"Bernardo", esc:"Sub-7", lic:"1501002"},
+    {num:3,  nome:"Dinis",    esc:"Sub-6", lic:"1501003"},
+    {num:4,  nome:"Gabriel",  esc:"Sub-7", lic:"1501004"},
+    {num:5,  nome:"Lourenço", esc:"Sub-7", lic:"1501005"},
+    {num:6,  nome:"Martim",   esc:"Sub-6", lic:"1501006"},
+    {num:7,  nome:"Miguel",   esc:"Sub-7", lic:"1501007"},
+    {num:8,  nome:"Santiago", esc:"Sub-7", lic:"1501008"},
+    {num:9,  nome:"Telmo",    esc:"Sub-6", lic:"1501009"},
+    {num:10, nome:"Vasco",    esc:"Sub-7", lic:"1501010"},
+    {num:11, nome:"Vicente",  esc:"Sub-7", lic:"1501011"}
+  ];
+  const jogos = [
+    {id:1, tipo:"Jogo · Jornada 7", quando:"Sábado, 09/01/2027 · 14h00", adv:"SC Fermentelos 🆚 AC Famalicão", local:"Parque Desp. Constantino Marques Duarte (casa)", conc:"13h15"},
+    {id:2, tipo:"Jogo · Jornada 8", quando:"Sábado, 16/01/2027 · 14h00", adv:"SC Fermentelos 🆚 Beira-Mar", local:"Parque Desp. Constantino Marques Duarte (casa)", conc:"13h15"},
+    {id:3, tipo:"Treino", quando:"Terça-feira · 18h00", adv:"Treino semanal", local:"Parque Desp. Constantino Marques Duarte", conc:"17h50"}
+  ];
+
+  // Navegação
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      document.querySelectorAll("nav button").forEach(x=>x.classList.remove("ativo"));
+      b.classList.add("ativo");
+      document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
+      document.getElementById("ecra-"+b.dataset.ecra).classList.add("ativo");
+      window.scrollTo(0,0);
+    });
+  });
+
+  // Plantel
+  document.getElementById("lista-plantel").innerHTML = atletas.map(a=>`
+    <div class="cartao atleta">
+      <div class="num">${a.num}</div>
+      <div><div class="nome">${a.nome}</div><div class="det">Petizes · ${a.esc} · Lic. ${a.lic}</div></div>
+      <span class="tag ${a.esc==="Sub-6"?"sub6":""}">${a.esc}</span>
+    </div>`).join("");
+
+  // Jogos
+  const cartaoJogo = j=>`
+    <div class="cartao jogo">
+      <div class="quando">${j.quando}</div>
+      <div class="adv">${j.adv}</div>
+      <div class="det">${j.tipo}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}</div>
+    </div>`;
+  document.getElementById("lista-jogos").innerHTML = jogos.map(cartaoJogo).join("");
+
+  // Convocatória
+  let jogoSel = 1;
+  const convocados = new Set(atletas.map(a=>a.num)); // todos convocados por defeito (petizes!)
+  function desenhaConvJogos(){
+    document.getElementById("conv-jogos").innerHTML = jogos.filter(j=>j.tipo.startsWith("Jogo")).map(j=>`
+      <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
+        <div class="quando">${j.quando}</div>
+        <div class="adv">${j.adv}</div>
+        <div class="det">⏰ Concentração: ${j.conc} · toca para escolher este jogo</div>
+      </div>`).join("");
+    document.querySelectorAll("[data-jogo]").forEach(c=>c.addEventListener("click",()=>{
+      jogoSel = +c.dataset.jogo; desenhaConvJogos();
+      document.getElementById("zona-mensagem").style.display="none";
+    }));
+  }
+  function desenhaConv(){
+    document.getElementById("lista-conv").innerHTML = atletas.map(a=>`
+      <div class="cartao conv ${convocados.has(a.num)?"on":""}" data-num="${a.num}">
+        <div class="num">${a.num}</div>
+        <div><div class="nome">${a.nome}</div><div class="det">${a.esc}</div></div>
+        <div class="check">${convocados.has(a.num)?"✓":""}</div>
+      </div>`).join("");
+    document.querySelectorAll(".conv").forEach(c=>c.addEventListener("click",()=>{
+      const n = +c.dataset.num;
+      convocados.has(n) ? convocados.delete(n) : convocados.add(n);
+      desenhaConv();
+      document.getElementById("zona-mensagem").style.display="none";
+    }));
+    document.getElementById("contador-txt").textContent = convocados.size + " convocados";
+  }
+  desenhaConvJogos(); desenhaConv();
+
+  document.getElementById("btn-mensagem").addEventListener("click", ()=>{
+    const j = jogos.find(x=>x.id===jogoSel);
+    const lista = atletas.filter(a=>convocados.has(a.num)).map(a=>`${a.num} – ${a.nome}`).join("\n");
+    const txt =
+`⚽ *JOGO — PETIZES* ⚽
+
+${j.quando}
+🏠 ${j.adv}
+📍 ${j.local}
+⏰ Concentração: ${j.conc}
+
+*Convocados:*
+${lista}
+
+Vamos, craques! 💪🟢⚪
+Quem não puder vir, avise pf 🙏`;
+    document.getElementById("texto-mensagem").value = txt;
+    document.getElementById("zona-mensagem").style.display="block";
+    document.getElementById("ok-copia").textContent="";
+    document.getElementById("zona-mensagem").scrollIntoView({behavior:"smooth"});
+  });
+  document.getElementById("btn-copiar").addEventListener("click", async ()=>{
+    const t = document.getElementById("texto-mensagem");
+    try{ await navigator.clipboard.writeText(t.value); }
+    catch(e){ t.select(); document.execCommand("copy"); }
+    document.getElementById("ok-copia").textContent = "✅ Mensagem copiada — é só colar no grupo!";
+  });
+  document.getElementById("btn-wa").addEventListener("click", ()=>{
+    const t = document.getElementById("texto-mensagem").value;
+    window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank");
+  });
+
+  // Ficha de jogo — períodos jogados por atleta
+  const periodos = {1:[1,3], 2:[2,5], 3:[], 4:[1,4], 5:[2,4], 6:[3,5], 7:[1,5], 8:[2,3], 9:[3,4], 10:[1,2], 11:[4,5]};
+  Object.keys(periodos).forEach(k=>periodos[k]=new Set(periodos[k]));
+  // Dinis (n.º 3) começa sem períodos — para veres o aviso da regra
+  function problemaPeriodos(a){
+    const s = periodos[a.num], n = s.size;
+    if(n===0) return "⚠ Ainda sem períodos — tem de jogar 2";
+    if(n===1) return "⚠ Só 1 período — o regulamento pede 2";
+    if(n>=4) return "⛔ " + n + " períodos — proibido (máx. 3, e o previsto são 2)";
+    if(n===3){
+      if((s.has(1)&&s.has(2)&&s.has(3))||(s.has(2)&&s.has(3)&&s.has(4))||(s.has(3)&&s.has(4)&&s.has(5)))
+        return "⛔ 3 períodos consecutivos — proibido";
+      return "⚠ 3 períodos — o previsto são 2 por atleta";
+    }
+    return "";
+  }
+  function desenhaFicha(){
+    document.getElementById("lista-ficha").innerHTML = atletas.map(a=>{
+      const papel = a.num===10 ? "GUARDA-REDES PRINCIPAL" : (a.num===2 ? "GUARDA-REDES SUPL. / OUTRO" : "");
+      const ps = [1,2,3,4,5].map(p=>`<span class="per ${periodos[a.num].has(p)?"on":""}" data-atl="${a.num}" data-per="${p}">P${p}</span>`).join("");
+      return `<div class="cartao">
+        <div class="atleta">
+          <div class="num">${a.num}</div>
+          <div><div class="nome">${a.nome}</div><div class="det">Lic. ${a.lic} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
+        </div>
+        <div class="periodos">${ps}</div>
+        <div class="sem-jogo" id="sem-${a.num}"></div>
+      </div>`;
+    }).join("");
+    document.querySelectorAll(".per").forEach(el=>el.addEventListener("click",()=>{
+      const n=+el.dataset.atl, p=+el.dataset.per;
+      periodos[n].has(p) ? periodos[n].delete(p) : periodos[n].add(p);
+      desenhaFicha();
+    }));
+    atletas.forEach(a=>{
+      const msg = problemaPeriodos(a), el = document.getElementById("sem-"+a.num);
+      el.textContent = msg; el.style.display = msg ? "block" : "none";
+    });
+  }
+  desenhaFicha();
+  document.getElementById("btn-pdf").addEventListener("click", ()=>{
+    const probs = atletas.map(a=>({a, m:problemaPeriodos(a)})).filter(x=>x.m);
+    document.getElementById("ok-ficha").textContent = probs.length
+      ? "⚠ A regra dos períodos ainda não fecha: " + probs.map(x=>x.a.nome).join(", ") + "."
+      : "✅ Ficha válida — todos com 2 períodos, sem consecutivos proibidos. (No protótipo, o PDF é simulado.)";
+  });
+
+  // Avisos rápidos
+  const avisosTxt = {
+    cancelado: `🌧 *AVISO — PETIZES* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! 🟢⚪`,
+    alterado: `🕐 *AVISO — PETIZES* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`,
+    lembrete: `⚽ *LEMBRETE — PETIZES* ⚽\n\nÉ já este sábado, às 14h00: SC Fermentelos 🆚 AC Famalicão, em casa.\nConcentração às 13h15. Não se atrasem, craques! 💪`,
+    documento: `📄 *AVISO — PETIZES* 📄\n\nFamílias, ainda falta entregar o *exame médico* de 2 craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`
+  };
+  document.querySelectorAll("[data-aviso]").forEach(b=>b.addEventListener("click",()=>{
+    document.getElementById("texto-aviso").value = avisosTxt[b.dataset.aviso];
+    document.getElementById("zona-aviso").style.display="block";
+    document.getElementById("ok-aviso").textContent="";
+    document.getElementById("zona-aviso").scrollIntoView({behavior:"smooth"});
+  }));
+  document.getElementById("btn-copiar-aviso").addEventListener("click", async ()=>{
+    const t = document.getElementById("texto-aviso");
+    try{ await navigator.clipboard.writeText(t.value); }
+    catch(e){ t.select(); document.execCommand("copy"); }
+    document.getElementById("ok-aviso").textContent = "✅ Aviso copiado — é só colar no grupo!";
+  });
+  document.getElementById("btn-wa-aviso").addEventListener("click", ()=>{
+    window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("texto-aviso").value), "_blank");
+  });
+
+  // FAQ dos diretores — respostas verificadas nos regulamentos 2026/2027
+  const faqs = [
+    {q:"Onde se faz a ficha técnica do jogo?", a:"Na plataforma <b>Score</b>. A app prepara os dados (convocados, banco, capitão) para ser rápido a preencher lá. Nos Petizes, o documento de campo é o Modelo 21.", f:"Comunicado Oficial n.º 1, Cap. 8.º"},
+    {q:"O que levo para um jogo dos Petizes?", a:"O <b>Modelo 21</b> preenchido, em <b>triplicado</b>, entregue ao Diretor Pedagógico <b>30 minutos antes</b> do jogo — e os cartões-licença dos atletas.", f:"Modelo 21 (nota final); N019, art. 48.º"},
+    {q:"Quantos períodos joga cada atleta nos Petizes?", a:"<b>Exatamente 2 períodos</b> (de 10 min). Ninguém pode jogar 3 períodos consecutivos nem 4 no total. Nos 1.º e 2.º períodos não há substituições, salvo lesão.", f:"N019, art. 48.º, n.º 2"},
+    {q:"Quem arbitra os jogos dos Petizes, Traquinas e Benjamins?", a:"O <b>Diretor Pedagógico credenciado da equipa visitada</b>; se não tiver, o da visitante; se nenhuma tiver, os dois delegados indicam um elemento. Um jogo nunca se deixa de realizar por falta de Diretor Pedagógico.", f:"N019, arts. 38.º/41.º/44.º/48.º"},
+    {q:"Um jogador dos Petizes foi expulso. E agora?", a:"Pode ser <b>substituído</b> e <b>regressa ao jogo após 10 minutos</b>. Em Traquinas A e Benjamins é diferente: o expulso só volta a jogar na jornada seguinte.", f:"N019, art. 17.º, n.º 4"},
+    {q:"Esqueci-me do cartão-licença de um atleta…", a:"Multa de <b>30 € por atleta</b> em falta. Alternativa prevista: o jogador assina o boletim de encontro, que serve de original.", f:"Reg. Disciplinar, art. 99.º; Boletim de Encontro"},
+    {q:"Como entrego os cartões-licença ao árbitro?", a:"Antes do início do jogo, <b>por ordem crescente, começando sempre pelos guarda-redes</b>.", f:"N019, art. 23.º, n.º 4"},
+    {q:"Um jogador foi expulso. Pode jogar no próximo jogo?", a:"Fica <b>suspenso preventivamente até 12 dias</b>, sem poder jogar em <b>nenhuma</b> competição da AFA. A sanção cumpre-se na competição onde foi expulso — os jogos falhados noutras provas não contam. Inscrevê-lo suspenso é utilização irregular: derrota + multa de 150 € a 250 €.", f:"Reg. Disciplinar, arts. 29.º, 31.º e 52.º; Nota Informativa 014"},
+    {q:"Quantos cartões amarelos dão suspensão?", a:"Dois no mesmo jogo = suspensão automática de 1 jogo. Por acumulação, ao <b>5.º amarelo na mesma competição</b> = 1 jogo. Atenção: em Sub-7 a Sub-11 <b>não há cartões amarelos</b>.", f:"Reg. Disciplinar, art. 145.º; N019, art. 17.º"},
+    {q:"Um atleta lesionou-se. Como trato do seguro?", a:"A participação é <b>sempre do clube</b>, na plataforma participacao.trueclinic.pt, no prazo máximo de <b>5 dias úteis</b> após a ocorrência. Na rede convencionada, a franquia é de 100 € até Infantis. Em urgência: hospital público mais próximo e pedir o relatório clínico.", f:"Mapa de Procedimentos em caso de Sinistro AFA 2026/2027"},
+    {q:"O que é preciso para inscrever um atleta?", a:"<b>Exame médico válido para a época</b> (01-07 a 30-06) é obrigatório em qualquer inscrição. 1.ª inscrição de menor: documento do atleta, documento do representante legal, exame médico, foto tipo passe e Modelo 2. Se o processo ficar «Aguardar Correção» no Score, há <b>10 dias</b> para corrigir — depois é eliminado.", f:"Documentação de Inscrições AFA; Nota Informativa 004"},
+    {q:"Até quando posso inscrever a equipa na prova?", a:"Até ao <b>8.º dia anterior ao sorteio</b> da prova, pelo formulário online do Modelo 17. Ex.: Encontros de Petizes Semanais 2026/27 — sorteio a 20-10-2026, limite 12-10-2026.", f:"Nota Informativa 005"},
+    {q:"Vamos organizar um encontro de Petizes em casa. O que é preciso?", a:"Elaborar o <b>cartaz do evento</b> e enviá-lo ao Gabinete Técnico da AFA, e enviar o <b>mapa de jogos</b> e as informações aos clubes participantes e à AFA com um <b>mínimo de 8 dias de antecedência</b>.", f:"N020, cap. V, n.º 1"},
+    {q:"Queremos fazer um torneio particular. É preciso autorização?", a:"Sim — <b>homologação prévia</b>. Para torneios de formação só com equipas nacionais, <b>quem autoriza é a AFA</b> (a FPF delegou). É <b>grátis</b> se homologado com 30 ou mais dias de antecedência; 50 € entre 15 e 30 dias; 100 € nos últimos 15 dias. Jogar sem autorização: multa de 250 € a 1.000 €.", f:"CO-326 FPF, art. 8.º; Comunicado Oficial n.º 1, Cap. 6.º; Reg. Disciplinar, art. 89.º"},
+    {q:"Quem pode estar no banco de suplentes?", a:"1 delegado, 1 treinador principal, 1 adjunto ou 2.º delegado, 1 estagiário ou coordenador técnico, 1 médico e 1 enfermeiro/fisioterapeuta/massagista — todos identificados na ficha e com braçadeira da função. A presença de <b>delegado + treinador é obrigatória</b>.", f:"N019, art. 20.º"}
+  ];
+  function desenhaFaq(filtro=""){
+    const f = filtro.trim().toLowerCase();
+    const lista = faqs.filter(x=>!f || (x.q+" "+x.a).toLowerCase().includes(f));
+    document.getElementById("lista-faq").innerHTML = lista.length ? lista.map((x,i)=>`
+      <div class="cartao faq-item">
+        <div class="faq-q" data-faq="${i}"><span>${x.q}</span><span class="seta">▾</span></div>
+        <div class="faq-a">${x.a}<span class="fonte">Fonte: ${x.f}</span></div>
+      </div>`).join("") : `<p class="nota">Nada na FAQ para essa procura. Na app a sério, a pergunta pode ser sugerida ao coordenador — e o bot responde «não consta» em vez de inventar.</p>`;
+    document.querySelectorAll(".faq-q").forEach(el=>el.addEventListener("click",()=>{
+      el.parentElement.classList.toggle("aberto");
+    }));
+  }
+  desenhaFaq();
+  document.getElementById("faq-busca").addEventListener("input", e=>desenhaFaq(e.target.value));
+</script>
+</body>
+</html>
