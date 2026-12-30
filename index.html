@@ -255,7 +255,9 @@
       <div id="hdr-cores" style="display:flex; gap:4px; margin-top:3px;"></div>
     </div>
     <button class="mini" id="btn-perfil" style="margin-left:auto; display:none;">👤 Perfil</button>
+    <button class="mini" id="btn-logo" style="display:none;">🖼️ Logotipo</button>
     <button class="mini" id="btn-clubes" style="display:none;">⇄ Clube</button>
+    <input type="file" id="logo-file" accept="image/*" style="display:none;">
   </div>
   <div class="demo">🧪 PROTÓTIPO — dados de demonstração, todos fictícios. Nada aqui é real nem fica guardado. Dados reais de menores só entram na app a sério, com login e consentimento dos pais.</div>
 </header>
@@ -279,6 +281,11 @@
     <div class="cartao">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin-bottom:4px;">Nome do clube</label>
       <input type="text" id="novo-nome" placeholder="Ex.: Clube de Futebol Os Unidos">
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Logotipo do clube <span style="font-weight:400; color:var(--cinz);">(opcional)</span></label>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input type="file" id="novo-logo" accept="image/*" style="flex:1;">
+        <img id="novo-logo-prev" alt="" style="display:none; width:46px; height:46px; object-fit:contain; background:#fff; border-radius:10px; padding:3px;">
+      </div>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Cor do clube</label>
       <div class="cores" id="novo-cores"></div>
       <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
@@ -1376,6 +1383,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
 </script>
 <script>
   // ============ Multi-clube: escolha, código e criação ============
+  const CREST_PADRAO = document.getElementById("hdr-crest").src;
   const CORES_CLUBE = ["#00bb7f","#0e7a3d","#12b5a5","#2f7df6","#274690","#8e4ec6","#e34ba9","#e5484d","#e86a17","#f99c00","#c9a227","#7d8590"];
   let corNova = CORES_CLUBE[0];
   const CORES2 = ["#ffffff","#f99c00","#c9a227","#e5484d","#e86a17","#2f7df6","#7db8ff","#12b5a5","#00bb7f","#8e4ec6","#111820"];
@@ -1415,10 +1423,12 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       siglaEl.style.cssText = "font-weight:800; font-size:15px; color:#fff;";
       emb.appendChild(siglaEl);
     }
-    crest.style.display = c.usaEmblema ? "block" : "none";
-    siglaEl.style.display = c.usaEmblema ? "none" : "block";
+    const temLogo = !!c.logo || c.usaEmblema;
+    if(c.logo) crest.src = c.logo; else if(c.usaEmblema) crest.src = CREST_PADRAO;
+    crest.style.display = temLogo ? "block" : "none";
+    siglaEl.style.display = temLogo ? "none" : "block";
     siglaEl.textContent = c.sigla;
-    emb.style.background = c.usaEmblema ? "#fff" : `linear-gradient(135deg, ${c.cor}, ${c.cor2 || c.cor})`;
+    emb.style.background = temLogo ? "#fff" : `linear-gradient(135deg, ${c.cor}, ${c.cor2 || c.cor})`;
     document.getElementById("btn-clubes").style.display = "block";
     document.getElementById("creditos-app").style.display = "block";
     avisoJogo = jogos.length ? jogos[0].id : 0;
@@ -1432,6 +1442,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     clubeAtual = null;
     perfilAtual = null;
     document.getElementById("btn-perfil").style.display = "none";
+    document.getElementById("btn-logo").style.display = "none";
     document.getElementById("bot-btn").style.display = "none";
     document.getElementById("bot-panel").classList.remove("aberto");
     document.getElementById("nav").style.display = "none";
@@ -1459,11 +1470,41 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const id = "clube" + Date.now();
     const sigla = nome.split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase() || "CLB";
     const codigo = sigla + Math.floor(1000 + Math.random()*9000);
-    clubes[id] = { id, nome, sigla, cor: corNova, cor2: corNova2, cor3: corNova3, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
+    clubes[id] = { id, nome, sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
       staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
       atletas:[], jogos:[], estado:{}, jogoSel:0 };
     ok.textContent = "✅ Clube criado! O teu código é " + codigo + " — a entrar…";
     setTimeout(()=>carregaClube(id), 700);
+  });
+  let logoNovo = null;
+  function processaLogo(file, cb){
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const max = 256;
+      const esc = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.width * esc));
+      cv.height = Math.max(1, Math.round(img.height * esc));
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cb(cv.toDataURL("image/png"));
+    };
+    img.src = url;
+  }
+  document.getElementById("novo-logo").addEventListener("change", e=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    processaLogo(f, url=>{ logoNovo = url; const p = document.getElementById("novo-logo-prev"); p.src = url; p.style.display = "block"; });
+  });
+  document.getElementById("btn-logo").addEventListener("click", ()=>{
+    if(!perfilAtual || perfilAtual.tipo !== "coordenador") return;
+    document.getElementById("logo-file").click();
+  });
+  document.getElementById("logo-file").addEventListener("change", e=>{
+    const f = e.target.files[0];
+    if(!f || !clubeAtual) return;
+    processaLogo(f, url=>{ clube().logo = url; carregaClube(clubeAtual); });
   });
   desenhaClubes();
   document.getElementById("btn-sel-clube").addEventListener("click", ()=>{
@@ -1625,6 +1666,7 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
     document.querySelectorAll("nav button").forEach(b=>{ b.style.display = tabs.includes(b.dataset.ecra) ? "flex" : "none"; });
     document.getElementById("nav").style.display = "flex";
     document.getElementById("fam-sel-wrap").style.display = tipo==="coordenador" ? "block" : "none";
+    document.getElementById("btn-logo").style.display = tipo==="coordenador" ? "block" : "none";
     if(typeof aplicaBot==="function") aplicaBot();
     desenhaPlantel(); desenhaEspaco(); desenhaFamilia();
     vaiPara(LANDING[tipo]);
