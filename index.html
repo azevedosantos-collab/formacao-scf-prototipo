@@ -257,7 +257,10 @@
   <section id="ecra-clubes" class="ecra ativo">
     <h2 class="titulo">⚽ Escolhe o teu clube</h2>
     <p class="nota" style="margin-top:0;">Cada clube tem o seu espaço próprio: plantel, jogos e avisos <b>separados</b>, com as suas cores. Os dados de um clube nunca se misturam com os de outro.</p>
-    <div id="lista-clubes"></div>
+    <div style="display:flex; gap:8px;">
+      <select id="sel-clube" style="flex:1; margin-bottom:0;" aria-label="Escolhe o teu clube"></select>
+      <button class="btn verde" id="btn-sel-clube" style="width:auto; margin-bottom:0; padding:0 22px;">Entrar</button>
+    </div>
     <h3 class="subtitulo">🔑 Entrar com código de clube</h3>
     <div style="display:flex; gap:8px;">
       <input type="text" id="codigo-clube" placeholder="Ex.: SCF2027" style="flex:1; text-transform:uppercase;">
@@ -373,7 +376,7 @@
 
   <!-- FAQ -->
   <section id="ecra-faq" class="ecra">
-    <h2 class="titulo">❓ FAQ dos Diretores</h2>
+    <h2 class="titulo">❓ Perguntas frequentes</h2>
     <p class="nota" style="margin-top:0;">Respostas verificadas nos regulamentos da época atual — cada uma com a fonte. É a mesma FAQ para todos os escalões do clube. A pesquisa aceita palavras sem acentos e também encontra as fontes (ex.: N020).</p>
     <input id="faq-busca" type="search" placeholder="🔎 Procurar na FAQ… (ex.: periodos, cartao, lesao, N020)">
     <div id="lista-faq" style="margin-top:10px;"></div>
@@ -1360,13 +1363,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   const CORES_CLUBE = ["#00bb7f","#0e7a3d","#12b5a5","#2f7df6","#274690","#8e4ec6","#e34ba9","#e5484d","#e86a17","#f99c00","#c9a227","#7d8590"];
   let corNova = CORES_CLUBE[0];
   function desenhaClubes(){
-    const crestSrc = document.getElementById("hdr-crest").src;
-    document.getElementById("lista-clubes").innerHTML = Object.values(clubes).map(c=>`
-      <button class="clube-card" data-clube="${c.id}">
-        <span class="sigla" style="background:${c.cor};">${c.usaEmblema ? `<img src="${crestSrc}" alt="">` : c.sigla}</span>
-        <span><span class="cnome">${c.nome}</span><br><span class="cdet">Petizes · ${c.atletas.length} atletas · ${c.jogos.length} jogos · código ${c.codigo}</span></span>
-      </button>`).join("");
-    document.querySelectorAll("[data-clube]").forEach(b=>b.addEventListener("click",()=>carregaClube(b.dataset.clube)));
+    const sel = document.getElementById("sel-clube");
+    const anterior = sel.value;
+    sel.innerHTML = Object.values(clubes).map(c=>`<option value="${c.id}">${c.nome} — Petizes · ${c.atletas.length} atletas · ${c.jogos.length} jogos</option>`).join("");
+    if(anterior && clubes[anterior]) sel.value = anterior;
     document.getElementById("novo-cores").innerHTML = CORES_CLUBE.map(cor=>`<button class="cor ${cor===corNova?"on":""}" data-cor="${cor}" style="background:${cor};"></button>`).join("");
     document.querySelectorAll("[data-cor]").forEach(b=>b.addEventListener("click",()=>{ corNova = b.dataset.cor; const livre = document.getElementById("novo-cor-livre"); if(livre) livre.value = corNova; desenhaClubes(); }));
   }
@@ -1440,6 +1440,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     setTimeout(()=>carregaClube(id), 700);
   });
   desenhaClubes();
+  document.getElementById("btn-sel-clube").addEventListener("click", ()=>{
+    const id = document.getElementById("sel-clube").value;
+    if(id) carregaClube(id);
+  });
   document.getElementById("novo-cor-livre").addEventListener("input", e=>{
     corNova = e.target.value;
     document.querySelectorAll("[data-cor]").forEach(x=>x.classList.toggle("on", x.dataset.cor===corNova));
