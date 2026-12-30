@@ -277,8 +277,9 @@
       <button class="btn verde" id="btn-codigo" style="width:auto; margin:0; padding:0 18px;">Entrar</button>
     </div>
     <div class="ok" id="ok-codigo"></div>
-    <h3 class="subtitulo">🆕 O teu clube ainda não está? Cria-o</h3>
-    <div class="cartao">
+    <h3 class="subtitulo">🆕 O teu clube ainda não está?</h3>
+    <button class="btn fantasma" id="btn-mostrar-criar">Criar um clube novo — sou o coordenador</button>
+    <div class="cartao" id="criar-wrap" style="display:none;">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin-bottom:4px;">Nome do clube</label>
       <input type="text" id="novo-nome" placeholder="Ex.: Clube de Futebol Os Unidos">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Logotipo do clube <span style="font-weight:400; color:var(--cinz);">(opcional)</span></label>
@@ -286,20 +287,30 @@
         <input type="file" id="novo-logo" accept="image/*" style="flex:1;">
         <img id="novo-logo-prev" alt="" style="display:none; width:46px; height:46px; object-fit:contain; background:#fff; border-radius:10px; padding:3px;">
       </div>
-      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Cor do clube</label>
-      <div class="cores" id="novo-cores"></div>
-      <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-        <span style="font-size:13px; color:var(--cinz);">Ou qualquer outra cor:</span>
-        <input type="color" id="novo-cor-livre" value="#00bb7f" style="width:54px; height:38px; padding:2px; border-radius:10px; cursor:pointer;">
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Cor principal <span style="font-weight:400; color:var(--cinz);">— define em RGB (0 a 255)</span></label>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">R</span><input type="number" id="rgb1-r" min="0" max="255" value="0" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">G</span><input type="number" id="rgb1-g" min="0" max="255" value="187" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">B</span><input type="number" id="rgb1-b" min="0" max="255" value="127" style="width:72px; margin-bottom:0;">
+        <span id="rgb1-prev" style="width:38px; height:38px; border-radius:10px; border:1px solid var(--linha); display:inline-block;"></span>
+        <span id="rgb1-hex" style="font-size:13px; color:var(--cinz);">—</span>
       </div>
-      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Cor secundária</label>
-      <div class="cores" id="novo-cores2"></div>
-      <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
-        <span style="font-size:13px; color:var(--cinz);">Ou qualquer outra cor:</span>
-        <input type="color" id="novo-cor2-livre" value="#ffffff" style="width:54px; height:38px; padding:2px; border-radius:10px; cursor:pointer;">
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Cor secundária <span style="font-weight:400; color:var(--cinz);">— define em RGB (0 a 255)</span></label>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">R</span><input type="number" id="rgb2-r" min="0" max="255" value="255" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">G</span><input type="number" id="rgb2-g" min="0" max="255" value="255" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">B</span><input type="number" id="rgb2-b" min="0" max="255" value="255" style="width:72px; margin-bottom:0;">
+        <span id="rgb2-prev" style="width:38px; height:38px; border-radius:10px; border:1px solid var(--linha); display:inline-block;"></span>
+        <span id="rgb2-hex" style="font-size:13px; color:var(--cinz);">—</span>
       </div>
-      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Terceira cor <span style="font-weight:400; color:var(--cinz);">(opcional — ✕ = sem terceira cor)</span></label>
-      <div class="cores" id="novo-cores3"></div>
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Terceira cor <span style="font-weight:400; color:var(--cinz);">— define em RGB (0 a 255)</span> <span style="font-weight:400; color:var(--cinz);">(opcional — campos vazios = sem terceira cor)</span></label>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">R</span><input type="number" id="rgb3-r" min="0" max="255" placeholder="0" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">G</span><input type="number" id="rgb3-g" min="0" max="255" placeholder="0" style="width:72px; margin-bottom:0;">
+        <span style="font-size:12px; color:var(--cinz); font-weight:700;">B</span><input type="number" id="rgb3-b" min="0" max="255" placeholder="0" style="width:72px; margin-bottom:0;">
+        <span id="rgb3-prev" style="width:38px; height:38px; border-radius:10px; border:1px solid var(--linha); display:inline-block;"></span>
+        <span id="rgb3-hex" style="font-size:13px; color:var(--cinz);">—</span>
+      </div>
       <button class="btn verde" id="btn-criar-clube" style="margin-top:12px;">Criar o meu clube</button>
       <div class="ok" id="ok-criar"></div>
       <p class="nota" style="margin-bottom:0;">Ao criar, recebes um <b>código de clube</b> para partilhares com os outros diretores e treinadores. Começas com o plantel vazio — adicionas os atletas no separador Plantel.</p>
@@ -1385,21 +1396,33 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   // ============ Multi-clube: escolha, código e criação ============
   const CREST_PADRAO = document.getElementById("hdr-crest").src;
   const CORES_CLUBE = ["#00bb7f","#0e7a3d","#12b5a5","#2f7df6","#274690","#8e4ec6","#e34ba9","#e5484d","#e86a17","#f99c00","#c9a227","#7d8590"];
-  let corNova = CORES_CLUBE[0];
-  const CORES2 = ["#ffffff","#f99c00","#c9a227","#e5484d","#e86a17","#2f7df6","#7db8ff","#12b5a5","#00bb7f","#8e4ec6","#111820"];
+  let corNova = "#00bb7f";
   let corNova2 = "#ffffff";
   let corNova3 = null;
+  function leRGB(n){
+    const v = id => { const el = document.getElementById(id); const s = el ? el.value.trim() : ""; return s === "" ? null : Math.max(0, Math.min(255, parseInt(s, 10) || 0)); };
+    const r = v("rgb" + n + "-r"), g = v("rgb" + n + "-g"), b = v("rgb" + n + "-b");
+    if(r === null && g === null && b === null) return null;
+    const h = x => (x === null ? 0 : x).toString(16).padStart(2, "0");
+    return "#" + h(r) + h(g) + h(b);
+  }
+  function atualizaRGB(){
+    corNova = leRGB(1) || "#000000";
+    corNova2 = leRGB(2) || "#000000";
+    corNova3 = leRGB(3);
+    [1, 2, 3].forEach(n => {
+      const hex = leRGB(n);
+      const prev = document.getElementById("rgb" + n + "-prev");
+      const lab = document.getElementById("rgb" + n + "-hex");
+      if(prev) prev.style.background = hex || "transparent";
+      if(lab) lab.textContent = hex || "—";
+    });
+  }
   function desenhaClubes(){
     const sel = document.getElementById("sel-clube");
     const anterior = sel.value;
     sel.innerHTML = Object.values(clubes).map(c=>`<option value="${c.id}">${c.nome} — Petizes · ${c.atletas.length} atletas · ${c.jogos.length} jogos</option>`).join("");
     if(anterior && clubes[anterior]) sel.value = anterior;
-    document.getElementById("novo-cores").innerHTML = CORES_CLUBE.map(cor=>`<button class="cor ${cor===corNova?"on":""}" data-cor="${cor}" style="background:${cor};"></button>`).join("");
-    document.querySelectorAll("[data-cor]").forEach(b=>b.addEventListener("click",()=>{ corNova = b.dataset.cor; const livre = document.getElementById("novo-cor-livre"); if(livre) livre.value = corNova; desenhaClubes(); }));
-    document.getElementById("novo-cores2").innerHTML = CORES2.map(cor=>`<button class="cor ${cor===corNova2?"on":""}" data-cor2="${cor}" style="background:${cor};"></button>`).join("");
-    document.querySelectorAll("[data-cor2]").forEach(b=>b.addEventListener("click",()=>{ corNova2 = b.dataset.cor2; const livre = document.getElementById("novo-cor2-livre"); if(livre) livre.value = corNova2; desenhaClubes(); }));
-    document.getElementById("novo-cores3").innerHTML = `<button class="cor ${corNova3===null?"on":""}" data-cor3="" style="background:#1a2530; color:#8fa3b8; font-size:13px;">✕</button>` + CORES2.map(cor=>`<button class="cor ${cor===corNova3?"on":""}" data-cor3="${cor}" style="background:${cor};"></button>`).join("");
-    document.querySelectorAll("[data-cor3]").forEach(b=>b.addEventListener("click",()=>{ corNova3 = b.dataset.cor3 || null; desenhaClubes(); }));
   }
   function carregaClube(id){
     if(clubeAtual && clubes[clubeAtual]) clubes[clubeAtual].jogoSel = jogoSel;
@@ -1506,19 +1529,19 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(!f || !clubeAtual) return;
     processaLogo(f, url=>{ clube().logo = url; carregaClube(clubeAtual); });
   });
+  document.getElementById("btn-mostrar-criar").addEventListener("click", ()=>{
+    document.getElementById("criar-wrap").style.display = "block";
+    document.getElementById("btn-mostrar-criar").style.display = "none";
+  });
   desenhaClubes();
   document.getElementById("btn-sel-clube").addEventListener("click", ()=>{
     const id = document.getElementById("sel-clube").value;
     if(id) carregaClube(id);
   });
-  document.getElementById("novo-cor-livre").addEventListener("input", e=>{
-    corNova = e.target.value;
-    document.querySelectorAll("[data-cor]").forEach(x=>x.classList.toggle("on", x.dataset.cor===corNova));
+  ["rgb1-r","rgb1-g","rgb1-b","rgb2-r","rgb2-g","rgb2-b","rgb3-r","rgb3-g","rgb3-b"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", atualizaRGB);
   });
-  document.getElementById("novo-cor2-livre").addEventListener("input", e=>{
-    corNova2 = e.target.value;
-    document.querySelectorAll("[data-cor2]").forEach(x=>x.classList.toggle("on", x.dataset.cor2===corNova2));
-  });
+  atualizaRGB();
 </script>
 <script>
   // ============ Gamificação: desafios e badges ============
