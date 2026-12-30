@@ -77,7 +77,7 @@
   .resumo-per .rp.mau{ background:var(--verm-fundo); color:var(--verm); border-color:#f0c4c0; }
   .resumo-per .rp.meio{ background:var(--ambar-fundo); color:var(--ambar); border-color:#ecd9ac; }
   .rsvp{ display:flex; gap:6px; margin-left:auto; flex:0 0 auto; }
-  .rsvp button{ border:1.5px solid #b9cdc1; background:#fff; border-radius:999px; min-height:36px; padding:5px 10px; font-size:12px; font-weight:700; color:var(--cinz); cursor:pointer; }
+  .rsvp button{ border:1.5px solid #b9cdc1; background:#fff; border-radius:999px; min-height:44px; padding:5px 10px; font-size:12px; font-weight:700; color:var(--cinz); cursor:pointer; }
   .rsvp button.vai.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
   .rsvp button.nao.on{ background:var(--verm); border-color:var(--verm); color:#fff; }
   .rsvp button.sem.on{ background:var(--ambar); border-color:var(--ambar); color:#fff; }
@@ -184,6 +184,19 @@
   .resumo-per .rp.mau{ border-color:#5a2b25; }
   .resumo-per .rp.meio{ border-color:#5a4510; }
   .papel{ color:#7db8ff; }
+  :root{ --clube-texto:#04150e; }
+  .btn.verde{ color:var(--clube-texto); }
+  .chip.on{ color:var(--clube-texto); }
+  .per.on{ color:var(--clube-texto); }
+  .clube-card .sigla{ color:var(--clube-texto); }
+  header h1{ font-size:17px; }
+  .topo{ padding-top:8px; padding-bottom:8px; }
+  body{ overflow-x:hidden; }
+  nav button{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  nav .ico{ font-size:17px; line-height:1.1; }
+  .cartao.atleta{ flex-wrap:wrap; }
+  .faq-q{ width:100%; background:none; border:none; color:inherit; font-family:inherit; text-align:left; padding:0; }
+  button.per{ font:inherit; }
   /* Escolha de clube */
   .clube-card{ display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:#10161d; border:1px solid var(--linha); border-radius:18px; padding:14px; margin-bottom:10px; cursor:pointer; color:var(--tinta); }
   .clube-card .sigla{ width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff; flex:0 0 auto; overflow:hidden; }
@@ -238,6 +251,7 @@
   @media print{
     header, main, nav{ display:none !important; }
     body{ background:#fff; padding:0; }
+    #bot-btn, #bot-panel{ display:none !important; }
     #ficha-print{ display:block; color:#000; font-size:12px; }
     #ficha-print h1{ font-size:15px; text-align:center; margin-bottom:2px; }
     #ficha-print h2{ font-size:12.5px; text-align:center; font-weight:600; margin-bottom:10px; }
@@ -257,10 +271,13 @@
       <div class="sub" id="hdr-sub">Gestão de escalões de formação</div>
       <div id="hdr-cores" style="display:flex; gap:4px; margin-top:3px;"></div>
     </div>
-    <button class="mini" id="btn-perfil" style="margin-left:auto; display:none;">👤 Perfil</button>
+    <button class="mini" id="btn-menu" style="margin-left:auto; display:none;">☰ Menu</button>
+    <input type="file" id="logo-file" accept="image/*" style="display:none;">
+  </div>
+  <div id="menu-clube" style="display:none; padding:0 12px 10px; gap:6px; flex-wrap:wrap;">
+    <button class="mini" id="btn-perfil" style="display:none;">👤 Perfil</button>
     <button class="mini" id="btn-logo" style="display:none;">🖼️ Logotipo</button>
     <button class="mini" id="btn-clubes" style="display:none;">⇄ Clube</button>
-    <input type="file" id="logo-file" accept="image/*" style="display:none;">
   </div>
   <div class="demo">🧪 PROTÓTIPO — dados de demonstração, todos fictícios. Nada aqui é real nem fica guardado. Dados reais de menores só entram na app a sério, com login e consentimento dos pais.</div>
 </header>
@@ -285,6 +302,8 @@
     <div class="cartao" id="criar-wrap" style="display:none;">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin-bottom:4px;">Nome do clube</label>
       <input type="text" id="novo-nome" placeholder="Ex.: Clube de Futebol Os Unidos">
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px;">Escalão principal</label>
+      <select id="novo-esc"><option>Petizes</option><option>Escolinhas</option><option>Traquinas B</option><option>Traquinas A</option><option>Benjamins B</option><option>Benjamins A</option><option>Infantis</option><option>Iniciados</option><option>Juvenis</option><option>Juniores</option></select>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Logotipo do clube <span style="font-weight:400; color:var(--cinz);">(opcional)</span></label>
       <div style="display:flex; align-items:center; gap:10px;">
         <input type="file" id="novo-logo" accept="image/*" style="flex:1;">
@@ -369,7 +388,7 @@
       <div class="linha">
         <div><label>N.º de camisola *</label><input type="number" id="f-num" min="1" max="99"></div>
         <div><label>Escalão</label>
-          <select id="f-esc"><option>Sub-7</option><option>Sub-6</option><option>Sub-5</option></select></div>
+          <select id="f-esc"><option>Escolinhas</option><option>Sub-5</option><option>Sub-6</option><option selected>Sub-7</option><option>Sub-8</option><option>Sub-9</option><option>Sub-10</option><option>Sub-11</option><option>Sub-12</option><option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-16</option><option>Sub-17</option><option>Sub-18</option><option>Sub-19</option></select></div>
       </div>
       <label>N.º de licença</label>
       <input type="text" id="f-lic" placeholder="Ex.: 1501013">
@@ -399,6 +418,25 @@
   <!-- JOGOS -->
   <section id="ecra-jogos" class="ecra">
     <h2 class="titulo">Jogos — toca num jogo para o preparar</h2>
+    <button class="btn verde" id="btn-novo-jogo" style="display:none; margin-bottom:10px;">＋ Novo jogo</button>
+    <div class="cartao form" id="form-jogo" style="display:none;">
+      <div style="font-weight:800; color:var(--verde-esc);">Novo jogo</div>
+      <label>Adversário *</label>
+      <input type="text" id="j-adv" placeholder="Ex.: Anadia FC">
+      <label>Quando *</label>
+      <input type="text" id="j-quando" placeholder="Ex.: Sábado, 20/02/2027 · 14h00">
+      <label>Local</label>
+      <input type="text" id="j-local" placeholder="Campo…">
+      <label>Concentração</label>
+      <input type="text" id="j-conc" placeholder="Ex.: 13h15">
+      <label>Casa ou fora</label>
+      <select id="j-casa"><option value="1">🏠 Em casa</option><option value="0">🚌 Fora</option></select>
+      <label>Tipo</label>
+      <select id="j-tipo"><option value="torneio">Jogo de torneio</option><option value="encontro">Encontro mensal</option></select>
+      <div class="erro-form" id="j-erro"></div>
+      <button class="btn verde" id="j-guardar">Guardar jogo</button>
+      <button class="btn claro" id="j-cancelar">Cancelar</button>
+    </div>
     <div id="lista-jogos"></div>
     <div id="espaco-jogo"></div>
   </section>
@@ -598,8 +636,11 @@
      quando:"Sábado, 23/01/2027 · 14h00", adv:"Mourisquense", casa:false,
      local:"Campo do Mourisquense (Mourisca do Vouga)", conc:"12h45, no nosso parque (saída juntos)"},
     {id:4, tipo:"encontro", comp:"Encontro Mensal de Petizes", jornada:"—", numJogo:"—",
-     quando:"Sábado, 31/01/2027 · 14h30", adv:"Vários clubes convidados", casa:true,
-     local:"Parque Desp. Constantino Marques Duarte", conc:"13h45"}
+     quando:"Domingo, 31/01/2027 · 14h30", adv:"Vários clubes convidados", casa:true,
+     local:"Parque Desp. Constantino Marques Duarte", conc:"13h45"},
+    {id:5, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"10", numJogo:"—",
+     quando:"Sábado, 13/02/2027 · 14h00", adv:"Anadia FC", casa:false,
+     local:"Campo do Anadia FC (Anadia)", conc:"12h45, no nosso parque (saída juntos)"}
   ];
   const ATLETAS_AZUL = [
     {id:"b1", num:1,  nome:"Tomás Almeida",   esc:"Sub-7", lic:"2202001", gr:true},
@@ -622,21 +663,22 @@
   function criaEstado(atlList, jogosList){
     const e2 = {};
     jogosList.forEach(j=>{
-      e2[j.id] = { conv:new Set(atlList.map(a=>a.id)), per:{}, rsvp:{} };
+      e2[j.id] = { conv:new Set(atlList.map(a=>a.id)), per:{}, rsvp:{}, pub:false };
       atlList.forEach(a=>{ e2[j.id].per[a.id] = new Set(); e2[j.id].rsvp[a.id] = "sem"; });
     });
     return e2;
   }
   const clubes = {
-    scf: { id:"scf", nome:"SC Fermentelos", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
+    scf: { id:"scf", nome:"SC Fermentelos", escNome:"Petizes", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
            staff:{delegado:"Américo S.", dp:"Pedro C.", treinador:"Duarte L.", estagiario:"Hugo C."},
            atletas:ATLETAS_SCF, jogos:JOGOS_SCF, estado:criaEstado(ATLETAS_SCF, JOGOS_SCF), jogoSel:1 },
-    azul: { id:"azul", nome:"FC Vale Azul", sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
+    azul: { id:"azul", nome:"FC Vale Azul", escNome:"Petizes", sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
            staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
            atletas:ATLETAS_AZUL, jogos:JOGOS_AZUL, estado:criaEstado(ATLETAS_AZUL, JOGOS_AZUL), jogoSel:1 }
   };
   clubes.scf.estado[1].rsvp["a11"]="nao"; clubes.scf.estado[1].conv.delete("a11");
   clubes.scf.estado[1].rsvp["a3"]="vai"; clubes.scf.estado[1].rsvp["a1"]="vai"; clubes.scf.estado[1].rsvp["a5"]="vai";
+  clubes.scf.estado[1].pub = true; clubes.azul.estado[1].pub = true;
   clubes.scf.desafios = [
     {id:"d1", atletaId:"a1",  skill:"Concentração", tarefa:"Ouvir o treinador até ao fim antes de correr", feito:true},
     {id:"d2", atletaId:"a5",  skill:"Pé esquerdo",  tarefa:"10 minutos de toques só com o pé esquerdo", feito:true},
@@ -684,7 +726,7 @@
       <div class="cartao">
         <div class="atleta">
           <div class="num">${a.num}</div>
-          <div><div class="nome">${a.nome}</div><div class="det">Petizes · ${a.esc} · Lic. ${a.lic||"—"}${a.gr?" · Guarda-redes":""}</div></div>
+          <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc} · Lic. ${esc(a.lic||"—")}${a.gr?" · Guarda-redes":""}</div></div>
           ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${a.esc}</span>`}
         </div>
         <div class="badges-row">${typeof badgesHTML==="function" && clubeAtual ? badgesHTML(a) : ""}</div>
@@ -697,7 +739,7 @@
     document.querySelectorAll("[data-editar]").forEach(b=>b.addEventListener("click",()=>abreForm(b.dataset.editar)));
     document.querySelectorAll("[data-remover]").forEach(b=>b.addEventListener("click",()=>{
       const a = atl(b.dataset.remover);
-      if(!confirm(`Remover ${a.nome} do plantel? (No protótipo, é só nesta sessão.)`)) return;
+      if(!confirm(`Remover ${esc(a.nome)} do plantel? (No protótipo, é só nesta sessão.)`)) return;
       atletas = atletas.filter(x=>x.id!==a.id); clube().atletas = atletas;
       jogos.forEach(j=>{ estado[j.id].conv.delete(a.id); delete estado[j.id].per[a.id]; delete estado[j.id].rsvp[a.id]; });
       if(editId===a.id) fechaForm();
@@ -707,7 +749,7 @@
   function abreForm(id){
     editId = id || null;
     const a = id ? atl(id) : null;
-    document.getElementById("form-titulo").textContent = a ? `Editar — ${a.nome}` : "Novo atleta";
+    document.getElementById("form-titulo").textContent = a ? `Editar — ${esc(a.nome)}` : "Novo atleta";
     document.getElementById("f-nome").value = a ? a.nome : "";
     document.getElementById("f-num").value = a ? a.num : "";
     document.getElementById("f-esc").value = a ? a.esc : "Sub-7";
@@ -763,10 +805,12 @@
 
   // ============ Jogos: lista ============
   function desenhaJogos(){
+    const bnJ = document.getElementById("btn-novo-jogo");
+    if(bnJ) bnJ.style.display = (typeof podeEditarPlantel==="function" && podeEditarPlantel()) ? "block" : "none";
     document.getElementById("lista-jogos").innerHTML = jogos.map(j=>`
       <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
         <div class="quando">${j.quando}</div>
-        <div class="adv">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro" ? j.comp : clube().nome+" 🆚 "+j.adv}</div>
+        <div class="adv">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro" ? esc(j.comp) : esc(clube().nome)+" 🆚 "+esc(j.adv)}</div>
         <div class="det">${j.comp}${j.tipo==="torneio"?" · Jornada "+j.jornada:""}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
       </div>`).join("");
     document.querySelectorAll("[data-jogo]").forEach(c=>c.addEventListener("click",()=>{
@@ -775,6 +819,7 @@
     }));
   }
 
+  let jogoSub = "respostas";
   // ============ Espaço do jogo ============
   function desenhaEspaco(){
     if(!jogoAtual()){
@@ -783,9 +828,10 @@
     }
     const j = jogoAtual(), e = est();
     const gerirJogo = (typeof podeGerirJogo==="function") ? podeGerirJogo() : true;
+    const podePublicar = (typeof podeEditarPlantel==="function") ? podeEditarPlantel() : true;
     const ordenados = [...atletas].sort(porNum);
     let html = "";
-    html += `<h2 class="titulo" style="margin-top:18px;">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?j.comp:clube().nome+" 🆚 "+j.adv}</h2>`;
+    html += `<h2 class="titulo" style="margin-top:18px;">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?esc(j.comp):esc(clube().nome)+" 🆚 "+esc(j.adv)}</h2>`;
     if(j.tipo==="torneio"){
       html += `<div class="cartao"><div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
         <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b> · <b>Prova:</b> ${j.comp} · <b>Jornada:</b> ${j.jornada} · <b>Jogo n.º:</b> ${j.numJogo}<br>
@@ -802,7 +848,12 @@
     }
 
     // Mensagens para os pais
-    html += `<h3 class="subtitulo">💬 Mensagens para o grupo dos pais</h3>
+    html += `<div class="chips" id="jogo-sub-chips" style="margin-top:14px;">
+      <button class="chip" data-jsec="respostas">👨‍👩‍👦 Respostas</button>
+      <button class="chip" data-jsec="conv">📣 Convocatória</button>
+      <button class="chip" data-jsec="ficha">📋 Ficha</button>
+      ${j.tipo==="torneio" ? '<button class="chip" data-jsec="periodos">⏱ Períodos</button>' : ""}
+    </div><div class="jsec" data-jsec="respostas"><h3 class="subtitulo">💬 Mensagens para o grupo dos pais</h3>
       <button class="btn verde" id="btn-quemvai">🙋 Perguntar quem vai ao jogo</button>
       <button class="btn claro" id="btn-mensagem">📣 Gerar a convocatória</button>
       <div id="zona-mensagem" style="display:none; margin-top:12px;">
@@ -820,7 +871,7 @@
     html += ordenados.map(a=>`
       <div class="cartao atleta">
         <div class="num">${a.num}</div>
-        <div><div class="nome">${a.nome}</div><div class="det">${a.esc}</div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}</div></div>
         <div class="rsvp">
           <button class="vai ${e.rsvp[a.id]==="vai"?"on":""}" data-rsvp="${a.id}:vai">Vai</button>
           <button class="nao ${e.rsvp[a.id]==="nao"?"on":""}" data-rsvp="${a.id}:nao">Não vai</button>
@@ -828,50 +879,55 @@
         </div>
       </div>`).join("");
 
+    html += "</div>";
     // Convocatória
     const n = e.conv.size;
     let aviso = "";
     if(j.tipo==="torneio"){
       if(n>0 && n<10) aviso = `<span class="aviso">⛔ Abaixo do mínimo da ficha: 10 atletas (art. 48.º aponta para 10 a 15).</span>`;
-      else if(n>12) aviso = `<span class="aviso">⚠ Com ${n} convocados é impossível todos jogarem ≥2 períodos — só há 25 lugares (5 períodos × 5). Convoca no máximo 12.</span>`;
     }
-    html += `<h3 class="subtitulo">📣 Convocatória</h3>
+    html += `<div class="jsec" data-jsec="conv"><h3 class="subtitulo">📣 Convocatória</h3>
       <div class="contador">${n} convocados${j.tipo==="torneio"?" · ficha de 10 a 15 atletas":""}${aviso}</div>`;
     html += ordenados.map(a=>{
       const bloq = e.rsvp[a.id]==="nao";
-      return `<div class="cartao conv ${e.conv.has(a.id)?"on":""} ${bloq?"bloq":""}" data-conv="${a.id}">
+      return `<div class="cartao conv ${e.conv.has(a.id)?"on":""} ${bloq?"bloq":""}" data-conv="${a.id}" role="button" tabindex="0" aria-pressed="${e.conv.has(a.id)}">
         <div class="num">${a.num}</div>
-        <div><div class="nome">${a.nome}</div><div class="det">${a.esc}${a.gr?" · GR":""}${bloq?" · pai disse que não vai":""}</div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}${bloq?" · pai disse que não vai":""}</div></div>
         <div class="check">${e.conv.has(a.id)?"✓":""}</div>
       </div>`;
     }).join("");
 
+    html += `<div style="margin-top:10px;">
+      ${e.pub ? '<div class="contador" style="position:static;">✅ Convocatória publicada — as famílias já a veem.</div>' : '<div class="contador" style="position:static;">📝 Rascunho — as famílias ainda não veem esta convocatória.</div>'}
+      ${podePublicar ? `<button class="btn ${e.pub ? "claro" : "verde"}" id="btn-publicar">${e.pub ? "↩ Voltar a rascunho" : "📣 Publicar convocatória"}</button>` : ""}
+    </div></div>`;
     if(j.tipo==="torneio"){
       // Ficha para o papel — sai da convocatória, períodos em branco
       const convOrd = ordenados.filter(a=>e.conv.has(a.id));
-      html += `<h3 class="subtitulo">📋 Ficha de jogo — para levar em papel (Modelo 21)</h3>
+      const cs = capitaoSub(convOrd);
+      html += `<div class="jsec" data-jsec="ficha"><h3 class="subtitulo">📋 Ficha de jogo — para levar em papel (Modelo 21)</h3>
         <div class="cartao">
           <div class="det" style="font-size:13.5px; color:var(--cinz); line-height:1.6;">
             A ficha constrói-se <b>só com a convocatória</b>: ${convOrd.length} atletas, com guarda-redes, capitão e banco. <b>Os períodos vão em branco</b> — preenchem-se à mão no campo, como sempre foi.<br>
             📄 Entregar em <b>triplicado</b> ao Diretor Pedagógico, <b>30 min antes</b> do jogo.
           </div>
-          ${convOrd.map(a=>`<div class="staff"><span>${a.num} — ${a.nome}</span><b>${a.gr?"Guarda-redes":a.num===5?"Capitão":a.num===10?"Sub-capitão":""}</b></div>`).join("")}
+          ${convOrd.map(a=>`<div class="staff"><span>${a.num} — ${esc(a.nome)}</span><b>${a===cs.cap?"Capitão":a===cs.sub?"Sub-capitão":a.gr?"Guarda-redes":""}</b></div>`).join("")}
           <div class="staff"><span>Banco</span><b>Delegado · D. Pedagógico · Treinador · Estagiário</b></div>
         </div>
         <button class="btn verde" id="btn-imprimir">🖨 Imprimir a ficha (Modelo 21)</button>
-        <div class="ok" id="ok-ficha"></div>`;
+        <div class="ok" id="ok-ficha"></div></div>`;
 
       // Períodos — apoio opcional, só Petizes
       const probs = problemas();
       const resPer = [1,2,3,4,5].map(p=>{
         const emCampo = [...e.conv].filter(id=>e.per[id].has(p));
         const temGR = emCampo.some(id=>atl(id).gr);
-        const cls = emCampo.length!==5 ? "mau" : (temGR ? "bom" : "meio");
+        const cls = (p<=2 ? emCampo.length!==5 : emCampo.length<5) ? "mau" : (temGR ? "bom" : "meio");
         return `<div class="rp ${cls}">P${p}<br>${emCampo.length}/5 ${temGR?"🧤":"· sem GR"}</div>`;
       }).join("");
-      html += `<h3 class="subtitulo">⏱ Períodos — apoio opcional (só Petizes · Fut 5)</h3>
+      html += `<div class="jsec" data-jsec="periodos"><h3 class="subtitulo">⏱ Períodos — apoio opcional (só Petizes · Fut 5)</h3>
         <p class="nota" style="margin-top:0;">A ficha vai para o campo <b>em papel, com os períodos em branco</b> — esta grelha <b>não é precisa para imprimir a ficha</b>. Serve para ires marcando no telemóvel durante o jogo, ou para registares depois, a partir do papel. E é <b>só dos Petizes</b>: Traquinas B tem 4 períodos; de Traquinas A para cima são 2 partes com substituições livres — não há grelha.<br>
-        Regra (N019, art. 48.º): todos jogam <b>pelo menos 2 períodos</b>; ninguém em 3 consecutivos; ninguém em 4. São 25 lugares (5×5): com 11 atletas, três têm de fazer 3 períodos — os «2 períodos» só podem ser o mínimo (a confirmar com a AFA).</p>
+        Regra (N019, art. 48.º): todos jogam <b>pelo menos 2 períodos</b>; ninguém em 3 consecutivos; ninguém em 4. Nos 1.º e 2.º períodos não há substituições (só por lesão), por isso jogam 5 de cada vez; do 3.º ao 5.º as substituições são livres — pode entrar mais gente a meio do período. Se um período parcial conta para o mínimo de 2 é a confirmar com a AFA.</p>
         <div class="resumo-per">${resPer}</div>
         ${probs.erros.length ? `<div class="problemas mau">⛔ <b>A distribuição ainda não fecha:</b><br>${probs.erros.map(p=>"· "+p).join("<br>")}</div>` : `<div class="problemas bom">✅ Distribuição válida — 5 em campo em todos os períodos, todos com 2–3 períodos, sem 3 consecutivos.${probs.avisos.length?" (ver avisos abaixo)":""}</div>`}
         ${probs.avisos.length ? `<div class="problemas avisos">⚠ <b>Avisos:</b><br>${probs.avisos.map(p=>"· "+p).join("<br>")}</div>` : ""}`;
@@ -880,19 +936,19 @@
       } else {
         html += [...e.conv].map(id=>atl(id)).sort(porNum).map(a=>{
           const papel = a.num===1 ? "GUARDA-REDES PRINCIPAL" : (a.num===12 ? "GUARDA-REDES SUPL. / OUTRO" : "");
-          const ps = [1,2,3,4,5].map(p=>`<span class="per ${e.per[a.id].has(p)?"on":""}" data-per="${a.id}:${p}">P${p}</span>`).join("");
+          const ps = [1,2,3,4,5].map(p=>`<button type="button" class="per ${e.per[a.id].has(p)?"on":""}" data-per="${a.id}:${p}" aria-pressed="${e.per[a.id].has(p)}" aria-label="Período ${p}">P${p}</button>`).join("");
           return `<div class="cartao">
             <div class="atleta"><div class="num">${a.num}</div>
-              <div><div class="nome">${a.nome}</div><div class="det">Lic. ${a.lic||"—"} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
+              <div><div class="nome">${esc(a.nome)}</div><div class="det">Lic. ${esc(a.lic||"—")} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
               <span class="tag">${e.per[a.id].size} per.</span></div>
             <div class="periodos">${ps}</div>
           </div>`;
         }).join("");
       }
       html += `<button class="btn claro" id="btn-sugerir">🪄 Sugerir distribuição dos períodos</button>
-        <div class="ok" id="ok-sugerir"></div>`;
+        <div class="ok" id="ok-sugerir"></div></div>`;
     } else {
-      html += `<p class="nota">Nos encontros mensais jogam todos, em jogos curtos e rotativos — não há ficha de períodos. A lista de convocados acima é a lista de presenças.</p>`;
+      html += `<div class="jsec" data-jsec="ficha"><p class="nota">Nos encontros mensais jogam todos, em jogos curtos e rotativos — não há ficha de períodos. A lista de convocados acima é a lista de presenças.</p></div>`;
     }
 
     document.getElementById("espaco-jogo").innerHTML = html;
@@ -913,16 +969,29 @@
     setTimeout(()=>{ window.removeEventListener("blur", onBlur); if(!abriuApp) window.open(web, "_blank"); }, 1400);
   }
 
-  function mostraMensagem(txt){
+  let msgChave = "";
+  const msgEditadas = {};
+  function mostraMensagem(txt, chave){
+    msgChave = chave || "";
     const z = document.getElementById("zona-mensagem");
     z.style.display="block";
-    document.getElementById("texto-mensagem").value = txt;
+    document.getElementById("texto-mensagem").value = (msgChave && msgEditadas[msgChave] !== undefined) ? msgEditadas[msgChave] : txt;
     document.getElementById("ok-copia").textContent="";
     z.scrollIntoView({behavior:"smooth"});
   }
 
   function ligaEspaco(){
     const e = est(), j = jogoAtual();
+    if(!document.querySelector('.jsec[data-jsec="'+jogoSub+'"]')) jogoSub = "respostas";
+    document.querySelectorAll(".jsec").forEach(s=>{ s.style.display = s.dataset.jsec===jogoSub ? "block" : "none"; });
+    document.querySelectorAll("#jogo-sub-chips [data-jsec]").forEach(b=>{
+      b.classList.toggle("on", b.dataset.jsec===jogoSub);
+      b.addEventListener("click", ()=>{ jogoSub = b.dataset.jsec; desenhaEspaco(); });
+    });
+    const bpub = document.getElementById("btn-publicar");
+    if(bpub) bpub.addEventListener("click", ()=>{ e.pub = !e.pub; desenhaEspaco(); if(typeof desenhaFamilia==="function") desenhaFamilia(); });
+    const tm = document.getElementById("texto-mensagem");
+    if(tm && !tm.dataset.ligado){ tm.dataset.ligado = "1"; tm.addEventListener("input", ()=>{ if(msgChave) msgEditadas[msgChave] = tm.value; }); }
     const gerir = (typeof podeGerirJogo==="function") ? podeGerirJogo() : true;
     if(!gerir){
       ["btn-quemvai","btn-mensagem","btn-sugerir"].forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = "none"; });
@@ -931,8 +1000,12 @@
       const [id, val] = b.dataset.rsvp.split(":");
       e.rsvp[id] = val;
       if(val==="nao") e.conv.delete(id);
+      if(val==="vai") e.conv.add(id);
       desenhaEspaco();
     }));
+    document.querySelectorAll("[data-conv]").forEach(c=>{
+      c.addEventListener("keydown", ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); c.click(); } });
+    });
     if(gerir) document.querySelectorAll("[data-conv]").forEach(c=>c.addEventListener("click",()=>{
       const id = c.dataset.conv;
       if(e.rsvp[id]==="nao") return;
@@ -948,7 +1021,7 @@
     const bq = document.getElementById("btn-quemvai");
     if(bq) bq.addEventListener("click", ()=>{
       mostraMensagem(
-`🙋 *QUEM VAI AO JOGO? — PETIZES* 🙋
+`🙋 *QUEM VAI AO JOGO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋
 
 Famílias, precisamos de saber quem pode ir ao jogo:
 ${j.quando}
@@ -956,13 +1029,13 @@ ${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}
 📍 ${j.local}
 ⏰ Concentração: ${j.conc}
 
-Respondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏🟢⚪`);
+Respondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`, "quemvai");
     });
     const bm = document.getElementById("btn-mensagem");
     if(bm) bm.addEventListener("click", ()=>{
       const lista = [...e.conv].map(id=>atl(id)).sort(porNum).map(a=>`${a.num} – ${a.nome}`).join("\n");
       mostraMensagem(
-`⚽ *JOGO — PETIZES* ⚽
+`⚽ *JOGO — ${(clube().escNome||"Petizes").toUpperCase()}* ⚽
 
 ${j.quando}
 ${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}
@@ -972,8 +1045,8 @@ ${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}
 *Convocados:*
 ${lista || "(ainda sem convocados)"}
 
-Vamos, craques! 💪🟢⚪
-Quem não puder vir, avise pf 🙏`);
+Vamos, craques! 💪
+Quem não puder vir, avise pf 🙏`, "convocatoria");
     });
     const bc = document.getElementById("btn-copiar");
     if(bc) bc.addEventListener("click", async ()=>{
@@ -998,14 +1071,19 @@ Quem não puder vir, avise pf 🙏`);
     if(bs) bs.addEventListener("click", sugerir);
   }
 
+  function capitaoSub(convOrd){
+    const cap = convOrd.find(a=>a.num===5) || convOrd[0] || null;
+    const sub = convOrd.find(a=>a.num===10 && a!==cap) || convOrd.find(a=>a!==cap) || cap;
+    return {cap, sub};
+  }
+
   // ============ Folha de papel (Modelo 21) ============
   function fichaPrintHTML(j){
     const e = estado[j.id];
     const convOrd = [...e.conv].map(id=>atl(id)).sort(porNum);
     const grs = convOrd.filter(a=>a.gr);
-    const cap = convOrd.find(a=>a.num===5) || convOrd[0];
-    const sub = convOrd.find(a=>a.num===10) || convOrd[1] || cap;
-    const linhas = convOrd.map(a=>`<tr><td>${a.gr ? (a===grs[0]?"GR principal":"GR supl./outro") : ""}</td><td>${a.num}</td><td>${a.nome}</td><td>${a.lic||""}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
+    const {cap, sub} = capitaoSub(convOrd);
+    const linhas = convOrd.map(a=>`<tr><td>${a.gr ? (a===grs[0]?"GR principal":"GR supl./outro") : ""}</td><td>${a.num}</td><td>${esc(a.nome)}</td><td>${esc(a.lic||"")}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
     return `<h1>ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</h1>
       <h2>Relação dos Técnicos e dos Jogadores Efetivos e Suplentes — Programa Grassroots (Modelo 21)</h2>
       <div class="cab"><b>Prova:</b> ${j.comp} &nbsp; <b>Série:</b> ____ &nbsp; <b>Jornada:</b> ${j.jornada} &nbsp; <b>Jogo n.º:</b> ${j.numJogo}<br>
@@ -1014,10 +1092,10 @@ Quem não puder vir, avise pf 🙏`);
       <table><tr><th>Função</th><th>N.º</th><th>Nome completo</th><th>Licença</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr>${linhas}</table>
       <div class="cab"><b>Capitão:</b> ${cap ? "N.º "+cap.num+" — "+cap.nome : "—"} &nbsp;&nbsp; <b>Sub-capitão:</b> ${sub ? "N.º "+sub.num+" — "+sub.nome : "—"}</div>
       <table><tr><th>Banco</th><th>Nome</th><th>N.º documento</th></tr>
-      <tr><td>Delegado</td><td>${clube().staff.delegado}</td><td></td></tr>
-      <tr><td>Diretor Pedagógico</td><td>${clube().staff.dp}</td><td></td></tr>
-      <tr><td>Treinador</td><td>${clube().staff.treinador}</td><td></td></tr>
-      <tr><td>Treinador Estagiário</td><td>${clube().staff.estagiario}</td><td></td></tr></table>
+      <tr><td>Delegado</td><td>${esc(clube().staff.delegado)}</td><td></td></tr>
+      <tr><td>Diretor Pedagógico</td><td>${esc(clube().staff.dp)}</td><td></td></tr>
+      <tr><td>Treinador</td><td>${esc(clube().staff.treinador)}</td><td></td></tr>
+      <tr><td>Treinador Estagiário</td><td>${esc(clube().staff.estagiario)}</td><td></td></tr></table>
       <div class="linhas">Resultado final: ______ — ______<br>
       Jogadores/agentes expulsos: ______________________________________________<br>
       Observações do delegado: __________________________________________________<br>
@@ -1031,16 +1109,18 @@ Quem não puder vir, avise pf 🙏`);
     if(conv.length>15) erros.push(`${conv.length} convocados — a ficha admite no máximo 15.`);
     for(let p=1;p<=5;p++){
       const emCampo = conv.filter(id=>e.per[id].has(p));
-      if(conv.length && emCampo.length!==5) erros.push(`P${p}: ${emCampo.length}/5 em campo — têm de ser exatamente 5.`);
-      else if(emCampo.length===5 && !emCampo.some(id=>atl(id).gr)) avisos.push(`P${p} sem um dos guarda-redes designados em campo — outro atleta terá de ir à baliza.`);
+      if(conv.length && p<=2 && emCampo.length!==5) erros.push(`P${p}: ${emCampo.length}/5 em campo — nos 1.º e 2.º períodos têm de ser exatamente 5 (sem substituições, só por lesão).`);
+      if(conv.length && p>=3 && emCampo.length<5) avisos.push(`P${p}: só ${emCampo.length} marcados — convém ter pelo menos 5 em campo.`);
+      if(conv.length && p>=3 && emCampo.length>5) avisos.push(`P${p}: ${emCampo.length} atletas — possível pelas substituições livres do 3.º período em diante; se um período parcial conta para o mínimo de 2 é a confirmar com a AFA.`);
+      if(emCampo.length>=5 && !emCampo.some(id=>atl(id).gr)) avisos.push(`P${p} sem um dos guarda-redes designados em campo — outro atleta terá de ir à baliza.`);
     }
     conv.forEach(id=>{
       const a = atl(id), s = e.per[id], t = s.size;
-      if(t===0) erros.push(`${a.nome}: ainda não joga — mínimo de 2 períodos.`);
-      else if(t===1) erros.push(`${a.nome}: só 1 período — mínimo de 2.`);
-      else if(t>=4) erros.push(`${a.nome}: ${t} períodos — proibido (ninguém pode fazer 4).`);
+      if(t===0) erros.push(`${esc(a.nome)}: ainda não joga — mínimo de 2 períodos.`);
+      else if(t===1) erros.push(`${esc(a.nome)}: só 1 período — mínimo de 2.`);
+      else if(t>=4) erros.push(`${esc(a.nome)}: ${t} períodos — proibido (ninguém pode fazer 4).`);
       else if(t===3 && ((s.has(1)&&s.has(2)&&s.has(3))||(s.has(2)&&s.has(3)&&s.has(4))||(s.has(3)&&s.has(4)&&s.has(5))))
-        erros.push(`${a.nome}: 3 períodos consecutivos — proibido.`);
+        erros.push(`${esc(a.nome)}: 3 períodos consecutivos — proibido.`);
     });
     return {erros, avisos};
   }
@@ -1053,43 +1133,80 @@ Quem não puder vir, avise pf 🙏`);
     const e = est(), conv = [...e.conv], n = conv.length;
     const msg = document.getElementById("ok-sugerir");
     if(n<10){ msg.textContent = "⚠ Convoca pelo menos 10 atletas primeiro."; return; }
-    if(n>12){ msg.textContent = "⚠ Com mais de 12 convocados é impossível todos jogarem ≥2 períodos (só há 25 lugares). Reduz a convocatória."; return; }
-    const extras = 25 - 2*n;
-    const grs = conv.filter(id=>atl(id).gr);
-    const tentar = exigirGR => {
-      for(let tent=0; tent<800; tent++){
-        const cols = [0,0,0,0,0,0], assign = {};
-        const comTres = new Set(shuffle([...conv]).slice(0, extras));
-        let ok = true;
-        for(const id of shuffle([...conv])){
-          const pats = shuffle([...(comTres.has(id)?PAT3:PAT2)]);
-          let colocado = false;
-          for(const pat of pats){
-            if(pat.every(p=>cols[p]<5)){ pat.forEach(p=>cols[p]++); assign[id]=new Set(pat); colocado=true; break; }
-          }
-          if(!colocado){ ok=false; break; }
-        }
-        if(!ok || cols.slice(1).some(c=>c!==5)) continue;
-        if(exigirGR){
-          let grOk = true;
-          for(let p=1;p<=5;p++) if(!grs.some(g=>assign[g].has(p))) grOk=false;
-          if(!grOk) continue;
-        }
-        return assign;
-      }
-      return null;
+    if(n>15){ msg.textContent = "⚠ A ficha admite no máximo 15 atletas — reduz a convocatória."; return; }
+    conv.forEach(id=>e.per[id].clear());
+    const cnt = {1:0,2:0,3:0,4:0,5:0};
+    const grEm = {1:false,2:false,3:false,4:false,5:false};
+    const pode = (id,p)=>{
+      const s = e.per[id];
+      if(s.has(p) || s.size>=3) return false;
+      const t = new Set(s); t.add(p);
+      if(t.size===3 && ((t.has(1)&&t.has(2)&&t.has(3))||(t.has(2)&&t.has(3)&&t.has(4))||(t.has(3)&&t.has(4)&&t.has(5)))) return false;
+      return true;
     };
-    const assign = (grs.length>=2 ? tentar(true) : null) || tentar(false);
-    if(assign){
-      conv.forEach(id=>{ e.per[id] = assign[id]; });
-      desenhaEspaco();
-      document.getElementById("ok-sugerir").textContent = "🪄 Distribuição proposta — cumpre a regra. O treinador ajusta como quiser.";
-      return;
+    const ordem = [...conv.filter(id=>atl(id).gr), ...conv.filter(id=>!atl(id).gr)];
+    ordem.forEach(id=>{
+      let dados = 0;
+      const prefs = [1,2,3,4,5].sort((x,y)=>{
+        const gx = atl(id).gr ? ((grEm[x]?1:0)-(grEm[y]?1:0)) : 0;
+        return gx || (cnt[x]-cnt[y]);
+      });
+      for(const p of prefs){
+        if(dados>=2) break;
+        const cap = p<=2 ? 5 : 8;
+        if(cnt[p]>=cap || !pode(id,p)) continue;
+        e.per[id].add(p); cnt[p]++; if(atl(id).gr) grEm[p]=true; dados++;
+      }
+      if(dados<2){
+        for(const p of [3,4,5,1,2]){
+          if(dados>=2) break;
+          if(!pode(id,p)) continue;
+          e.per[id].add(p); cnt[p]++; if(atl(id).gr) grEm[p]=true; dados++;
+        }
+      }
+    });
+    for(let p=1;p<=5;p++){
+      if(cnt[p]<5){
+        for(const id of ordem){
+          if(cnt[p]>=5) break;
+          if(e.per[id].size>=3 || !pode(id,p)) continue;
+          e.per[id].add(p); cnt[p]++;
+        }
+      }
     }
-    msg.textContent = "Não encontrei distribuição válida — tenta ajustar os convocados.";
+    desenhaEspaco();
+    document.getElementById("ok-sugerir").textContent = "🪄 Distribuição proposta — todos com pelo menos 2 períodos e sem 3 consecutivos. Nos períodos 3 a 5 pode haver atletas a mais (substituições livres). O treinador ajusta como quiser.";
   }
 
   desenhaJogos(); desenhaEspaco();
+  const btnNJ = document.getElementById("btn-novo-jogo");
+  if(btnNJ) btnNJ.addEventListener("click", ()=>{
+    const f = document.getElementById("form-jogo");
+    f.style.display = f.style.display==="none" ? "block" : "none";
+  });
+  const btnJC = document.getElementById("j-cancelar");
+  if(btnJC) btnJC.addEventListener("click", ()=>{ document.getElementById("form-jogo").style.display = "none"; });
+  const btnJG = document.getElementById("j-guardar");
+  if(btnJG) btnJG.addEventListener("click", ()=>{
+    const adv = document.getElementById("j-adv").value.trim();
+    const quando = document.getElementById("j-quando").value.trim();
+    const erro = document.getElementById("j-erro");
+    if(!adv || !quando){ erro.textContent = "Preenche pelo menos o adversário e o quando."; return; }
+    erro.textContent = "";
+    const tipo = document.getElementById("j-tipo").value;
+    const id = jogos.reduce((mx,j)=>Math.max(mx,j.id),0) + 1;
+    jogos.push({ id, tipo,
+      comp: tipo==="encontro" ? "Encontro Mensal de " + (clube().escNome||"Petizes") : "Torneio — " + (clube().escNome||"Petizes"),
+      jornada:"—", numJogo:"—", quando, adv,
+      casa: document.getElementById("j-casa").value==="1",
+      local: document.getElementById("j-local").value.trim() || "—",
+      conc: document.getElementById("j-conc").value.trim() || "—" });
+    estado[id] = { conv:new Set(atletas.map(a=>a.id)), per:{}, rsvp:{}, pub:false };
+    atletas.forEach(a=>{ estado[id].per[a.id] = new Set(); estado[id].rsvp[a.id] = "sem"; });
+    jogoSel = id;
+    document.getElementById("form-jogo").style.display = "none";
+    desenhaJogos(); desenhaEspaco();
+  });
 </script>
 
 <script>
@@ -1111,29 +1228,31 @@ Quem não puder vir, avise pf 🙏`);
     document.querySelectorAll("[data-aj]").forEach(c=>c.addEventListener("click",()=>{ avisoJogo=+c.dataset.aj; geraAviso(); }));
     document.querySelectorAll("[data-at]").forEach(c=>c.addEventListener("click",()=>{ avisoTipo=c.dataset.at; geraAviso(); }));
   }
+  const avisosEditados = {};
   function geraAviso(){
     desenhaAvisoChips();
     const j = jogos.find(x=>x.id===avisoJogo);
     let txt = "";
     if(avisoTipo==="quemvai" && j){
-      txt = `🙋 *QUEM VAI AO JOGO? — PETIZES* 🙋\n\nFamílias, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏🟢⚪`;
+      txt = `🙋 *QUEM VAI AO JOGO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, precisamos de saber quem pode ir ao jogo:\n${j.quando}\n${j.casa?"🏠":"🚌"} ${clube().nome} 🆚 ${j.adv}\n📍 ${j.local}\n⏰ Concentração: ${j.conc}\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="quemvai"){
-      txt = `🙋 *QUEM VAI AO TREINO? — PETIZES* 🙋\n\nFamílias, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏🟢⚪`;
+      txt = `🙋 *QUEM VAI AO TREINO? — ${(clube().escNome||"Petizes").toUpperCase()}* 🙋\n\nFamílias, para o treino de terça-feira (18h00, no nosso parque), respondam pf com *VAI* ou *NÃO VAI* e o nome do craque. Obrigado! 🙏`;
     } else if(avisoTipo==="lembrete" && j){
-      txt = `⚽ *LEMBRETE — PETIZES* ⚽\n\nÉ já ${j.quando.toLowerCase()}: ${clube().nome} 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪🟢⚪`;
+      txt = `⚽ *LEMBRETE — ${(clube().escNome||"Petizes").toUpperCase()}* ⚽\n\nÉ já ${j.quando.toLowerCase()}: ${clube().nome} 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪`;
     } else if(avisoTipo==="lembrete"){
-      txt = `🏃 *LEMBRETE — PETIZES* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪🟢⚪`;
+      txt = `🏃 *LEMBRETE — ${(clube().escNome||"Petizes").toUpperCase()}* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪`;
     } else if(avisoTipo==="cancelado"){
-      txt = `🌧 *AVISO — PETIZES* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! 🟢⚪`;
+      txt = `🌧 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! `;
     } else if(avisoTipo==="alterado"){
-      txt = `🕐 *AVISO — PETIZES* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
+      txt = `🕐 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
     } else {
-      txt = `📄 *AVISO — PETIZES* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
+      txt = `📄 *AVISO — ${(clube().escNome||"Petizes").toUpperCase()}* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
     }
-    document.getElementById("texto-aviso").value = txt;
+    document.getElementById("texto-aviso").value = avisosEditados[avisoJogo+"|"+avisoTipo] !== undefined ? avisosEditados[avisoJogo+"|"+avisoTipo] : txt;
     document.getElementById("ok-aviso").textContent = "";
   }
   geraAviso();
+  document.getElementById("texto-aviso").addEventListener("input", e=>{ avisosEditados[avisoJogo+"|"+avisoTipo] = e.target.value; });
   document.getElementById("btn-copiar-aviso").addEventListener("click", async ()=>{
     const t = document.getElementById("texto-aviso");
     try{ await navigator.clipboard.writeText(t.value); }catch(err){ t.select(); document.execCommand("copy"); }
@@ -1164,16 +1283,18 @@ Quem não puder vir, avise pf 🙏`);
     {q:"Posso pôr dados reais dos atletas nesta app?", a:"<b>No protótipo público, não</b> — só dados fictícios. São menores: a app a sério tem <b>login, acessos por função e consentimento dos encarregados</b> antes de entrar qualquer dado real (licenças, contactos, exames médicos).", f:"Desenho da app — proteção de dados"}
   ];
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function desenhaFaq(filtro=""){
     const f = norm(filtro.trim());
     const lista = faqs.filter(x=>!f || norm(x.q+" "+x.a+" "+x.f).includes(f));
     document.getElementById("lista-faq").innerHTML = lista.length ? lista.map(x=>`
       <div class="cartao faq-item">
-        <div class="faq-q"><span>${x.q}</span><span class="seta">▾</span></div>
+        <button type="button" class="faq-q" aria-expanded="false"><span>${esc(x.q)}</span><span class="seta">▾</span></button>
         <div class="faq-a">${x.a}<span class="fonte">Fonte: ${x.f}</span></div>
       </div>`).join("") : `<p class="nota">Nada na FAQ para essa procura. Na app a sério, a pergunta pode ser sugerida ao coordenador — e o assistente responde «não consta» em vez de inventar.</p>`;
     document.querySelectorAll(".faq-q").forEach(el=>el.addEventListener("click",()=>{
       el.parentElement.classList.toggle("aberto");
+      el.setAttribute("aria-expanded", el.parentElement.classList.contains("aberto") ? "true" : "false");
     }));
   }
   desenhaFaq();
@@ -1190,22 +1311,50 @@ Quem não puder vir, avise pf 🙏`);
     {q:"Quem és tu?", quem:true, a:"Sou o assistente do clube. Respondo sobre regulamentos e sobre a app, com a fonte citada. Se não souber, digo que não consta.", f:"Guia da app"}
   ];
   const baseBot = [...faqs, ...ajuda];
-  const stop = new Set(["que","com","para","uma","uns","umas","dos","das","por","sao","ser","ter","como","quando","onde","qual","quais","posso","devo","isto","isso","sobre","entre","tambem","ainda","fazer","jogos","jogo"]);
+  const SINONIMOS = {
+    "seguro": "partiu braço braco fratura fractura lesão lesao lesionou magoou aleijou hospital urgência urgencia acidente caiu torceu entorse sinistro",
+    "períodos joga": "minutos tempo jogar distribuição periodos quantos",
+    "ficha técnica": "score papel modelo ficha onde faz",
+    "expulso. E agora": "vermelho expulsão saiu expulso petizes",
+    "cartão-licença de um atleta": "esqueci cartão licenca multa 30 falta",
+    "cartões-licença ao árbitro": "ordem crescente guarda-redes entregar cartões antes",
+    "foi expulso. Pode jogar": "suspenso suspensão castigo próximo quantos dias",
+    "amarelos": "cartões amarelo acumulação quinto suspensão quantos",
+    "inscrever um atleta": "inscrição documentos exame médico registar novo atleta",
+    "inscrever a equipa": "prazo sorteio modelo 17 data limite inscrição",
+    "encontro mensal": "cartaz mapa organizador n020 mensal casa",
+    "torneio particular": "autorização homologação torneio privado particular organizar",
+    "banco de suplentes": "quem pode estar banco delegado treinador médico sentar",
+    "adiciono, corrijo": "adicionar editar remover atleta plantel corrigir",
+    "dados reais": "privacidade menores dados reais protótipo consentimento pôr",
+    "imprimir a ficha": "impressão imprimir papel modelo 21 imprimir",
+    "marco os períodos": "grelha períodos marcar telemóvel durante",
+    "pergunto aos pais": "quem vai perguntar pais avisos whatsapp resposta",
+    "adiciono um atleta novo": "novo atleta plantel adicionar registar",
+    "planeio os treinos": "treinos tática quadro plano sessões",
+    "Quem vê o quê": "perfis acessos coordenador delegado treinador família vê",
+    "levo para um jogo": "levo levar triplicado cartões concentração material"
+  };
+  baseBot.forEach(item=>{
+    for(const k in SINONIMOS){ if(norm(item.q).includes(norm(k))){ item._k = SINONIMOS[k]; break; } }
+  });
+  const stop = new Set(["atleta","atletas","jogador","jogadores","clube","equipa","jogo","jogos","que","com","para","uma","uns","umas","dos","das","por","sao","ser","ter","como","quando","onde","qual","quais","posso","devo","isto","isso","sobre","entre","tambem","ainda","fazer","jogos","jogo"]);
   function respostaBot(pergunta){
     const t = norm(pergunta);
     if(/^(ola|boas|bom dia|boa tarde|boa noite)\b/.test(t) && t.length<24)
       return {a:`Olá! ${((clubeAtual && clube().bot) || {mascote:"🦁"}).mascote} Sou o ${((clubeAtual && clube().bot) || {nome:"Assistente"}).nome}. Pergunta-me sobre regulamentos (períodos, cartões, seguro, inscrições…) ou sobre como usar a app.`, f:""};
     const tokens = [...new Set(t.split(/[^a-z0-9]+/).filter(w=>w.length>=3 && !stop.has(w)))];
-    let melhor = null, melhorScore = 0;
+    let melhor = null, melhorScore = 0, melhorDist = 0;
     baseBot.forEach(item=>{
-      const nq = norm(item.q), na = norm(item.a), nf = norm(item.f);
-      let s = 0;
+      const nq = norm(item.q), na = norm(item.a), nf = norm(item.f), nk = item._k ? norm(item._k) : "";
+      let s = 0, dist = 0;
       tokens.forEach(tok=>{
-        if(nq.includes(tok)) s += 3;
-        else if(nf.includes(tok)) s += 2;
-        else if(na.includes(tok)) s += 1;
+        if(nk && nk.includes(tok)){ s += 5; dist++; }
+        else if(nq.includes(tok)){ s += 3; dist++; }
+        else if(nf.includes(tok)){ s += 2; dist++; }
+        else if(na.includes(tok)){ s += 1; dist++; }
       });
-      if(s>melhorScore){ melhorScore = s; melhor = item; }
+      if(s>melhorScore || (s===melhorScore && dist>melhorDist)){ melhorScore = s; melhorDist = dist; melhor = item; }
     });
     if(melhor && melhorScore>=3 && melhor.quem){
       const b = (clubeAtual && clube().bot) || {mascote:"🦁", nome:"Assistente"};
@@ -1454,7 +1603,7 @@ Quem não puder vir, avise pf 🙏`);
     const data = document.getElementById("pl-data").value;
     const obj = document.getElementById("pl-objetivo").value.trim();
     const total = exercicios.reduce((s,x)=>s+(+x.dur||0), 0);
-    const txt = `🏃 *PLANO DE TREINO — PETIZES*\n${data}\n${obj?"Objetivo: "+obj+"\n":""}\n` +
+    const txt = `🏃 *PLANO DE TREINO — ${(clube().escNome||"Petizes").toUpperCase()}*\n${data}\n${obj?"Objetivo: "+obj+"\n":""}\n` +
       exercicios.map((x,i)=>`${i+1}. *${x.nome||"Exercício"}* — ${x.dur} min\n${x.desc}`).join("\n\n") +
       `\n\nTotal: ${total} min`;
     try{ await navigator.clipboard.writeText(txt); }catch(err){
@@ -1468,7 +1617,7 @@ Quem não puder vir, avise pf 🙏`);
   const skills = ["Pé esquerdo","Receção","Passe","Remate","Drible","Posicionamento","Concentração","Coragem com a bola"];
   let skillSel = "";
   function desenhaMelhorar(){
-    document.getElementById("am-atleta").innerHTML = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${a.nome}</option>`).join("");
+    document.getElementById("am-atleta").innerHTML = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("");
     document.getElementById("am-chips").innerHTML = skills.map(s=>`<button class="chip ${s===skillSel?"on":""}" data-skill="${s}">${s}</button>`).join("");
     document.querySelectorAll("[data-skill]").forEach(c=>c.addEventListener("click",()=>{
       skillSel = c.dataset.skill;
@@ -1480,7 +1629,7 @@ Quem não puder vir, avise pf 🙏`);
     const a = atl(document.getElementById("am-atleta").value);
     const tarefa = document.getElementById("am-tarefa").value.trim();
     const txt =
-`🟢 *RECADO DO TREINO — ${a.nome.toUpperCase()}* ⚪
+`📣 *RECADO DO TREINO — ${a.nome.toUpperCase()}*
 
 Olá! No treino, estivemos a ver o que o ${a.nome.split(" ")[0]} pode melhorar a seguir${skillSel?": *"+skillSel.toLowerCase()+"*":""}.
 
@@ -1495,8 +1644,11 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     z.scrollIntoView({behavior:"smooth"});
     if(clubeAtual){
       if(!clube().desafios) clube().desafios = [];
-      clube().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: skillSel || "Desafio livre", tarefa: tarefa || "(sem desafio escrito)", feito:false});
-      if(typeof desenhaDesafios==="function") desenhaDesafios();
+      const jaExiste = tarefa && clube().desafios.some(d=>d.atletaId===a.id && d.skill===(skillSel || "Desafio livre") && d.tarefa===tarefa && !d.feito);
+      if(tarefa && !jaExiste){
+        clube().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: skillSel || "Desafio livre", tarefa: tarefa, feito:false});
+        if(typeof desenhaDesafios==="function") desenhaDesafios();
+      }
     }
   });
   document.getElementById("am-copiar").addEventListener("click", async ()=>{
@@ -1552,14 +1704,14 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.documentElement.style.setProperty("--clube3", c.cor3 || c.cor2 || c.cor);
     document.getElementById("hdr-cores").innerHTML = [c.cor, c.cor2, c.cor3].filter(Boolean).map(x=>`<span class="cdot" style="background:${x}"></span>`).join("");
     document.getElementById("hdr-nome").textContent = c.nome;
-    document.getElementById("hdr-sub").textContent = "Petizes · época 2026/2027 · código " + c.codigo;
+    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · época 2026/2027 · código " + c.codigo;
     const emb = document.getElementById("hdr-emblema");
     const crest = document.getElementById("hdr-crest");
     let siglaEl = document.getElementById("hdr-sigla");
     if(!siglaEl){
       siglaEl = document.createElement("span");
       siglaEl.id = "hdr-sigla";
-      siglaEl.style.cssText = "font-weight:800; font-size:15px; color:#fff;";
+      siglaEl.style.cssText = "font-weight:800; font-size:15px; color:var(--clube-texto);";
       emb.appendChild(siglaEl);
     }
     const temLogo = !!c.logo || c.usaEmblema;
@@ -1569,6 +1721,9 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     siglaEl.textContent = c.sigla;
     emb.style.background = temLogo ? "#fff" : `linear-gradient(135deg, ${c.cor}, ${c.cor2 || c.cor})`;
     document.getElementById("btn-clubes").style.display = "block";
+    document.getElementById("btn-menu").style.display = "block";
+    const lumC = (h)=>{ const c = (h||"#00bb7f").replace("#",""); const r=parseInt(c.substr(0,2),16)/255, g=parseInt(c.substr(2,2),16)/255, b=parseInt(c.substr(4,2),16)/255; const f=(v)=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
+    document.documentElement.style.setProperty("--clube-texto", lumC(c.cor) > 0.19 ? "#04150e" : "#ffffff");
     document.getElementById("creditos-app").style.display = "block";
     avisoJogo = jogos.length ? jogos[0].id : 0;
     desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaJogos(); desenhaEspaco(); geraAviso(); desenhaMelhorar();
@@ -1576,6 +1731,13 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(typeof preparaBot==="function") preparaBot();
     mostraPerfis();
   }
+  const menuClube = document.getElementById("menu-clube");
+  document.getElementById("btn-menu").addEventListener("click", ()=>{
+    menuClube.style.display = menuClube.style.display==="none" ? "flex" : "none";
+  });
+  ["btn-perfil","btn-logo","btn-clubes"].forEach(id=>{
+    document.getElementById(id).addEventListener("click", ()=>{ menuClube.style.display = "none"; });
+  });
   document.getElementById("btn-clubes").addEventListener("click", ()=>{
     if(clubeAtual && clubes[clubeAtual]) clubes[clubeAtual].jogoSel = jogoSel;
     clubeAtual = null;
@@ -1586,6 +1748,8 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.getElementById("bot-panel").classList.remove("aberto");
     document.getElementById("nav").style.display = "none";
     document.getElementById("btn-clubes").style.display = "none";
+    document.getElementById("btn-menu").style.display = "none";
+    document.getElementById("menu-clube").style.display = "none";
     document.getElementById("creditos-app").style.display = "none";
     document.getElementById("hdr-nome").textContent = "Formação";
     document.getElementById("hdr-sub").textContent = "Gestão de escalões de formação";
@@ -1609,7 +1773,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const id = "clube" + Date.now();
     const sigla = nome.split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase() || "CLB";
     const codigo = sigla + Math.floor(1000 + Math.random()*9000);
-    clubes[id] = { id, nome, sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
+    clubes[id] = { id, nome, escNome: document.getElementById("novo-esc").value, sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
       staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
       atletas:[], jogos:[], estado:{}, jogoSel:0 };
     ok.textContent = "✅ Clube criado! O teu código é " + codigo + " — a entrar…";
@@ -1692,7 +1856,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       const a = atl(d.atletaId); if(!a) return "";
       return `<div class="cartao">
         <div class="atleta"><div class="num">${a.num}</div>
-          <div><div class="nome">${a.nome}</div><div class="det">${d.skill} · ${d.tarefa}</div></div>
+          <div><div class="nome">${esc(a.nome)}</div><div class="det">${d.skill} · ${esc(d.tarefa)}</div></div>
         </div>
         <button class="btn verde" data-feito="${d.id}" style="margin-top:10px;">✔ O craque completou!</button>
       </div>`;
@@ -1711,7 +1875,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const prat = [...atletas].sort(porNum).map(a=>({a, bs:badgesDe(a.id)})).filter(x=>x.bs.length);
     document.getElementById("badges-prateleira").innerHTML = prat.length ? prat.map(({a, bs})=>`
       <div class="cartao"><div class="atleta"><div class="num">${a.num}</div>
-        <div><div class="nome">${a.nome}</div><div class="det">${bs.length} badge${bs.length>1?"s":""} · ${feitosDe(a.id).length} desafios completos</div></div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${bs.length} badge${bs.length>1?"s":""} · ${feitosDe(a.id).length} desafios completos</div></div></div>
         <div class="badges-row">${bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("")}</div>
       </div>`).join("") : '<p class="nota">Ainda ninguém ganhou badges neste clube. O primeiro desafio completo trata disso. ⭐</p>';
     const ganhosClube = new Set();
@@ -1742,10 +1906,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
         document.getElementById("parabens-texto").value =
 `🏅 *NOVO BADGE — ${clube().nome.toUpperCase()}* 🏅
 
-O ${a.nome} ganhou o badge ${b.ico} *${b.nome}*!
+O ${esc(a.nome)} ganhou o badge ${b.ico} *${b.nome}*!
 (${b.regra})
 
-Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que se cresce.`;
+Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cresce.`;
       });
       document.getElementById("btn-parabens-copiar").addEventListener("click", async ()=>{
         const t = document.getElementById("parabens-texto");
@@ -1772,7 +1936,7 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
   const LANDING = {coordenador:"plantel", delegado:"plantel", treinador:"treinos", familia:"familia"};
   const NOME_PERFIL = {coordenador:"Coordenador", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
   function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="delegado"); }
-  function podeGerirJogo(){ return podeEditarPlantel(); }
+  function podeGerirJogo(){ return !!perfilAtual && ["coordenador","delegado","treinador"].includes(perfilAtual.tipo); }
   function vaiPara(ecra){
     document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("ativo", x.dataset.ecra===ecra));
     document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
@@ -1780,7 +1944,7 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
     window.scrollTo(0,0);
   }
   function preencheSelectsAtletas(){
-    const opts = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${a.nome}</option>`).join("");
+    const opts = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("");
     document.getElementById("perfil-atleta").innerHTML = opts;
     document.getElementById("fam-atleta").innerHTML = opts;
   }
@@ -1823,22 +1987,38 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
     const bs = badgesDe(a.id);
     const meus = listaDesafios().filter(d=>d.atletaId===a.id);
     const pend = meus.filter(d=>!d.feito), feitos = meus.filter(d=>d.feito);
-    const prox = jogos.find(j=>estado[j.id] && estado[j.id].conv.has(a.id));
+    const prox = jogos[0] || null;
+    const ep = prox ? estado[prox.id] : null;
+    const primeiro = a.nome.split(" ")[0];
     cont.innerHTML = `
       <div class="cartao"><div class="atleta"><div class="num">${a.num}</div>
-        <div><div class="nome">${a.nome}</div><div class="det">${clube().nome} · Petizes · ${a.esc}</div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${clube().nome} · ${a.esc}</div></div>
         ${a.gr?'<span class="tag gr">GR</span>':""}</div>
         <div class="badges-row">${bs.length ? bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("") : '<span class="sem">Ainda sem badges — o primeiro desafio vem aí! ⭐</span>'}</div>
       </div>
       <h3 class="subtitulo">⚽ Próximo jogo</h3>
       ${prox ? `<div class="cartao"><div class="quando">${prox.quando}</div>
-        <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? prox.comp : clube().nome+" 🆚 "+prox.adv}</div>
-        <div class="det">📍 ${prox.local}<br>⏰ Concentração: ${prox.conc}<br>✅ O ${a.nome.split(" ")[0]} está convocado!</div></div>`
-      : '<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem jogos com convocatória para já. Quando houver, aparece aqui.</div></div>'}
+        <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
+        <div class="det">📍 ${esc(prox.local)}<br>⏰ Concentração: ${esc(prox.conc)}<br>${ep.pub ? (ep.conv.has(a.id) ? `✅ O ${esc(primeiro)} está convocado!` : `O ${esc(primeiro)} não está convocado para este jogo.`) : "📝 A convocatória deste jogo ainda não foi publicada — quando for, aparece aqui se o craque está convocado."}</div>
+        <div class="rsvp" style="margin-top:10px; margin-left:0;">
+          <span style="font-size:13px; font-weight:700; align-self:center;">Vamos ao jogo:</span>
+          <button class="vai ${ep.rsvp[a.id]==="vai"?"on":""}" data-fam-rsvp="vai">Vai</button>
+          <button class="nao ${ep.rsvp[a.id]==="nao"?"on":""}" data-fam-rsvp="nao">Não vai</button>
+        </div>
+        <div class="det" style="margin-top:6px;">A vossa resposta fica registada e a equipa técnica vê logo — sem precisarem de responder no WhatsApp.</div></div>`
+      : '<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem jogos marcados para já. Quando houver, aparecem aqui.</div></div>'}
       <h3 class="subtitulo">🎯 Os meus desafios</h3>
-      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${d.tarefa}</div></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Bom trabalho!</p>'}
+      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Bom trabalho!</p>'}
       ${feitos.length ? `<p class="nota">✅ Já completou ${feitos.length} desafio${feitos.length>1?"s":""}: ${feitos.map(d=>d.skill).join(", ")}.</p>` : ""}
       <p class="nota">Esta é a vista da família: só o seu atleta. Nada de outros atletas, contactos ou documentos.</p>`;
+    cont.querySelectorAll("[data-fam-rsvp]").forEach(b=>b.addEventListener("click", ()=>{
+      if(!ep) return;
+      const v = b.dataset.famRsvp;
+      ep.rsvp[a.id] = v;
+      if(v==="nao") ep.conv.delete(a.id);
+      if(v==="vai" && !ep.pub) ep.conv.add(a.id);
+      desenhaFamilia();
+    }));
   }
 </script>
 <script>
