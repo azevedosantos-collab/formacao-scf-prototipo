@@ -197,6 +197,7 @@
   .cartao.atleta{ flex-wrap:wrap; }
   .faq-q{ width:100%; background:none; border:none; color:inherit; font-family:inherit; text-align:left; padding:0; }
   button.per{ font:inherit; }
+  .chips.fixa{ position:sticky; top:0; z-index:60; background:#090d12; padding-top:8px; padding-bottom:8px; }
   #modo-campo{ position:fixed; inset:0; z-index:300; background:#090d12; color:#eef4f0; display:none; flex-direction:column; padding:22px 18px; }
   #modo-campo.aberto{ display:flex; }
   #mc-nome{ font-size:30px; font-weight:800; line-height:1.2; }
@@ -435,6 +436,7 @@
 
   <!-- JOGOS -->
   <section id="ecra-jogos" class="ecra">
+    <button class="btn claro" id="btn-voltar-treinos" style="display:none; margin-bottom:10px;">← Voltar à área do treinador</button>
     <h2 class="titulo">Jogos — toca num jogo para o preparar</h2>
     <button class="btn verde" id="btn-novo-jogo" style="display:none; margin-bottom:10px;">＋ Novo jogo</button>
     <div class="cartao form" id="form-jogo" style="display:none;">
@@ -491,7 +493,7 @@
   <!-- TREINOS: quadro tático + plano de treino (área dos treinadores) -->
   <section id="ecra-treinos" class="ecra">
     <h2 class="titulo">🏃 Área dos treinadores</h2>
-    <div class="chips">
+    <div class="chips fixa">
       <button class="chip on" data-sub="hoje">🏠 Hoje</button>
       <button class="chip" data-sub="planear">📝 Planear</button>
       <button class="chip" data-sub="equipa">👥 Equipa</button>
@@ -503,6 +505,7 @@
     </div>
 
     <div id="sub-tatico" style="display:none;">
+      <button class="btn claro" id="btn-tatico-voltar" style="margin-bottom:10px;">← Voltar</button>
       <p class="nota" style="margin-top:0;">Arrasta os pinos com o dedo para montar a estratégia e mostrares aos craques no treino. Formações prontas para o Fut 5; podes acrescentar adversários, cones e bolas.</p>
       <div id="tatico-wrap">
       <button class="btn claro" id="btn-tatico-full" style="margin-bottom:10px;">⛶ Ecrã inteiro</button>
@@ -908,7 +911,7 @@
     }
 
     // Mensagens para os pais
-    html += `<div class="chips" id="jogo-sub-chips" style="margin-top:14px;">
+    html += `<div class="chips fixa" id="jogo-sub-chips" style="margin-top:14px;">
       <button class="chip" data-jsec="respostas">👨‍👩‍👦 Respostas</button>
       <button class="chip" data-jsec="conv">📣 Convocatória</button>
       <button class="chip" data-jsec="ficha">📋 Ficha</button>
@@ -1463,11 +1466,17 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
 <script>
   // ============ Área dos treinadores: sub-navegação ============
   const SUBS = { hoje:["sub-hoje"], planear:["sub-plano","sub-biblio"], equipa:["sub-equipa","sub-melhorar","sub-desafios"], jogo:["sub-jogo"], tatico:["sub-tatico"] };
+  let subAnterior = "planear";
+  let voltarTreinos = false;
   function mostraSub(nome){
+    const atual = document.querySelector("[data-sub].on");
+    if(nome==="tatico" && atual && atual.dataset.sub!=="tatico") subAnterior = atual.dataset.sub;
     document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on", x.dataset.sub===nome));
     Object.values(SUBS).flat().forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = SUBS[nome].includes(id) ? "block" : "none"; });
   }
   document.querySelectorAll("[data-sub]").forEach(ch=>ch.addEventListener("click",()=>mostraSub(ch.dataset.sub)));
+  document.getElementById("btn-tatico-voltar").addEventListener("click", ()=>mostraSub(subAnterior));
+  document.getElementById("btn-voltar-treinos").addEventListener("click", ()=>{ voltarTreinos = false; document.getElementById("btn-voltar-treinos").style.display = "none"; vaiPara("treinos"); });
 
   // ============ Biblioteca inicial de exercícios (proposta, a validar pelos treinadores) ============
   const BIBLIO = [
@@ -1589,17 +1598,16 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
           <button class="btn claro" id="jt-quadro" style="flex:1;">🎯 Quadro tático</button>
         </div>
         <p class="nota">O tempo jogado por atleta regista-se na grelha de períodos, no separador Jogos. Quem jogou menos aparece no resumo dos períodos.</p></div>`;
-    document.getElementById("jt-abrir").addEventListener("click", ()=>vaiPara("jogos"));
+    document.getElementById("jt-abrir").addEventListener("click", ()=>{ voltarTreinos = true; const bv = document.getElementById("btn-voltar-treinos"); if(bv) bv.style.display = "block"; vaiPara("jogos"); });
     document.getElementById("jt-quadro").addEventListener("click", ()=>mostraSub("tatico"));
   }
 
   // ============ Formações só a partir de Benjamins ============
   function aplicaFormGate(){
-    const novo = ["Petizes","Traquinas B","Traquinas A","Escolinhas"].includes((clube()||{}).escNome || "Petizes");
     const fc = document.getElementById("formato-chips"), fm = document.getElementById("form-chips"), nota = document.getElementById("form-nota");
-    if(fc) fc.style.display = novo ? "none" : "flex";
-    if(fm) fm.style.display = novo ? "none" : "flex";
-    if(nota) nota.style.display = novo ? "block" : "none";
+    if(fc) fc.style.display = "flex";
+    if(fm) fm.style.display = "flex";
+    if(nota) nota.style.display = "none";
   }
 
   // ============ Modo campo ============
