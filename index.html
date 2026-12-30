@@ -223,6 +223,8 @@
   .mascote-btn img{ width:100%; border-radius:9px; display:block; }
   header{ border-bottom:3px solid transparent; border-image:linear-gradient(90deg, var(--clube,#00bb7f), var(--clube2,#ffffff), var(--clube3,#ffffff)) 1; }
   .cdot{ width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,.3); display:inline-block; }
+  #tatico-wrap:fullscreen{ background:#090d12; padding:12px; display:flex; flex-direction:column; }
+  #tatico-wrap:fullscreen #campo{ flex:1 1 auto; aspect-ratio:auto; width:100%; min-height:0; }
   #bot-btn{ padding:0; overflow:hidden; }
   #bot-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
   .bot-head .bava img{ width:40px; height:40px; border-radius:50%; object-fit:cover; display:block; }
@@ -441,6 +443,8 @@
 
     <div id="sub-tatico">
       <p class="nota" style="margin-top:0;">Arrasta os pinos com o dedo para montar a estratégia e mostrares aos craques no treino. Formações prontas para o Fut 5; podes acrescentar adversários, cones e bolas.</p>
+      <div id="tatico-wrap">
+      <button class="btn claro" id="btn-tatico-full" style="margin-bottom:10px;">⛶ Ecrã inteiro</button>
       <div class="chips">
         <button class="chip" data-form="losango">Losango 1-2-1</button>
         <button class="chip" data-form="211">2-1-1</button>
@@ -461,6 +465,7 @@
       <div class="contador" id="pino-sel" style="position:static;">Toca num pino para o selecionar; arrasta para mover.</div>
       <button class="btn perigo" id="btn-remover-pino" style="display:none;">🗑 Remover pino selecionado</button>
       <button class="btn claro" id="btn-limpar-campo">🧹 Limpar o quadro</button>
+      </div>
       <p class="nota">Na app a sério, o quadro guarda as formações (por jogo ou por exercício) e vive na área da equipa técnica.</p>
     </div>
 
@@ -1327,6 +1332,16 @@ Quem não puder vir, avise pf 🙏`);
     document.getElementById("pino-sel").textContent = "Toca num pino para o selecionar; arrasta para mover.";
   });
   aplicaFormacao("losango");
+  const taticoWrap = document.getElementById("tatico-wrap");
+  const btnFull = document.getElementById("btn-tatico-full");
+  btnFull.addEventListener("click", ()=>{
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else if(taticoWrap.requestFullscreen){ taticoWrap.requestFullscreen().catch(()=>{}); }
+    else if(taticoWrap.webkitRequestFullscreen){ taticoWrap.webkitRequestFullscreen(); }
+  });
+  document.addEventListener("fullscreenchange", ()=>{
+    btnFull.textContent = document.fullscreenElement ? "✕ Sair do ecrã inteiro" : "⛶ Ecrã inteiro";
+  });
 
   // ============ Plano de treino ============
   let exercicios = [
