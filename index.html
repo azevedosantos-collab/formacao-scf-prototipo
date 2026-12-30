@@ -221,6 +221,8 @@
   .mascote-btn{ background:#131c26; border:2px solid var(--linha); border-radius:14px; padding:9px 2px 6px; font-size:27px; cursor:pointer; color:var(--tinta); }
   .mascote-btn small{ display:block; font-size:10.5px; font-weight:700; color:var(--cinz); margin-top:2px; }
   .mascote-btn img{ width:100%; border-radius:9px; display:block; }
+  header{ border-bottom:3px solid transparent; border-image:linear-gradient(90deg, var(--clube,#00bb7f), var(--clube2,#ffffff), var(--clube3,#ffffff)) 1; }
+  .cdot{ width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,.3); display:inline-block; }
   #bot-btn{ padding:0; overflow:hidden; }
   #bot-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
   .bot-head .bava img{ width:40px; height:40px; border-radius:50%; object-fit:cover; display:block; }
@@ -250,6 +252,7 @@
     <div>
       <h1 id="hdr-nome">Formação</h1>
       <div class="sub" id="hdr-sub">Gestão de escalões de formação</div>
+      <div id="hdr-cores" style="display:flex; gap:4px; margin-top:3px;"></div>
     </div>
     <button class="mini" id="btn-perfil" style="margin-left:auto; display:none;">👤 Perfil</button>
     <button class="mini" id="btn-clubes" style="display:none;">⇄ Clube</button>
@@ -282,6 +285,14 @@
         <span style="font-size:13px; color:var(--cinz);">Ou qualquer outra cor:</span>
         <input type="color" id="novo-cor-livre" value="#00bb7f" style="width:54px; height:38px; padding:2px; border-radius:10px; cursor:pointer;">
       </div>
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Cor secundária</label>
+      <div class="cores" id="novo-cores2"></div>
+      <div style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+        <span style="font-size:13px; color:var(--cinz);">Ou qualquer outra cor:</span>
+        <input type="color" id="novo-cor2-livre" value="#ffffff" style="width:54px; height:38px; padding:2px; border-radius:10px; cursor:pointer;">
+      </div>
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:12px 0 6px;">Terceira cor <span style="font-weight:400; color:var(--cinz);">(opcional — ✕ = sem terceira cor)</span></label>
+      <div class="cores" id="novo-cores3"></div>
       <button class="btn verde" id="btn-criar-clube" style="margin-top:12px;">Criar o meu clube</button>
       <div class="ok" id="ok-criar"></div>
       <p class="nota" style="margin-bottom:0;">Ao criar, recebes um <b>código de clube</b> para partilhares com os outros diretores e treinadores. Começas com o plantel vazio — adicionas os atletas no separador Plantel.</p>
@@ -580,10 +591,10 @@
     return e2;
   }
   const clubes = {
-    scf: { id:"scf", nome:"SC Fermentelos", sigla:"SCF", cor:"#00bb7f", codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
+    scf: { id:"scf", nome:"SC Fermentelos", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
            staff:{delegado:"Américo S.", dp:"Pedro C.", treinador:"Duarte L.", estagiario:"Hugo C."},
            atletas:ATLETAS_SCF, jogos:JOGOS_SCF, estado:criaEstado(ATLETAS_SCF, JOGOS_SCF), jogoSel:1 },
-    azul: { id:"azul", nome:"FC Vale Azul", sigla:"FVA", cor:"#2f7df6", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
+    azul: { id:"azul", nome:"FC Vale Azul", sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
            staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
            atletas:ATLETAS_AZUL, jogos:JOGOS_AZUL, estado:criaEstado(ATLETAS_AZUL, JOGOS_AZUL), jogoSel:1 }
   };
@@ -1367,6 +1378,9 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   // ============ Multi-clube: escolha, código e criação ============
   const CORES_CLUBE = ["#00bb7f","#0e7a3d","#12b5a5","#2f7df6","#274690","#8e4ec6","#e34ba9","#e5484d","#e86a17","#f99c00","#c9a227","#7d8590"];
   let corNova = CORES_CLUBE[0];
+  const CORES2 = ["#ffffff","#f99c00","#c9a227","#e5484d","#e86a17","#2f7df6","#7db8ff","#12b5a5","#00bb7f","#8e4ec6","#111820"];
+  let corNova2 = "#ffffff";
+  let corNova3 = null;
   function desenhaClubes(){
     const sel = document.getElementById("sel-clube");
     const anterior = sel.value;
@@ -1374,6 +1388,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(anterior && clubes[anterior]) sel.value = anterior;
     document.getElementById("novo-cores").innerHTML = CORES_CLUBE.map(cor=>`<button class="cor ${cor===corNova?"on":""}" data-cor="${cor}" style="background:${cor};"></button>`).join("");
     document.querySelectorAll("[data-cor]").forEach(b=>b.addEventListener("click",()=>{ corNova = b.dataset.cor; const livre = document.getElementById("novo-cor-livre"); if(livre) livre.value = corNova; desenhaClubes(); }));
+    document.getElementById("novo-cores2").innerHTML = CORES2.map(cor=>`<button class="cor ${cor===corNova2?"on":""}" data-cor2="${cor}" style="background:${cor};"></button>`).join("");
+    document.querySelectorAll("[data-cor2]").forEach(b=>b.addEventListener("click",()=>{ corNova2 = b.dataset.cor2; const livre = document.getElementById("novo-cor2-livre"); if(livre) livre.value = corNova2; desenhaClubes(); }));
+    document.getElementById("novo-cores3").innerHTML = `<button class="cor ${corNova3===null?"on":""}" data-cor3="" style="background:#1a2530; color:#8fa3b8; font-size:13px;">✕</button>` + CORES2.map(cor=>`<button class="cor ${cor===corNova3?"on":""}" data-cor3="${cor}" style="background:${cor};"></button>`).join("");
+    document.querySelectorAll("[data-cor3]").forEach(b=>b.addEventListener("click",()=>{ corNova3 = b.dataset.cor3 || null; desenhaClubes(); }));
   }
   function carregaClube(id){
     if(clubeAtual && clubes[clubeAtual]) clubes[clubeAtual].jogoSel = jogoSel;
@@ -1383,6 +1401,9 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     jogoSel = c.jogoSel || (jogos[0] ? jogos[0].id : 0);
     document.documentElement.style.setProperty("--clube", c.cor);
     document.documentElement.style.setProperty("--verde", c.cor);
+    document.documentElement.style.setProperty("--clube2", c.cor2 || c.cor);
+    document.documentElement.style.setProperty("--clube3", c.cor3 || c.cor2 || c.cor);
+    document.getElementById("hdr-cores").innerHTML = [c.cor, c.cor2, c.cor3].filter(Boolean).map(x=>`<span class="cdot" style="background:${x}"></span>`).join("");
     document.getElementById("hdr-nome").textContent = c.nome;
     document.getElementById("hdr-sub").textContent = "Petizes · época 2026/2027 · código " + c.codigo;
     const emb = document.getElementById("hdr-emblema");
@@ -1397,7 +1418,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     crest.style.display = c.usaEmblema ? "block" : "none";
     siglaEl.style.display = c.usaEmblema ? "none" : "block";
     siglaEl.textContent = c.sigla;
-    emb.style.background = c.usaEmblema ? "#fff" : c.cor;
+    emb.style.background = c.usaEmblema ? "#fff" : `linear-gradient(135deg, ${c.cor}, ${c.cor2 || c.cor})`;
     document.getElementById("btn-clubes").style.display = "block";
     document.getElementById("creditos-app").style.display = "block";
     avisoJogo = jogos.length ? jogos[0].id : 0;
@@ -1438,7 +1459,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const id = "clube" + Date.now();
     const sigla = nome.split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase() || "CLB";
     const codigo = sigla + Math.floor(1000 + Math.random()*9000);
-    clubes[id] = { id, nome, sigla, cor: corNova, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
+    clubes[id] = { id, nome, sigla, cor: corNova, cor2: corNova2, cor3: corNova3, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
       staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
       atletas:[], jogos:[], estado:{}, jogoSel:0 };
     ok.textContent = "✅ Clube criado! O teu código é " + codigo + " — a entrar…";
@@ -1452,6 +1473,10 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   document.getElementById("novo-cor-livre").addEventListener("input", e=>{
     corNova = e.target.value;
     document.querySelectorAll("[data-cor]").forEach(x=>x.classList.toggle("on", x.dataset.cor===corNova));
+  });
+  document.getElementById("novo-cor2-livre").addEventListener("input", e=>{
+    corNova2 = e.target.value;
+    document.querySelectorAll("[data-cor2]").forEach(x=>x.classList.toggle("on", x.dataset.cor2===corNova2));
   });
 </script>
 <script>
@@ -1668,7 +1693,7 @@ Parabéns, craque! 💪🟢⚪ Continuem o bom trabalho em casa — é assim que
     const btn = document.getElementById("bot-btn");
     const uri = uriMascote(b.mascote);
     btn.innerHTML = uri ? `<img src="${uri}" alt="">` : b.mascote;
-    btn.style.background = clubeAtual ? clube().cor : "#00bb7f";
+    btn.style.background = clubeAtual ? `linear-gradient(135deg, ${clube().cor}, ${clube().cor2 || clube().cor})` : "#00bb7f";
     document.getElementById("bot-mascote").innerHTML = uri ? `<img src="${uri}" alt="">` : b.mascote;
     document.getElementById("bot-nome").textContent = b.nome;
     document.getElementById("bot-sub").textContent = "Assistente do " + (clubeAtual ? clube().nome : "clube") + " · responde com a fonte";
