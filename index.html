@@ -292,6 +292,7 @@
     <button class="mini" id="btn-perfil" style="display:none;">👤 Perfil</button>
     <button class="mini" id="btn-logo" style="display:none;">🖼️ Logotipo</button>
     <button class="mini" id="btn-clubes" style="display:none;">⇄ Clube</button>
+    <span style="display:flex; align-items:center; gap:6px;"><label for="menu-af" style="font-size:12px; color:var(--cinz);">🏳️ Associação:</label><select id="menu-af" style="width:auto; padding:6px 8px; font-size:13px; margin:0;"></select></span>
   </div>
   <div class="demo">🧪 PROTÓTIPO — dados de demonstração, todos fictícios. Nada aqui é real nem fica guardado. Dados reais de menores só entram na app a sério, com login e consentimento dos pais.</div>
 </header>
@@ -318,6 +319,8 @@
       <input type="text" id="novo-nome" placeholder="Ex.: Clube de Futebol Os Unidos">
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px;">Escalão principal</label>
       <select id="novo-esc"><option>Petizes</option><option>Escolinhas</option><option>Traquinas B</option><option>Traquinas A</option><option>Benjamins B</option><option>Benjamins A</option><option>Infantis</option><option>Iniciados</option><option>Juvenis</option><option>Juniores</option></select>
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 4px;">Associação de Futebol <span style="font-weight:400; color:var(--cinz);">— as regras de jogo são as desta associação</span></label>
+      <select id="novo-af"></select>
       <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:10px 0 6px;">Logotipo do clube <span style="font-weight:400; color:var(--cinz);">(opcional)</span></label>
       <div style="display:flex; align-items:center; gap:10px;">
         <input type="file" id="novo-logo" accept="image/*" style="flex:1;">
@@ -420,6 +423,12 @@
   </section>
 
   <!-- LOJA -->
+  <!-- PESSOAS E ACESSOS -->
+  <section id="ecra-pessoas" class="ecra">
+    <h2 class="titulo">👥 Pessoas e acessos</h2>
+    <div id="pessoas-conteudo"></div>
+  </section>
+
   <section id="ecra-loja" class="ecra">
     <h2 class="titulo">🛒 Loja do clube</h2>
     <div id="loja-conteudo"></div>
@@ -699,6 +708,7 @@
   <button data-ecra="loja"><span class="ico">🛒</span>Loja</button>
   <button data-ecra="familia"><span class="ico">👨‍👩‍👦</span>Família</button>
   <button data-ecra="faq"><span class="ico">❓</span>FAQ</button>
+  <button data-ecra="pessoas"><span class="ico">👥</span>Pessoas</button>
 </nav>
 
 <script>
@@ -761,10 +771,10 @@
     return e2;
   }
   const clubes = {
-    scf: { id:"scf", nome:"SC Fermentelos", escNome:"Petizes", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[{id:"p1", nome:"Caderneta SCF 2026/27", preco:5, desc:"O álbum de cromos da época", emoji:"📕"},{id:"p2", nome:"Saqueta de cromos", preco:1, desc:"Para completar a caderneta", emoji:"🎴"},{id:"p3", nome:"Cachecol do clube", preco:12, desc:"Verde e branco, para os dias de jogo", emoji:"🧣"}], sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
+    scf: { id:"scf", nome:"SC Fermentelos", escNome:"Petizes", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[{id:"p1", nome:"Caderneta SCF 2026/27", preco:5, desc:"O álbum de cromos da época", emoji:"📕"},{id:"p2", nome:"Saqueta de cromos", preco:1, desc:"Para completar a caderneta", emoji:"🎴"},{id:"p3", nome:"Cachecol do clube", preco:12, desc:"Verde e branco, para os dias de jogo", emoji:"🧣"}], pessoas:[{id:"u1", nome:"Américo Santos", email:"americo@exemplo.pt", tipo:"coordenador"},{id:"u2", nome:"Pedro Castro", email:"pedro@exemplo.pt", tipo:"delegado"},{id:"u3", nome:"Duarte Lopes", email:"duarte@exemplo.pt", tipo:"treinador"},{id:"u4", nome:"Família Ribeiro", email:"familia@exemplo.pt", tipo:"familia", atletaId:"a1"}], af:"aveiro", sigla:"SCF", cor:"#00bb7f", cor2:"#ffffff", cor3:null, codigo:"SCF2027", usaEmblema:true, bot:{mascote:"🦁", nome:"Leo"},
            staff:{delegado:"Américo S.", dp:"Pedro C.", treinador:"Duarte L.", estagiario:"Hugo C."},
            atletas:ATLETAS_SCF, jogos:JOGOS_SCF, estado:criaEstado(ATLETAS_SCF, JOGOS_SCF), jogoSel:1 },
-    azul: { id:"azul", nome:"FC Vale Azul", escNome:"Petizes", quotas:{ativa:true, valor:20}, pagamentos:{b1:{set:true,out:true,nov:true}, b2:{set:true,out:true}, b3:{set:true}}, loja:[{id:"p1", nome:"Camisola de treino", preco:15, desc:"Modelo da época", emoji:"👕"},{id:"p2", nome:"Cachecol do clube", preco:10, desc:"Azul, para os dias de jogo", emoji:"🧣"}], sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
+    azul: { id:"azul", nome:"FC Vale Azul", escNome:"Petizes", quotas:{ativa:true, valor:20}, pagamentos:{b1:{set:true,out:true,nov:true}, b2:{set:true,out:true}, b3:{set:true}}, loja:[{id:"p1", nome:"Camisola de treino", preco:15, desc:"Modelo da época", emoji:"👕"},{id:"p2", nome:"Cachecol do clube", preco:10, desc:"Azul, para os dias de jogo", emoji:"🧣"}], pessoas:[{id:"u1", nome:"Direção Vale Azul", email:"coord@exemplo.pt", tipo:"coordenador"},{id:"u2", nome:"Treinador Vale Azul", email:"treinador@exemplo.pt", tipo:"treinador"}], af:"porto", sigla:"FVA", cor:"#2f7df6", cor2:"#7db8ff", cor3:"#ffffff", codigo:"AZUL27", usaEmblema:false, bot:{mascote:"🦈", nome:"Azulão"},
            staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
            atletas:ATLETAS_AZUL, jogos:JOGOS_AZUL, estado:criaEstado(ATLETAS_AZUL, JOGOS_AZUL), jogoSel:1 }
   };
@@ -1009,26 +1019,34 @@
         <button class="btn verde" id="btn-imprimir">🖨 Imprimir a ficha (Modelo 21)</button>
         <div class="ok" id="ok-ficha"></div></div>`;
 
-      // Períodos — apoio opcional, só Petizes
+      // Períodos — conforme a associação do clube
+      const RA = regraAtual();
+      if(!RA || RA.semRegra){
+        html += `<div class="jsec" data-jsec="periodos"><h3 class="subtitulo">⏱ Períodos e regras de jogo</h3>
+        <div class="cartao"><div class="det" style="font-size:13.5px; line-height:1.6;">🏳️ <b>${RA ? RA.afNome : "Associação do clube"}</b>${RA ? " · " + RA.grupo : ""} — ainda não temos as regras desta associação carregadas (${RA ? RA.estado : "por confirmar"}; Guia das Associações 2026/2027).<br>Sem regras confirmadas, a app não valida períodos nem a ficha: a ficha em papel continua a ser o registo. Treinos, presenças e mensagens funcionam normalmente.</div></div></div>`;
+      } else if(!RA.periodos){
+        html += `<div class="jsec" data-jsec="periodos"><h3 class="subtitulo">⏱ Regras de jogo — ${RA.afNome}</h3>
+        <div class="cartao"><div class="det" style="font-size:13.5px; line-height:1.6;">🏳️ <b>${RA.afNome}</b> · ${RA.grupo}: <b>${RA.formato}</b>, ${RA.duracao}.${(RA.fichaMin||RA.fichaMax) ? ` Ficha: ${RA.fichaMin||"—"} a ${RA.fichaMax||"—"} atletas.` : ""}<br>${RA.texto}<br><span style="color:var(--cinz);">Fonte: Guia das Associações 2026/2027 (${RA.estado}).</span><br><br>Neste modelo de encontro não há grelha de períodos — a ficha em papel é o registo.</div></div></div>`;
+      } else {
       const probs = problemas();
-      const resPer = [1,2,3,4,5].map(p=>{
+      const resPer = Array.from({length:RA.periodos},(_,i)=>i+1).map(p=>{
         const emCampo = [...e.conv].filter(id=>e.per[id].has(p));
         const temGR = emCampo.some(id=>atl(id).gr);
-        const cls = (p<=2 ? emCampo.length!==5 : emCampo.length<5) ? "mau" : (temGR ? "bom" : "meio");
-        return `<div class="rp ${cls}">P${p}<br>${emCampo.length}/5 ${temGR?"🧤":"· sem GR"}</div>`;
+        const cls = ((RA.semTrocasAte && p<=RA.semTrocasAte) ? emCampo.length!==(RA.campo||5) : emCampo.length<(RA.campo||5)) ? "mau" : (temGR ? "bom" : "meio");
+        return `<div class="rp ${cls}">P${p}<br>${emCampo.length}/${RA.campo||5} ${temGR?"🧤":"· sem GR"}</div>`;
       }).join("");
-      html += `<div class="jsec" data-jsec="periodos"><h3 class="subtitulo">⏱ Períodos — apoio opcional (só Petizes · Fut 5)</h3>
-        <p class="nota" style="margin-top:0;">A ficha vai para o campo <b>em papel, com os períodos em branco</b> — esta grelha <b>não é precisa para imprimir a ficha</b>. Serve para ires marcando no telemóvel durante o jogo, ou para registares depois, a partir do papel. E é <b>só dos Petizes</b>: Traquinas B tem 4 períodos; de Traquinas A para cima são 2 partes com substituições livres — não há grelha.<br>
-        Regra (N019, art. 48.º): todos jogam <b>pelo menos 2 períodos</b>; ninguém em 3 consecutivos; ninguém em 4. Nos 1.º e 2.º períodos não há substituições (só por lesão), por isso jogam 5 de cada vez; do 3.º ao 5.º as substituições são livres — pode entrar mais gente a meio do período. Se um período parcial conta para o mínimo de 2 é a confirmar com a AFA.</p>
+      html += `<div class="jsec" data-jsec="periodos"><h3 class="subtitulo">⏱ Períodos — apoio opcional (${RA.afNome} · ${RA.grupo} · ${RA.formato})</h3>
+        <p class="nota" style="margin-top:0;">A ficha vai para o campo <b>em papel, com os períodos em branco</b> — esta grelha <b>não é precisa para imprimir a ficha</b>. Serve para ires marcando no telemóvel durante o jogo, ou para registares depois, a partir do papel.<br>
+        🏳️ <b>${RA.afNome}</b> (${RA.estado}; fonte: Guia das Associações 2026/2027): ${RA.duracao}.${(RA.fichaMin||RA.fichaMax) ? ` Ficha: ${RA.fichaMin||"—"} a ${RA.fichaMax||"—"} atletas.` : ""} ${RA.texto}</p>
         <div class="resumo-per">${resPer}</div>
-        ${probs.erros.length ? `<div class="problemas mau">⛔ <b>A distribuição ainda não fecha:</b><br>${probs.erros.map(p=>"· "+p).join("<br>")}</div>` : `<div class="problemas bom">✅ Distribuição válida — 5 em campo em todos os períodos, todos com 2–3 períodos, sem 3 consecutivos.${probs.avisos.length?" (ver avisos abaixo)":""}</div>`}
+        ${probs.erros.length ? `<div class="problemas mau">⛔ <b>A distribuição ainda não fecha:</b><br>${probs.erros.map(p=>"· "+p).join("<br>")}</div>` : `<div class="problemas bom">✅ ${RA.minPer ? `Distribuição válida — ${RA.campo||5} em campo em todos os períodos, todos com ${RA.minPer}–${RA.maxTotal} períodos, sem mais de ${RA.maxSeg} consecutivos.` : "Sem problemas assinalados na distribuição."}${probs.avisos.length?" (ver avisos abaixo)":""}</div>`}
         ${probs.avisos.length ? `<div class="problemas avisos">⚠ <b>Avisos:</b><br>${probs.avisos.map(p=>"· "+p).join("<br>")}</div>` : ""}`;
       if(e.conv.size===0){
         html += `<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem convocados, não há grelha. Marca os convocados acima.</div></div>`;
       } else {
         html += [...e.conv].map(id=>atl(id)).sort(porNum).map(a=>{
           const papel = a.num===1 ? "GUARDA-REDES PRINCIPAL" : (a.num===12 ? "GUARDA-REDES SUPL. / OUTRO" : "");
-          const ps = [1,2,3,4,5].map(p=>`<button type="button" class="per ${e.per[a.id].has(p)?"on":""}" data-per="${a.id}:${p}" aria-pressed="${e.per[a.id].has(p)}" aria-label="Período ${p}">P${p}</button>`).join("");
+          const ps = Array.from({length:RA.periodos},(_,i)=>i+1).map(p=>`<button type="button" class="per ${e.per[a.id].has(p)?"on":""}" data-per="${a.id}:${p}" aria-pressed="${e.per[a.id].has(p)}" aria-label="Período ${p}">P${p}</button>`).join("");
           return `<div class="cartao">
             <div class="atleta"><div class="num">${a.num}</div>
               <div><div class="nome">${esc(a.nome)}</div><div class="det">Lic. ${esc(a.lic||"—")} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
@@ -1039,6 +1057,7 @@
       }
       html += `<button class="btn claro" id="btn-sugerir">🪄 Sugerir distribuição dos períodos</button>
         <div class="ok" id="ok-sugerir"></div></div>`;
+      }
     } else {
       html += `<div class="jsec" data-jsec="ficha"><p class="nota">Nos encontros mensais jogam todos, em jogos curtos e rotativos — não há ficha de períodos. A lista de convocados acima é a lista de presenças.</p></div>`;
     }
@@ -1195,24 +1214,93 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   }
 
   // ============ Validação dos períodos ============
+  // ============ Regras por associação (Guia das Associações 2026/2027) ============
+  const AF_LISTA = [["aveiro","AF Aveiro"],["algarve","AF Algarve"],["angra","AF Angra do Heroísmo"],["beja","AF Beja"],["braga","AF Braga"],["braganca","AF Bragança"],["castelobranco","AF Castelo Branco"],["coimbra","AF Coimbra"],["evora","AF Évora"],["guarda","AF Guarda"],["horta","AF Horta"],["leiria","AF Leiria"],["lisboa","AF Lisboa"],["madeira","AF Madeira"],["pontadelgada","AF Ponta Delgada"],["portalegre","AF Portalegre"],["porto","AF Porto"],["santarem","AF Santarém"],["setubal","AF Setúbal"],["viana","AF Viana do Castelo"],["vilareal","AF Vila Real"],["viseu","AF Viseu"]];
+  const AF_ESTADO = {aveiro:"regras 2026/2027 consultadas", braga:"regras 2026/2027 consultadas", coimbra:"regras 2026/2027 consultadas", lisboa:"regras 2026/2027 consultadas", madeira:"regras 2026/2027 consultadas", porto:"regras 2026/2027 consultadas", santarem:"regras 2026/2027 consultadas", beja:"regras de época anterior", castelobranco:"regras de época anterior", guarda:"regras de época anterior", leiria:"regras de época anterior", pontadelgada:"regras de época anterior", portalegre:"regras de época anterior", setubal:"regras de época anterior", viana:"regras de época anterior", vilareal:"regras de época anterior", viseu:"regras de época anterior", algarve:"regras por ler", angra:"regras por ler", braganca:"regras por ler", evora:"regras por ler", horta:"regras por ler"};
+  const REGRAS_AF = {
+    aveiro: {
+      "Petizes": {formato:"Futebol 5", duracao:"5 × 10 min", periodos:5, campo:5, fichaMin:10, fichaMax:15, minPer:2, maxTotal:3, maxSeg:2, semTrocasAte:2, texto:"Regra (N019, art. 48.º): todos jogam <b>pelo menos 2 períodos</b>; ninguém em 3 consecutivos; ninguém em 4. Nos 1.º e 2.º períodos não há substituições (só por lesão), por isso jogam 5 de cada vez; do 3.º ao 5.º as substituições são livres. Se um período parcial conta para o mínimo de 2 é a confirmar com a AFA."},
+      "Traquinas B": {formato:"Futebol 5 ou 7", duracao:"4 × 12 min 30 s", periodos:4, campo:5, fichaMax:15, minPer:1, maxSeg:2, semTrocasAte:2, texto:"Regra (N019, art. 44.º): todos jogam pelo menos 1 período; ninguém em 3 consecutivos; sem substituições nos 1.º e 2.º períodos, salvo lesão. O regulamento também refere 4 × 15 min (art. 18.º) — confirmar com a AFA."},
+      "Traquinas A": {formato:"Futebol 7", duracao:"2 × 30 min", periodos:2, campo:7, fichaMin:5, fichaMax:15, texto:"Sem mínimo de utilização encontrado no regulamento."},
+      "Benjamins": {formato:"Futebol 7", duracao:"2 × 30 min", periodos:2, campo:7, fichaMin:5, fichaMax:15, texto:"Sem mínimo de utilização encontrado no regulamento."},
+      "Infantis": {formato:"Futebol 7, 9 ou 11", duracao:"2 × 30 min", periodos:2, campo:7, fichaMin:5, fichaMax:20, texto:"Ficha conforme o formato: Futebol 7 → 5 a 15; Futebol 9 → 7 a 16; Futebol 11 (só Sub-13) → 9 a 20."},
+      "Iniciados": {formato:"Futebol 11", duracao:"Sub-14: 2 × 35 min · Sub-15: 2 × 40 min", periodos:2, campo:11, fichaMax:18, texto:"Sub-14: substituições ilimitadas. Sub-15: 7 substituições em 3 paragens na 2.ª parte (ilimitadas na 1.ª Divisão)."},
+      "Juvenis": {formato:"Futebol 11", duracao:"2 × 45 min", periodos:2, campo:11, fichaMin:7, fichaMax:18, texto:"7 substituições, em 3 paragens na 2.ª parte."},
+      "Juniores": {formato:"Futebol 11", duracao:"2 × 45 min", periodos:2, campo:11, fichaMin:7, fichaMax:18, texto:"7 substituições, em 3 paragens na 2.ª parte."}
+    },
+    porto: {
+      "Petizes": {formato:"Futebol 4 (4×4)", duracao:"2 × 20 min", periodos:2, campo:4, fichaMin:3, fichaMax:9, texto:"Trocas ilimitadas, com regresso. Sem mínimo de utilização encontrado. (Sub-6: 3×3 com guarda-redes avançado, ficha de 3 a 8.)"},
+      "Traquinas B": {formato:"Futebol 5 (5×5)", duracao:"2 × 20 min", periodos:2, campo:5, fichaMin:4, fichaMax:12, texto:"Trocas ilimitadas, com regresso."},
+      "Traquinas A": {formato:"Futebol 5 (5×5)", duracao:"2 × 20 min", periodos:2, campo:5, fichaMin:4, fichaMax:12, texto:"Trocas ilimitadas, com regresso."},
+      "Benjamins": {formato:"Futebol 7", duracao:"2 × 30 min", periodos:2, campo:7, fichaMin:5, fichaMax:14, texto:"Trocas ilimitadas, com regresso."},
+      "Infantis": {formato:"Futebol 9", duracao:"2 × 30 min", periodos:2, campo:9, fichaMin:7, fichaMax:16, texto:"Trocas ilimitadas, com regresso."}
+    },
+    braga: {
+      "Petizes": {formato:"Futebol 5 (5×5)", duracao:"7 jogos de 10 min por jornada", periodos:null, fichaMin:4, fichaMax:10, texto:"Encontro com 7 jogos de 10 min por jornada; trocas ilimitadas. (Sub-6: 3×3 com guarda-redes, ficha de 2 a 8, e rotação do guarda-redes.)"},
+      "Traquinas B": {formato:"Futebol 5 com guarda-redes", duracao:"7 jogos de 10 min por jornada", periodos:null, fichaMin:4, fichaMax:10, texto:"Trocas ilimitadas."},
+      "Traquinas A": {formato:"Futebol 5 com guarda-redes", duracao:"7 jogos de 10 min por jornada", periodos:null, fichaMin:4, fichaMax:10, texto:"Trocas ilimitadas."},
+      "Benjamins": {formato:"Futebol 7", duracao:"2 × 15 min, mais 30 min", periodos:2, campo:7, fichaMin:5, fichaMax:14, texto:"Todos fazem um período inteiro na 1.ª parte; trocas ilimitadas na 2.ª parte."},
+      "Infantis": {formato:"Futebol 7 ou 9", duracao:"2 × 15 min, mais 30 min (F7) ou 40 min (F9)", periodos:2, campo:7, fichaMin:5, fichaMax:16, texto:"Todos fazem um período inteiro na 1.ª parte; trocas ilimitadas na 2.ª parte."}
+    },
+    lisboa: {
+      "Petizes": {formato:"Futebol 3 (3×3)", duracao:"2 × 10 min", periodos:2, campo:3, fichaMin:4, fichaMax:6, texto:"Todos participam em todos os jogos; trocas ilimitadas."},
+      "Traquinas B": {formato:"Guarda-redes e 4×4", duracao:"2 × 15 min", periodos:2, campo:5, fichaMin:7, fichaMax:9, texto:"Todos participam em todos os jogos; trocas ilimitadas."},
+      "Traquinas A": {formato:"Guarda-redes e 4×4", duracao:"2 × 15 min", periodos:2, campo:5, fichaMin:7, fichaMax:9, texto:"Todos participam em todos os jogos; trocas ilimitadas."},
+      "Iniciados": {formato:"Futebol 11", duracao:"2 × 40 min", periodos:2, campo:11, fichaMax:18, texto:"Trocas ilimitadas, com regresso."},
+      "Juvenis": {formato:"Futebol 11", duracao:"2 × 45 min", periodos:2, campo:11, fichaMax:18, texto:"Trocas ilimitadas, com regresso."},
+      "Juniores": {formato:"Futebol 11", duracao:"2 × 45 min", periodos:2, campo:11, fichaMax:18, texto:"7 substituições, em 3 paragens."}
+    },
+    santarem: {
+      "Petizes": {formato:"3 e guarda-redes", duracao:"25 min por encontro", periodos:null, fichaMax:12, texto:"Mínimo de 25 min por atleta em cada encontro. (Sub-6: sem guarda-redes, 20 min, mínimo de 15 min por encontro.)"},
+      "Traquinas B": {formato:"4 e guarda-redes", duracao:"30 min por encontro", periodos:null, fichaMax:12, texto:"Mínimo de 30 min por atleta em cada encontro."},
+      "Traquinas A": {formato:"5 e guarda-redes", duracao:"30 min por encontro", periodos:null, fichaMax:12, texto:"Mínimo de 30 min por atleta em cada encontro."}
+    },
+    castelobranco: {
+      "Petizes": {formato:"3×3 ou 4×4", duracao:"15 a 20 min por jogo", periodos:null, texto:"Mínimo de 8 min por atleta em cada jogo; trocas ilimitadas."},
+      "Traquinas B": {formato:"Guarda-redes e 4×4", duracao:"15 a 20 min por jogo", periodos:null, texto:"Mínimo de 8 min por atleta em cada jogo; trocas ilimitadas."},
+      "Traquinas A": {formato:"Guarda-redes e 4×4", duracao:"15 a 20 min por jogo", periodos:null, texto:"Mínimo de 8 min por atleta em cada jogo; trocas ilimitadas."}
+    },
+    vilareal: {
+      "Petizes": {formato:"Guarda-redes e 3×3, ou 4×4", duracao:"15 min por jogo", periodos:null, fichaMin:5, fichaMax:8, texto:"Mínimo de 5 min por jogo; trocas sem parar o jogo."}
+    },
+    portalegre: {
+      "Petizes": {formato:"3×3, com ou sem guarda-redes", duracao:"15 min por jogo", periodos:null, texto:"Sem dados de utilização encontrados."}
+    }
+  };
+  function nomeAF(k){ const f = AF_LISTA.find(x=>x[0]===k); return f ? f[1] : "AF Aveiro"; }
+  function grupoEsc(escNome){ if(!escNome) return "Petizes"; if(escNome.indexOf("Benjamins")===0) return "Benjamins"; return escNome; }
+  function regraAtual(){
+    const c = clube(); if(!c) return null;
+    const af = c.af || "aveiro", grupo = grupoEsc(c.escNome);
+    const base = (REGRAS_AF[af]||{})[grupo];
+    if(!base) return { semRegra:true, af, afNome: nomeAF(af), estado: AF_ESTADO[af]||"", grupo };
+    return Object.assign({}, base, { af, afNome: nomeAF(af), estado: AF_ESTADO[af]||"", grupo });
+  }
   function problemas(){
     const e = est(), erros = [], avisos = [], conv = [...e.conv];
-    if(conv.length>0 && conv.length<10) erros.push(`Só ${conv.length} convocados — a ficha pede entre 10 e 15 atletas (N019, art. 48.º).`);
-    if(conv.length>15) erros.push(`${conv.length} convocados — a ficha admite no máximo 15.`);
-    for(let p=1;p<=5;p++){
+    const R = regraAtual();
+    if(R && !R.semRegra){
+      if(R.fichaMin && conv.length>0 && conv.length<R.fichaMin) erros.push(`Só ${conv.length} convocados — a ficha pede entre ${R.fichaMin} e ${R.fichaMax} atletas (${R.afNome}).`);
+      if(R.fichaMax && conv.length>R.fichaMax) erros.push(`${conv.length} convocados — a ficha admite no máximo ${R.fichaMax} (${R.afNome}).`);
+    }
+    if(!R || R.semRegra || !R.periodos || !R.minPer) return {erros, avisos};
+    const N = R.periodos, campo = R.campo||5;
+    for(let p=1;p<=N;p++){
       const emCampo = conv.filter(id=>e.per[id].has(p));
-      if(conv.length && p<=2 && emCampo.length!==5) erros.push(`P${p}: ${emCampo.length}/5 em campo — nos 1.º e 2.º períodos têm de ser exatamente 5 (sem substituições, só por lesão).`);
-      if(conv.length && p>=3 && emCampo.length<5) avisos.push(`P${p}: só ${emCampo.length} marcados — convém ter pelo menos 5 em campo.`);
-      if(conv.length && p>=3 && emCampo.length>5) avisos.push(`P${p}: ${emCampo.length} atletas — possível pelas substituições livres do 3.º período em diante; se um período parcial conta para o mínimo de 2 é a confirmar com a AFA.`);
-      if(emCampo.length>=5 && !emCampo.some(id=>atl(id).gr)) avisos.push(`P${p} sem um dos guarda-redes designados em campo — outro atleta terá de ir à baliza.`);
+      if(conv.length && R.semTrocasAte && p<=R.semTrocasAte && emCampo.length!==campo) erros.push(`P${p}: ${emCampo.length}/${campo} em campo — nos primeiros períodos têm de ser exatamente ${campo} (sem substituições, só por lesão).`);
+      if(conv.length && (!R.semTrocasAte || p>R.semTrocasAte) && emCampo.length<campo) avisos.push(`P${p}: só ${emCampo.length} marcados — convém ter pelo menos ${campo} em campo.`);
+      if(conv.length && (!R.semTrocasAte || p>R.semTrocasAte) && emCampo.length>campo) avisos.push(`P${p}: ${emCampo.length} atletas — possível pelas substituições livres; se um período parcial conta para o mínimo é a confirmar com a associação.`);
+      if(emCampo.length>=campo && !emCampo.some(id=>atl(id).gr)) avisos.push(`P${p} sem um dos guarda-redes designados em campo — outro atleta terá de ir à baliza.`);
     }
     conv.forEach(id=>{
       const a = atl(id), s = e.per[id], t = s.size;
-      if(t===0) erros.push(`${esc(a.nome)}: ainda não joga — mínimo de 2 períodos.`);
-      else if(t===1) erros.push(`${esc(a.nome)}: só 1 período — mínimo de 2.`);
-      else if(t>=4) erros.push(`${esc(a.nome)}: ${t} períodos — proibido (ninguém pode fazer 4).`);
-      else if(t===3 && ((s.has(1)&&s.has(2)&&s.has(3))||(s.has(2)&&s.has(3)&&s.has(4))||(s.has(3)&&s.has(4)&&s.has(5))))
-        erros.push(`${esc(a.nome)}: 3 períodos consecutivos — proibido.`);
+      if(t<R.minPer) erros.push(`${esc(a.nome)}: ${t===0 ? "ainda não joga" : "só " + t + " período(s)"} — mínimo de ${R.minPer}.`);
+      else if(R.maxTotal && t>R.maxTotal) erros.push(`${esc(a.nome)}: ${t} períodos — proibido (ninguém pode fazer ${R.maxTotal+1}).`);
+      else if(R.maxSeg){
+        let run = 0, mau = false;
+        for(let p=1;p<=N;p++){ run = s.has(p) ? run+1 : 0; if(run>R.maxSeg) mau = true; }
+        if(mau) erros.push(`${esc(a.nome)}: mais de ${R.maxSeg} períodos consecutivos — proibido.`);
+      }
     });
     return {erros, avisos};
   }
@@ -1224,8 +1312,10 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function sugerir(){
     const e = est(), conv = [...e.conv], n = conv.length;
     const msg = document.getElementById("ok-sugerir");
-    if(n<10){ msg.textContent = "⚠ Convoca pelo menos 10 atletas primeiro."; return; }
-    if(n>15){ msg.textContent = "⚠ A ficha admite no máximo 15 atletas — reduz a convocatória."; return; }
+    const RA2 = regraAtual();
+    if(!RA2 || RA2.semRegra || !RA2.minPer || RA2.periodos!==5){ msg.textContent = "⚠ A sugestão automática segue as regras dos Petizes da AF Aveiro. Nesta associação, distribui os períodos manualmente."; return; }
+    if(RA2.fichaMin && n<RA2.fichaMin){ msg.textContent = `⚠ Convoca pelo menos ${RA2.fichaMin} atletas primeiro.`; return; }
+    if(RA2.fichaMax && n>RA2.fichaMax){ msg.textContent = `⚠ A ficha admite no máximo ${RA2.fichaMax} atletas — reduz a convocatória.`; return; }
     conv.forEach(id=>e.per[id].clear());
     const cnt = {1:0,2:0,3:0,4:0,5:0};
     const grEm = {1:false,2:false,3:false,4:false,5:false};
@@ -1947,7 +2037,12 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       if(lab) lab.textContent = hex || "—";
     });
   }
+  function preencheAF(){
+    const sel = document.getElementById("novo-af");
+    if(sel && !sel.options.length) sel.innerHTML = AF_LISTA.map(([k,n])=>`<option value="${k}"${k==="aveiro" ? " selected" : ""}>${n}</option>`).join("");
+  }
   function desenhaClubes(){
+    preencheAF();
     const sel = document.getElementById("sel-clube");
     const anterior = sel.value;
     sel.innerHTML = Object.values(clubes).map(c=>`<option value="${c.id}">${c.nome} — Petizes · ${c.atletas.length} atletas · ${c.jogos.length} jogos</option>`).join("");
@@ -1965,7 +2060,9 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     document.documentElement.style.setProperty("--clube3", c.cor3 || c.cor2 || c.cor);
     document.getElementById("hdr-cores").innerHTML = [c.cor, c.cor2, c.cor3].filter(Boolean).map(x=>`<span class="cdot" style="background:${x}"></span>`).join("");
     document.getElementById("hdr-nome").textContent = c.nome;
-    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · época 2026/2027 · código " + c.codigo;
+    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+    const selAf = document.getElementById("menu-af");
+    if(selAf){ selAf.innerHTML = AF_LISTA.map(([k,n])=>`<option value="${k}">${n}</option>`).join(""); selAf.value = c.af || "aveiro"; }
     const emb = document.getElementById("hdr-emblema");
     const crest = document.getElementById("hdr-crest");
     let siglaEl = document.getElementById("hdr-sigla");
@@ -2004,15 +2101,17 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
   }
   function desenhaContasDemo(){
     const box = document.getElementById("login-contas");
-    const fam = atletas[0];
-    const contas = [
-      {nome:"Américo Santos", email:"americo@exemplo.pt", papel:"Coordenador", tipo:"coordenador"},
-      {nome:"Pedro Castro", email:"pedro@exemplo.pt", papel:"Delegado / Diretor", tipo:"delegado"},
-      {nome:"Duarte Lopes", email:"duarte@exemplo.pt", papel:"Treinador", tipo:"treinador"}
-    ];
-    if(fam) contas.push({nome:"Família " + fam.nome.split(" ").slice(-1)[0], email:"familia@exemplo.pt", papel:"Família · " + fam.nome, tipo:"familia", atletaId:fam.id});
+    const c = clube();
+    const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador"};
+    let contas;
+    if(c.pessoas && c.pessoas.length){
+      contas = c.pessoas.map(p=>({ nome:p.nome, email:p.email||"", tipo:p.tipo, atletaId:p.atletaId||null,
+        papel: p.tipo==="familia" ? ("Família" + (p.atletaId && atl(p.atletaId) ? " · " + atl(p.atletaId).nome : "")) : (ROT[p.tipo]||p.tipo) }));
+    } else {
+      contas = [ {nome:"Conta do coordenador", email:"coordenador@exemplo.pt", papel:"Coordenador", tipo:"coordenador"} ];
+    }
     box.innerHTML = `<div style="font-weight:800; margin-top:14px;">Escolher uma conta</div>
-      <div class="det">Demonstração — na app a sério, o Google confirma a conta verdadeira e a função que o coordenador atribuiu ao email.</div>` +
+      <div class="det">Demonstração — na app a sério, o Google confirma a conta verdadeira e a função que o coordenador atribuiu ao email (lista em Pessoas e acessos).</div>` +
       contas.map((ct,i)=>`<button class="conta" data-conta="${i}"><span class="avatar">${ct.nome.split(" ").map(p=>p[0]).slice(0,2).join("")}</span><span><span style="font-weight:700; display:block;">${ct.nome}</span><span class="det">${ct.email} · ${ct.papel}</span></span></button>`).join("");
     box.style.display = "block";
     box.querySelectorAll("[data-conta]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2033,6 +2132,13 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     desenhaContasDemo();
   });
   document.getElementById("btn-login-voltar").addEventListener("click", ()=>{ document.getElementById("btn-clubes").click(); });
+  document.getElementById("menu-af").addEventListener("change", (ev)=>{
+    if(!perfilAtual || perfilAtual.tipo!=="coordenador"){ ev.target.value = (clube()||{}).af || "aveiro"; return; }
+    clube().af = ev.target.value;
+    const c = clube();
+    document.getElementById("hdr-sub").textContent = (c.escNome||"Petizes") + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+    desenhaEspaco();
+  });
   const menuClube = document.getElementById("menu-clube");
   document.getElementById("btn-menu").addEventListener("click", ()=>{
     menuClube.style.display = menuClube.style.display==="none" ? "flex" : "none";
@@ -2075,7 +2181,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const id = "clube" + Date.now();
     const sigla = nome.split(/\s+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase() || "CLB";
     const codigo = sigla + Math.floor(1000 + Math.random()*9000);
-    clubes[id] = { id, nome, escNome: document.getElementById("novo-esc").value, quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[], sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
+    clubes[id] = { id, nome, escNome: document.getElementById("novo-esc").value, af: (document.getElementById("novo-af")||{}).value || "aveiro", quotas:{ativa:false, valor:0}, pagamentos:{}, loja:[], pessoas:[{id:"u1", nome:"Coordenador do clube", email:"coordenador@exemplo.pt", tipo:"coordenador"}], sigla, cor: corNova, cor2: corNova2, cor3: corNova3, logo: logoNovo, codigo, usaEmblema:false, bot:{mascote:"🦁", nome:"Assistente"},
       staff:{delegado:"—", dp:"—", treinador:"—", estagiario:"—"},
       atletas:[], jogos:[], estado:{}, jogoSel:0 };
     ok.textContent = "✅ Clube criado! O teu código é " + codigo + " — a entrar…";
@@ -2230,15 +2336,16 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   // ============ Acessos por função (perfis) ============
   let perfilAtual = null;
   const TABS_POR_PERFIL = {
-    coordenador: ["plantel","jogos","avisos","treinos","quotas","loja","familia","faq"],
+    coordenador: ["plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
+    adjunto: ["plantel","jogos","avisos","treinos","quotas","loja","familia","faq","pessoas"],
     delegado:    ["plantel","jogos","avisos","quotas","loja","faq"],
     treinador:   ["plantel","jogos","treinos","loja","faq"],
     familia:     ["familia","loja","faq"]
   };
-  const LANDING = {coordenador:"plantel", delegado:"plantel", treinador:"treinos", familia:"familia"};
-  const NOME_PERFIL = {coordenador:"Coordenador", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
-  function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="delegado"); }
-  function podeGerirJogo(){ return !!perfilAtual && ["coordenador","delegado","treinador"].includes(perfilAtual.tipo); }
+  const LANDING = {coordenador:"plantel", adjunto:"plantel", delegado:"plantel", treinador:"treinos", familia:"familia"};
+  const NOME_PERFIL = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado", treinador:"Treinador", familia:"Família"};
+  function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto" || perfilAtual.tipo==="delegado"); }
+  function podeGerirJogo(){ return !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo); }
   function vaiPara(ecra){
     document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("ativo", x.dataset.ecra===ecra));
     document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
@@ -2270,15 +2377,57 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const tabs = TABS_POR_PERFIL[tipo];
     document.querySelectorAll("nav button").forEach(b=>{ b.style.display = tabs.includes(b.dataset.ecra) ? "flex" : "none"; });
     document.getElementById("nav").style.display = "flex";
-    document.getElementById("fam-sel-wrap").style.display = tipo==="coordenador" ? "block" : "none";
+    document.getElementById("fam-sel-wrap").style.display = (tipo==="coordenador" || tipo==="adjunto") ? "block" : "none";
     document.getElementById("btn-logo").style.display = tipo==="coordenador" ? "block" : "none";
+    const maf = document.getElementById("menu-af"); if(maf) maf.disabled = tipo!=="coordenador";
     if(typeof aplicaBot==="function") aplicaBot();
-    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja();
+    desenhaPlantel(); if(typeof desenhaStaff==="function") desenhaStaff(); desenhaEspaco(); desenhaFamilia(); if(typeof desenhaQuotas==="function") desenhaQuotas(); if(typeof desenhaLoja==="function") desenhaLoja(); if(typeof desenhaPessoas==="function") desenhaPessoas();
     vaiPara(LANDING[tipo]);
   }
   document.querySelectorAll("[data-perfil]").forEach(b=>b.addEventListener("click",()=>entraComPerfil(b.dataset.perfil)));
   document.getElementById("btn-perfil").addEventListener("click", ()=>mostraLogin());
   document.getElementById("fam-atleta").addEventListener("change", desenhaFamilia);
+  function desenhaPessoas(){
+    const cont = document.getElementById("pessoas-conteudo");
+    if(!cont || !clubeAtual) return;
+    const c = clube();
+    if(!c.pessoas) c.pessoas = [];
+    const coord = perfilAtual && perfilAtual.tipo==="coordenador";
+    const ROT = {coordenador:"Coordenador", adjunto:"Coordenador adjunto", delegado:"Delegado / Diretor", treinador:"Treinador", familia:"Família"};
+    cont.innerHTML = `
+      <p class="nota">Quem pode entrar na app deste clube e com que função. É pelo <b>email</b> que a app reconhece cada pessoa no login (Google ou ligação por email). Quem não estiver nesta lista, não entra. Só o coordenador mexe nela.</p>
+      <div>${c.pessoas.map(p=>`
+        <div class="cartao"><div class="atleta"><div class="num" style="font-size:13px;">${p.nome.split(" ").map(x=>x[0]).slice(0,2).join("")}</div>
+          <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${p.tipo==="familia" && p.atletaId && atl(p.atletaId) ? " · " + esc(atl(p.atletaId).nome) : ""}</div></div>
+          ${coord ? `<button class="mini" data-pessoa-rem="${p.id}" style="margin-left:auto;">Remover</button>` : ""}
+        </div></div>`).join("") || '<p class="nota">Ainda não há pessoas. Adiciona a primeira abaixo.</p>'}</div>
+      ${coord ? `<div class="cartao"><div style="font-weight:800; margin-bottom:8px;">➕ Adicionar pessoa</div>
+        <input type="text" id="ps-nome" placeholder="Nome (ex.: Marta Silva)">
+        <input type="email" id="ps-email" placeholder="Email dessa pessoa" style="margin-top:8px;">
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <select id="ps-tipo" style="flex:1;"><option value="adjunto">Coordenador adjunto — trata dos assuntos por mim</option><option value="delegado">Delegado / Diretor</option><option value="treinador">Treinador</option><option value="familia">Família de um atleta</option><option value="coordenador">Coordenador</option></select>
+          <select id="ps-atleta" style="flex:1;">${[...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("")}</select>
+        </div>
+        <p class="det" style="margin-top:6px;">O atleta só conta se a função for Família. O <b>coordenador adjunto</b> faz quase tudo o que o coordenador faz — plantel, jogos, quotas, loja, pessoas — menos personalizar o clube (logotipo, assistente, criar clubes).</p>
+        <button class="btn verde" id="ps-add" style="margin-top:10px;">Adicionar pessoa</button></div>` : `<p class="nota">Só o coordenador pode adicionar ou remover pessoas.</p>`}`;
+    if(coord){
+      document.getElementById("ps-add").addEventListener("click", ()=>{
+        const nome = document.getElementById("ps-nome").value.trim();
+        const email = document.getElementById("ps-email").value.trim();
+        const tipo = document.getElementById("ps-tipo").value;
+        if(!nome || !email.includes("@")){ alert("Indica o nome e um email válido."); return; }
+        if(c.pessoas.some(p=>(p.email||"").toLowerCase()===email.toLowerCase())){ alert("Esse email já está na lista."); return; }
+        c.pessoas.push({id:"u"+Date.now(), nome, email, tipo, atletaId: tipo==="familia" ? document.getElementById("ps-atleta").value : null});
+        desenhaPessoas();
+      });
+      cont.querySelectorAll("[data-pessoa-rem]").forEach(b=>b.addEventListener("click", ()=>{
+        const alvo = c.pessoas.find(p=>p.id===b.dataset.pessoaRem);
+        if(alvo && alvo.tipo==="coordenador" && c.pessoas.filter(p=>p.tipo==="coordenador").length<=1){ alert("Tem de ficar pelo menos um coordenador."); return; }
+        c.pessoas = c.pessoas.filter(p=>p.id!==b.dataset.pessoaRem);
+        desenhaPessoas();
+      }));
+    }
+  }
   const MESES_Q = [["set","Set"],["out","Out"],["nov","Nov"],["dez","Dez"],["jan","Jan"],["fev","Fev"],["mar","Mar"],["abr","Abr"],["mai","Mai"],["jun","Jun"]];
   const fmtE = v => (Number(v).toFixed(2).replace(".",",") + " €");
   function desenhaQuotas(){
