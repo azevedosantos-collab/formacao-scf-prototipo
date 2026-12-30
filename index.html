@@ -9,9 +9,10 @@
   :root{
     --verde:#0b6e35; --verde-esc:#084f27; --verde-claro:#e7f4ec; --cinz:#5b6b60;
     --fundo:#f4f7f5; --cartao:#ffffff; --linha:#dde7e0; --ambar:#b7791f; --ambar-fundo:#fdf3e0;
+    --verm:#b3261e; --verm-fundo:#fdecea;
   }
   body{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--fundo); color:#14231a; padding-bottom:84px; }
-  header{ background:linear-gradient(135deg,var(--verde) 0%,var(--verde-esc) 100%); color:#fff; padding:16px 16px 14px; position:sticky; top:0; z-index:5; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+  header{ background:linear-gradient(135deg,var(--verde) 0%,var(--verde-esc) 100%); color:#fff; padding:16px 16px 14px; box-shadow:0 2px 10px rgba(0,0,0,.18); }
   .topo{ display:flex; align-items:center; gap:12px; }
   .emblema{ width:52px; height:52px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto; font-weight:800; color:var(--verde); font-size:15px; border:2px solid rgba(255,255,255,.7); }
   .emblema img{ width:100%; height:100%; object-fit:cover; }
@@ -22,6 +23,7 @@
   .ecra{ display:none; }
   .ecra.ativo{ display:block; }
   h2.titulo{ font-size:16px; margin:4px 0 10px; color:var(--verde-esc); }
+  h3.subtitulo{ font-size:14.5px; margin:16px 0 8px; color:var(--verde-esc); }
   .cartao{ background:var(--cartao); border:1px solid var(--linha); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(10,60,30,.05); }
   .atleta{ display:flex; align-items:center; gap:12px; }
   .num{ width:40px; height:40px; border-radius:50%; background:var(--verde-claro); color:var(--verde-esc); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px; flex:0 0 auto; border:2px solid var(--verde); }
@@ -29,14 +31,15 @@
   .atleta .det{ font-size:12.5px; color:var(--cinz); }
   .tag{ margin-left:auto; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#eef2f0; color:var(--cinz); white-space:nowrap; }
   .tag.sub6{ background:var(--ambar-fundo); color:var(--ambar); }
-  .staff{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--linha); font-size:14.5px; }
+  .tag.gr{ background:#e3f0ff; color:#12549e; }
+  .staff{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--linha); font-size:14.5px; gap:10px; }
   .staff:last-child{ border-bottom:none; }
-  .staff b{ color:var(--verde-esc); }
+  .staff b{ color:var(--verde-esc); text-align:right; }
   .jogo .quando{ font-weight:800; font-size:16px; color:var(--verde-esc); }
   .jogo .adv{ font-size:16px; font-weight:600; margin:3px 0; }
   .jogo .det{ font-size:13px; color:var(--cinz); line-height:1.5; }
   .jogo.sel{ outline:2px solid var(--verde); background:#fbfefc; }
-  .btn{ display:block; width:100%; border:none; border-radius:12px; padding:13px; font-size:15.5px; font-weight:700; cursor:pointer; margin-top:8px; }
+  .btn{ display:block; width:100%; border:none; border-radius:12px; padding:13px; font-size:15.5px; font-weight:700; cursor:pointer; margin-top:8px; min-height:48px; }
   .btn.verde{ background:var(--verde); color:#fff; }
   .btn.verde:active{ background:var(--verde-esc); }
   .btn.claro{ background:var(--verde-claro); color:var(--verde-esc); }
@@ -46,31 +49,61 @@
   .conv.on .check{ background:var(--verde); border-color:var(--verde); }
   .conv.on{ background:#fbfefc; }
   .conv:not(.on) .nome, .conv:not(.on) .det{ opacity:.45; }
-  .contador{ position:sticky; top:104px; z-index:4; background:var(--verde-esc); color:#fff; border-radius:12px; padding:10px 14px; font-weight:700; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.15); }
-  textarea{ width:100%; min-height:300px; border:1px solid var(--linha); border-radius:12px; padding:12px; font-size:14px; font-family:inherit; line-height:1.5; background:#fff; }
-  .jubas-item{ display:flex; align-items:center; gap:12px; }
-  .jubas-item .pos{ width:30px; text-align:center; font-weight:800; color:var(--cinz); }
-  .jubas-item.atual{ background:var(--verde-claro); border-color:var(--verde); }
-  .jubas-item.prox{ background:var(--ambar-fundo); border-color:#ecd9ac; }
-  .etiqueta{ font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; margin-left:auto; white-space:nowrap; }
-  .etiqueta.tem{ background:var(--verde); color:#fff; }
-  .etiqueta.segue{ background:var(--ambar); color:#fff; }
+  .conv.bloq{ opacity:.55; cursor:not-allowed; }
+  .contador{ position:sticky; top:8px; z-index:4; background:var(--verde-esc); color:#fff; border-radius:12px; padding:10px 14px; font-weight:700; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.15); font-size:14px; line-height:1.45; }
+  .contador .aviso{ display:block; font-weight:600; font-size:12.5px; color:#ffd98a; margin-top:2px; }
+  textarea{ width:100%; min-height:260px; border:1px solid var(--linha); border-radius:12px; padding:12px; font-size:14px; font-family:inherit; line-height:1.5; background:#fff; }
   nav{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--linha); display:flex; z-index:10; box-shadow:0 -2px 10px rgba(0,0,0,.06); }
   nav button{ flex:1; background:none; border:none; padding:9px 2px 11px; font-size:11.5px; font-weight:600; color:var(--cinz); cursor:pointer; }
   nav button .ico{ display:block; font-size:21px; margin-bottom:2px; }
+  nav button .ico img{ width:26px; height:26px; border-radius:50%; vertical-align:middle; }
   nav button.ativo{ color:var(--verde); }
   .nota{ font-size:12.5px; color:var(--cinz); line-height:1.55; margin:8px 2px 14px; }
   .ok{ text-align:center; color:var(--verde-esc); font-weight:700; font-size:13.5px; min-height:20px; margin-top:6px; }
   .periodos{ display:flex; gap:6px; margin-top:8px; }
-  .per{ flex:1; text-align:center; padding:7px 0; border-radius:9px; border:1.5px solid #b9cdc1; font-size:12.5px; font-weight:700; color:var(--cinz); cursor:pointer; user-select:none; }
+  .per{ flex:1; min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:9px; border:1.5px solid #b9cdc1; font-size:13px; font-weight:700; color:var(--cinz); cursor:pointer; user-select:none; }
   .per.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
-  .papel{ font-size:11px; font-weight:800; color:var(--ambar); }
-  .sem-jogo{ background:var(--ambar-fundo); border:1px solid #ecd9ac; color:var(--ambar); font-size:12.5px; font-weight:700; border-radius:9px; padding:7px 10px; margin-top:8px; display:none; }
-  .faq-q{ font-weight:700; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .papel{ font-size:11px; font-weight:800; color:#12549e; }
+  .problemas{ border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.6; margin-bottom:10px; display:none; }
+  .problemas.mau{ display:block; background:var(--verm-fundo); border:1px solid #f0c4c0; color:var(--verm); }
+  .problemas.bom{ display:block; background:var(--verde-claro); border:1px solid var(--verde); color:var(--verde-esc); font-weight:700; }
+  .resumo-per{ display:flex; gap:6px; margin:10px 0 4px; }
+  .resumo-per .rp{ flex:1; text-align:center; font-size:12px; font-weight:800; border-radius:9px; padding:7px 2px; background:#eef2f0; color:var(--cinz); border:1.5px solid transparent; }
+  .resumo-per .rp.bom{ background:var(--verde-claro); color:var(--verde-esc); border-color:var(--verde); }
+  .resumo-per .rp.mau{ background:var(--verm-fundo); color:var(--verm); border-color:#f0c4c0; }
+  .resumo-per .rp.meio{ background:var(--ambar-fundo); color:var(--ambar); border-color:#ecd9ac; }
+  .problemas.avisos{ display:block; background:var(--ambar-fundo); border:1px solid #ecd9ac; color:var(--ambar); }
+  .rsvp{ display:flex; gap:6px; margin-left:auto; flex:0 0 auto; }
+  .rsvp button{ border:1.5px solid #b9cdc1; background:#fff; border-radius:999px; min-height:36px; padding:5px 10px; font-size:12px; font-weight:700; color:var(--cinz); cursor:pointer; }
+  .rsvp button.vai.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
+  .rsvp button.nao.on{ background:var(--verm); border-color:var(--verm); color:#fff; }
+  .rsvp button.sem.on{ background:var(--ambar); border-color:var(--ambar); color:#fff; }
+  .faq-q{ font-weight:700; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:44px; }
   .faq-q .seta{ color:var(--verde); font-size:18px; flex:0 0 auto; }
   .faq-a{ display:none; font-size:14px; line-height:1.55; margin-top:8px; }
   .faq-a .fonte{ display:block; margin-top:6px; font-size:12px; color:var(--cinz); font-style:italic; }
   .faq-item.aberto .faq-a{ display:block; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .chip{ border:1.5px solid #b9cdc1; background:#fff; color:var(--cinz); border-radius:999px; padding:9px 13px; font-size:13px; font-weight:700; cursor:pointer; min-height:40px; }
+  .chip.on{ background:var(--verde); border-color:var(--verde); color:#fff; }
+  select{ width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; margin-bottom:10px; background:#fff; min-height:48px; }
+  input[type="search"], input[type="text"]{ width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; background:#fff; }
+  /* Jubinhas */
+  .jubi-cab{ display:flex; gap:12px; align-items:center; }
+  .jubi-cab img{ width:64px; height:64px; border-radius:50%; border:2px solid var(--verde); flex:0 0 auto; }
+  .jubi-cab .nome{ font-weight:800; font-size:18px; color:var(--verde-esc); }
+  .jubi-cab .det{ font-size:12.5px; color:var(--cinz); line-height:1.45; }
+  .chat{ display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+  .msg{ max-width:88%; padding:10px 12px; border-radius:14px; font-size:14px; line-height:1.55; }
+  .msg.bot{ background:#fff; border:1px solid var(--linha); align-self:flex-start; display:flex; gap:8px; }
+  .msg.bot img{ width:28px; height:28px; border-radius:50%; flex:0 0 auto; margin-top:2px; }
+  .msg.bot .fonte{ display:block; margin-top:6px; font-size:12px; color:var(--cinz); font-style:italic; }
+  .msg.eu{ background:var(--verde); color:#fff; align-self:flex-end; }
+  .chat-envio{ display:flex; gap:8px; }
+  .chat-envio input{ flex:1; }
+  .chat-envio button{ flex:0 0 auto; border:none; border-radius:12px; background:var(--verde); color:#fff; font-weight:700; padding:0 18px; font-size:15px; cursor:pointer; min-height:48px; }
+  .sugestoes{ display:flex; gap:6px; flex-wrap:wrap; }
+  .sugestoes .chip{ min-height:36px; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -82,13 +115,13 @@
       <div class="sub">Petizes · época atual: 2026/2027 ▾</div>
     </div>
   </div>
-  <div class="demo">🧪 PROTÓTIPO — dados de demonstração. Nada aqui é real nem fica guardado.</div>
+  <div class="demo">🧪 PROTÓTIPO — dados de demonstração, todos fictícios. Nada aqui é real nem fica guardado. Dados reais de menores só entram na app a sério, com login e consentimento dos pais.</div>
 </header>
 
 <main>
   <!-- PLANTEL -->
   <section id="ecra-plantel" class="ecra ativo">
-    <h2 class="titulo">Plantel — 11 craques</h2>
+    <h2 class="titulo">Plantel — 12 craques (demonstração)</h2>
     <div id="lista-plantel"></div>
     <h2 class="titulo" style="margin-top:16px;">Equipa técnica</h2>
     <div class="cartao">
@@ -97,138 +130,123 @@
       <div class="staff"><span>Treinador estagiário</span><b>Hugo C.</b></div>
       <div class="staff"><span>Diretor pedagógico</span><b>Pedro C.</b></div>
     </div>
-    <p class="nota">Nome completo e n.º de licença são obrigatórios — são os dados que a ficha oficial da AFA pede. Data de nascimento e contacto do encarregado completam o registo. Sem fotografias — só nome e número, como decidido.</p>
+    <p class="nota">Nome completo e n.º de licença são obrigatórios — são os dados que a ficha oficial pede. Nas mensagens usa-se sempre nome e apelido: há dois Bernardos e dois Lourenços, e «o Bernardo» não chega. Sem fotografias — só nome e número, como decidido.</p>
   </section>
 
-  <!-- JOGOS -->
+  <!-- JOGOS: lista + espaço do jogo (convocatória, respostas, ficha) -->
   <section id="ecra-jogos" class="ecra">
-    <h2 class="titulo">Próximos jogos e treinos</h2>
+    <h2 class="titulo">Jogos — toca num jogo para o preparar</h2>
     <div id="lista-jogos"></div>
-    <p class="nota">Na convocatória escolhes o jogo e marcas os convocados — a mensagem para o WhatsApp é gerada a partir daí.</p>
-  </section>
-
-  <!-- CONVOCATÓRIA -->
-  <section id="ecra-conv" class="ecra">
-    <h2 class="titulo">Convocatória</h2>
-    <div id="conv-jogos"></div>
-    <div class="contador"><span id="contador-txt">0 convocados</span><span>Petizes 🟢⚪</span></div>
-    <div id="lista-conv"></div>
-    <button class="btn verde" id="btn-mensagem">📣 Gerar mensagem para o WhatsApp</button>
-    <div id="zona-mensagem" style="display:none; margin-top:12px;">
-      <textarea id="texto-mensagem" readonly></textarea>
-      <button class="btn claro" id="btn-copiar">📋 Copiar mensagem</button>
-      <button class="btn wa" id="btn-wa">Abrir no WhatsApp</button>
-      <div class="ok" id="ok-copia"></div>
-    </div>
-  </section>
-
-  <!-- FICHAS -->
-  <section id="ecra-fichas" class="ecra">
-    <h2 class="titulo">📋 Ficha de jogo — modelo oficial AFA</h2>
-    <div class="cartao">
-      <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
-        <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b><br>
-        Relação dos Técnicos e dos Jogadores Efetivos e Suplentes · Programa Grassroots<br>
-        <b>Prova:</b> Torneio Inverno Sub/7 – Petizes · <b>Jornada:</b> 7 · <b>Jogo n.º:</b> 1720.20.020.0<br>
-        <b>Visitado:</b> SC Fermentelos · <b>Visitante:</b> AC Famalicão<br>
-        <b>Data:</b> 09/01/2027 · <b>Campo:</b> Parque Desp. Constantino Marques Duarte<br>
-        📄 <b>Modelo 21</b> — entregar em triplicado ao Diretor Pedagógico, <b>30 min antes</b> do jogo.
-      </div>
-    </div>
-    <div class="cartao" style="background:var(--ambar-fundo); border-color:#ecd9ac;">
-      <div style="font-weight:700; font-size:14.5px;">🏠 Encontro em casa — obrigações do clube organizador</div>
-      <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
-        ☐ Cartaz do evento elaborado e enviado ao Gabinete Técnico da AFA<br>
-        ☐ Mapa de jogos enviado aos clubes e à AFA — <b>mínimo 8 dias antes</b> (N020, cap. V)
-      </div>
-    </div>
-    <p class="nota" style="margin-top:0;">Regra oficial dos Petizes (N019, art. 48.º): 5 períodos de 10 min e **todos jogam exatamente 2 períodos** — ninguém em 3 consecutivos, ninguém em 4. Toca nos períodos (P1–P5) e a app valida a regra contigo.</p>
-    <div id="lista-ficha"></div>
-    <div class="cartao">
-      <div class="staff"><span>Capitão</span><b>N.º 5 — Lourenço</b></div>
-      <div class="staff"><span>Sub-capitão</span><b>N.º 10 — Vasco</b></div>
-      <div class="staff"><span>Delegado</span><b>Américo S. · Doc. •••</b></div>
-      <div class="staff"><span>Diretor Pedagógico</span><b>Pedro C. · Doc. •••</b></div>
-      <div class="staff"><span>Treinador</span><b>Duarte L. · Doc. •••</b></div>
-      <div class="staff"><span>Treinador Estagiário</span><b>Hugo C. · Doc. •••</b></div>
-      <div class="staff"><span>Visto do D. Pedagógico</span><b>☐ por validar</b></div>
-    </div>
-    <button class="btn verde" id="btn-pdf">🖨 Gerar ficha em PDF (modelo AFA)</button>
-    <div class="ok" id="ok-ficha"></div>
-    <p class="nota">No protótipo o botão só simula. Na app a sério, sai o PDF no formato oficial, pronto a levar para o jogo, e a ficha fica arquivada.</p>
+    <div id="espaco-jogo"></div>
   </section>
 
   <!-- AVISOS -->
   <section id="ecra-avisos" class="ecra">
     <h2 class="titulo">📢 Avisos à equipa</h2>
-    <div class="cartao">
-      <div class="nome" style="font-weight:700;">🌧 Treino de quinta cancelado</div>
-      <div class="det" style="font-size:13px;color:var(--cinz);">Campo alagado · avisado hoje às 17h42 no grupo</div>
-    </div>
-    <div class="cartao">
-      <div class="nome" style="font-weight:700;">🩺 Exames médicos — 2 por entregar</div>
-      <div class="det" style="font-size:13px;color:var(--cinz);">Lembrete gerado a partir de Documentos e prazos</div>
-    </div>
-    <h2 class="titulo" style="margin-top:16px;">Aviso rápido — escolhe o tipo</h2>
-    <button class="btn claro" data-aviso="cancelado">🌧 Treino cancelado</button>
-    <button class="btn claro" data-aviso="alterado">🕐 Treino alterado</button>
-    <button class="btn claro" data-aviso="lembrete">⚽ Lembrete de jogo</button>
-    <button class="btn claro" data-aviso="documento">📄 Documento em falta</button>
-    <div id="zona-aviso" style="display:none; margin-top:12px;">
-      <textarea id="texto-aviso" readonly></textarea>
-      <button class="btn claro" id="btn-copiar-aviso">📋 Copiar aviso</button>
-      <button class="btn wa" id="btn-wa-aviso">Abrir no WhatsApp</button>
-      <div class="ok" id="ok-aviso"></div>
-    </div>
-    <p class="nota">O aviso fica registado na app (o quê, quando, quem enviou) — e o texto sai formatado para colar no grupo, como já fazes hoje à mão.</p>
+    <p class="nota" style="margin-top:0;">Escolhe o jogo e o tipo de aviso: o texto é gerado com os dados certos (adversário, data, casa/fora) e <b>pode ser editado</b> antes de copiar.</p>
+    <h3 class="subtitulo" style="margin-top:0;">Jogo</h3>
+    <div class="chips" id="aviso-jogos"></div>
+    <h3 class="subtitulo">Tipo de aviso</h3>
+    <div class="chips" id="aviso-tipos"></div>
+    <textarea id="texto-aviso"></textarea>
+    <button class="btn claro" id="btn-copiar-aviso">📋 Copiar aviso</button>
+    <button class="btn wa" id="btn-wa-aviso">Abrir no WhatsApp</button>
+    <div class="ok" id="ok-aviso"></div>
+    <p class="nota">Na app a sério, o aviso fica registado (o quê, quando, quem enviou).</p>
   </section>
 
   <!-- FAQ -->
   <section id="ecra-faq" class="ecra">
     <h2 class="titulo">❓ FAQ dos Diretores</h2>
-    <p class="nota" style="margin-top:0;">Respostas verificadas nos regulamentos da AFA 2026/2027 — cada uma com a fonte. É a mesma FAQ para todos os escalões do clube.</p>
-    <input id="faq-busca" type="search" placeholder="🔎 Procurar na FAQ… (ex.: ficha, seguro, cartaz)" style="width:100%; padding:12px; border:1px solid var(--linha); border-radius:12px; font-size:15px; margin-bottom:10px;">
-    <div id="lista-faq"></div>
+    <p class="nota" style="margin-top:0;">Respostas verificadas nos regulamentos da época atual — cada uma com a fonte. É a mesma FAQ para todos os escalões do clube. A pesquisa aceita palavras sem acentos e também encontra as fontes (ex.: N020).</p>
+    <input id="faq-busca" type="search" placeholder="🔎 Procurar na FAQ… (ex.: periodos, cartao, lesao, N020)">
+    <div id="lista-faq" style="margin-top:10px;"></div>
     <div class="cartao" style="background:var(--verde-claro); border-color:var(--verde);">
-      <div style="font-weight:700; font-size:14.5px;">🤖 E um bot que responda a perguntas?</div>
+      <div style="font-weight:700; font-size:14.5px;">🦁 O Jubinhas já responde no separador dele</div>
       <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
-        Está no desenho (fase 3), mas **só responde a partir desta FAQ e dos regulamentos** — com a fonte citada. Se a resposta não estiver na base, diz que não consta. Regras e prazos não se inventam: uma resposta errada sobre uma suspensão custa pontos e multas.
+        O bot responde <b>só a partir desta FAQ e dos regulamentos</b>, com a fonte citada. Se a resposta não estiver na base, diz que não consta — regras e prazos não se inventam.
       </div>
     </div>
+  </section>
+
+  <!-- JUBINHAS -->
+  <section id="ecra-jubinhas" class="ecra">
+    <div class="cartao">
+      <div class="jubi-cab">
+        <img src="data:image/jpeg;base64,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" alt="Jubinhas">
+        <div>
+          <div class="nome">Jubinhas 🦁</div>
+          <div class="det">O bot dos diretores. Respondo a partir da FAQ e dos regulamentos da AFA, sempre com a fonte. Se não estiver na base, digo que não consta — não invento regras.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sugestoes" id="jubi-sugestoes"></div>
+    <div class="chat" id="jubi-chat"></div>
+    <div class="chat-envio">
+      <input type="text" id="jubi-input" placeholder="Pergunta ao Jubinhas…">
+      <button id="jubi-enviar">Enviar</button>
+    </div>
+    <p class="nota">No protótipo, o Jubinhas procura a resposta na FAQ carregada na página. Na app a sério, a base passa a incluir os textos completos dos regulamentos.</p>
   </section>
 </main>
 
 <nav>
   <button data-ecra="plantel" class="ativo"><span class="ico">👥</span>Plantel</button>
   <button data-ecra="jogos"><span class="ico">📅</span>Jogos</button>
-  <button data-ecra="conv"><span class="ico">📣</span>Convoc.</button>
-  <button data-ecra="fichas"><span class="ico">📋</span>Fichas</button>
   <button data-ecra="avisos"><span class="ico">📢</span>Avisos</button>
   <button data-ecra="faq"><span class="ico">❓</span>FAQ</button>
+  <button data-ecra="jubinhas"><span class="ico"><img src="data:image/jpeg;base64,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" alt=""></span>Jubinhas</button>
 </nav>
 
 <script>
-  // Dados de demonstração (nomes fictícios, estrutura igual à dos Petizes)
+  // ============ Dados de demonstração (nomes fictícios) ============
   const atletas = [
-    {num:1,  nome:"Afonso",   esc:"Sub-7", lic:"1501001"},
-    {num:2,  nome:"Bernardo", esc:"Sub-7", lic:"1501002"},
-    {num:3,  nome:"Dinis",    esc:"Sub-6", lic:"1501003"},
-    {num:4,  nome:"Gabriel",  esc:"Sub-7", lic:"1501004"},
-    {num:5,  nome:"Lourenço", esc:"Sub-7", lic:"1501005"},
-    {num:6,  nome:"Martim",   esc:"Sub-6", lic:"1501006"},
-    {num:7,  nome:"Miguel",   esc:"Sub-7", lic:"1501007"},
-    {num:8,  nome:"Santiago", esc:"Sub-7", lic:"1501008"},
-    {num:9,  nome:"Telmo",    esc:"Sub-6", lic:"1501009"},
-    {num:10, nome:"Vasco",    esc:"Sub-7", lic:"1501010"},
-    {num:11, nome:"Vicente",  esc:"Sub-7", lic:"1501011"}
+    {num:1,  nome:"Vasco Ribeiro",    esc:"Sub-7", lic:"1501001", gr:true},
+    {num:2,  nome:"Bernardo Almeida", esc:"Sub-7", lic:"1501002"},
+    {num:3,  nome:"Dinis Ferreira",   esc:"Sub-6", lic:"1501003"},
+    {num:4,  nome:"Gabriel Santos",   esc:"Sub-7", lic:"1501004"},
+    {num:5,  nome:"Lourenço Antunes", esc:"Sub-7", lic:"1501005"},
+    {num:6,  nome:"Lourenço Rebelo",  esc:"Sub-7", lic:"1501006"},
+    {num:7,  nome:"Miguel Rocha",     esc:"Sub-7", lic:"1501007"},
+    {num:8,  nome:"Santiago Lima",    esc:"Sub-7", lic:"1501008"},
+    {num:9,  nome:"Telmo Vieira",     esc:"Sub-6", lic:"1501009"},
+    {num:10, nome:"Bernardo Sousa",   esc:"Sub-7", lic:"1501010"},
+    {num:11, nome:"Vicente Melo",     esc:"Sub-5", lic:"1501011"},
+    {num:12, nome:"Martim Costa",     esc:"Sub-7", lic:"1501012", gr:true}
   ];
+  const atl = n => atletas.find(a=>a.num===n);
+  const primeiroNome = a => a.nome.split(" ")[0];
+
   const jogos = [
-    {id:1, tipo:"Jogo · Jornada 7", quando:"Sábado, 09/01/2027 · 14h00", adv:"SC Fermentelos 🆚 AC Famalicão", local:"Parque Desp. Constantino Marques Duarte (casa)", conc:"13h15"},
-    {id:2, tipo:"Jogo · Jornada 8", quando:"Sábado, 16/01/2027 · 14h00", adv:"SC Fermentelos 🆚 Beira-Mar", local:"Parque Desp. Constantino Marques Duarte (casa)", conc:"13h15"},
-    {id:3, tipo:"Treino", quando:"Terça-feira · 18h00", adv:"Treino semanal", local:"Parque Desp. Constantino Marques Duarte", conc:"17h50"}
+    {id:1, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"7", numJogo:"1720.20.020.0",
+     quando:"Sábado, 09/01/2027 · 14h00", adv:"AC Famalicão", casa:true,
+     local:"Parque Desp. Constantino Marques Duarte", conc:"13h15"},
+    {id:2, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"8", numJogo:"1720.20.023.0",
+     quando:"Sábado, 16/01/2027 · 14h00", adv:"Beira-Mar", casa:true,
+     local:"Parque Desp. Constantino Marques Duarte", conc:"13h15"},
+    {id:3, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"9", numJogo:"—",
+     quando:"Sábado, 23/01/2027 · 14h00", adv:"Mourisquense", casa:false,
+     local:"Campo do Mourisquense (Mourisca do Vouga)", conc:"12h45, no nosso parque (saída juntos)"},
+    {id:4, tipo:"encontro", comp:"Encontro Mensal de Petizes", jornada:"—", numJogo:"—",
+     quando:"Sábado, 31/01/2027 · 14h30", adv:"Vários clubes convidados", casa:true,
+     local:"Parque Desp. Constantino Marques Duarte", conc:"13h45"}
   ];
 
-  // Navegação
+  // Estado por jogo: convocados, períodos, respostas dos pais
+  const estado = {};
+  jogos.forEach(j=>{
+    estado[j.id] = { conv:new Set(atletas.map(a=>a.num)), per:{}, rsvp:{} };
+    atletas.forEach(a=>{ estado[j.id].per[a.num]=new Set(); estado[j.id].rsvp[a.num]="sem"; });
+  });
+  // Demonstração no jogo 1: um pai já disse que não vai, outro ainda não respondeu
+  estado[1].rsvp[11]="nao"; estado[1].conv.delete(11);
+  estado[1].rsvp[9]="sem"; estado[1].rsvp[3]="vai"; estado[1].rsvp[1]="vai"; estado[1].rsvp[5]="vai";
+
+  let jogoSel = 1;
+  const jogoAtual = () => jogos.find(j=>j.id===jogoSel);
+  const est = () => estado[jogoSel];
+
+  // ============ Navegação ============
   document.querySelectorAll("nav button").forEach(b=>{
     b.addEventListener("click", ()=>{
       document.querySelectorAll("nav button").forEach(x=>x.classList.remove("ativo"));
@@ -239,162 +257,327 @@
     });
   });
 
-  // Plantel
+  // ============ Plantel ============
   document.getElementById("lista-plantel").innerHTML = atletas.map(a=>`
     <div class="cartao atleta">
       <div class="num">${a.num}</div>
-      <div><div class="nome">${a.nome}</div><div class="det">Petizes · ${a.esc} · Lic. ${a.lic}</div></div>
-      <span class="tag ${a.esc==="Sub-6"?"sub6":""}">${a.esc}</span>
+      <div><div class="nome">${a.nome}</div><div class="det">Petizes · ${a.esc} · Lic. ${a.lic}${a.gr?" · Guarda-redes":""}</div></div>
+      ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${a.esc}</span>`}
     </div>`).join("");
 
-  // Jogos
-  const cartaoJogo = j=>`
-    <div class="cartao jogo">
-      <div class="quando">${j.quando}</div>
-      <div class="adv">${j.adv}</div>
-      <div class="det">${j.tipo}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}</div>
-    </div>`;
-  document.getElementById("lista-jogos").innerHTML = jogos.map(cartaoJogo).join("");
-
-  // Convocatória
-  let jogoSel = 1;
-  const convocados = new Set(atletas.map(a=>a.num)); // todos convocados por defeito (petizes!)
-  function desenhaConvJogos(){
-    document.getElementById("conv-jogos").innerHTML = jogos.filter(j=>j.tipo.startsWith("Jogo")).map(j=>`
+  // ============ Jogos: lista ============
+  function desenhaJogos(){
+    document.getElementById("lista-jogos").innerHTML = jogos.map(j=>`
       <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
         <div class="quando">${j.quando}</div>
-        <div class="adv">${j.adv}</div>
-        <div class="det">⏰ Concentração: ${j.conc} · toca para escolher este jogo</div>
+        <div class="adv">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro" ? j.comp : "SC Fermentelos 🆚 "+j.adv}</div>
+        <div class="det">${j.comp}${j.tipo==="torneio"?" · Jornada "+j.jornada:""}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
       </div>`).join("");
     document.querySelectorAll("[data-jogo]").forEach(c=>c.addEventListener("click",()=>{
-      jogoSel = +c.dataset.jogo; desenhaConvJogos();
-      document.getElementById("zona-mensagem").style.display="none";
+      jogoSel = +c.dataset.jogo; desenhaJogos(); desenhaEspaco();
+      document.getElementById("espaco-jogo").scrollIntoView({behavior:"smooth"});
     }));
   }
-  function desenhaConv(){
-    document.getElementById("lista-conv").innerHTML = atletas.map(a=>`
-      <div class="cartao conv ${convocados.has(a.num)?"on":""}" data-num="${a.num}">
+
+  // ============ Espaço do jogo ============
+  function desenhaEspaco(){
+    const j = jogoAtual(), e = est();
+    let html = "";
+    // Cabeçalho do jogo
+    html += `<h2 class="titulo" style="margin-top:18px;">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?j.comp:"SC Fermentelos 🆚 "+j.adv}</h2>`;
+    if(j.tipo==="torneio"){
+      html += `<div class="cartao"><div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
+        <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b><br>
+        Relação dos Técnicos e dos Jogadores Efetivos e Suplentes · Programa Grassroots<br>
+        <b>Prova:</b> ${j.comp} · <b>Jornada:</b> ${j.jornada} · <b>Jogo n.º:</b> ${j.numJogo}<br>
+        <b>${j.casa?"Visitado":"Visitante"}:</b> SC Fermentelos · <b>${j.casa?"Visitante":"Visitado"}:</b> ${j.adv}<br>
+        <b>Data:</b> ${j.quando} · <b>Campo:</b> ${j.local}<br>
+        📄 <b>Modelo 21</b> — entregar em triplicado ao Diretor Pedagógico, <b>30 min antes</b> do jogo.
+      </div></div>`;
+    } else {
+      html += `<div class="cartao" style="background:var(--ambar-fundo); border-color:#ecd9ac;">
+        <div style="font-weight:700; font-size:14.5px;">🏠 Encontro mensal em casa — obrigações do clube organizador</div>
+        <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
+          ☐ Cartaz do evento elaborado e enviado ao Gabinete Técnico da AFA<br>
+          ☐ Mapa de jogos enviado aos clubes participantes e à AFA — <b>mínimo 8 dias antes</b><br>
+          <i>Estas obrigações são dos Encontros Mensais (N020). Nos jogos do Torneio de Inverno não há cartaz — há a ficha (Modelo 21).</i>
+        </div></div>
+        <p class="nota">Nos encontros mensais jogam todos, em jogos curtos e rotativos — não há ficha de períodos. Abaixo é só a lista de presenças/convocados.</p>`;
+    }
+
+    // Respostas dos pais
+    const cont = {vai:0, nao:0, sem:0};
+    atletas.forEach(a=>cont[e.rsvp[a.num]]++);
+    html += `<h3 class="subtitulo">👨‍👩‍👦 Respostas dos pais — ${cont.vai} vão · ${cont.nao} não vão · ${cont.sem} sem resposta</h3>`;
+    html += atletas.map(a=>`
+      <div class="cartao atleta">
         <div class="num">${a.num}</div>
         <div><div class="nome">${a.nome}</div><div class="det">${a.esc}</div></div>
-        <div class="check">${convocados.has(a.num)?"✓":""}</div>
+        <div class="rsvp">
+          <button class="vai ${e.rsvp[a.num]==="vai"?"on":""}" data-rsvp="${a.num}:vai">Vai</button>
+          <button class="nao ${e.rsvp[a.num]==="nao"?"on":""}" data-rsvp="${a.num}:nao">Não vai</button>
+          <button class="sem ${e.rsvp[a.num]==="sem"?"on":""}" data-rsvp="${a.num}:sem">?</button>
+        </div>
       </div>`).join("");
-    document.querySelectorAll(".conv").forEach(c=>c.addEventListener("click",()=>{
-      const n = +c.dataset.num;
-      convocados.has(n) ? convocados.delete(n) : convocados.add(n);
-      desenhaConv();
-      document.getElementById("zona-mensagem").style.display="none";
-    }));
-    document.getElementById("contador-txt").textContent = convocados.size + " convocados";
-  }
-  desenhaConvJogos(); desenhaConv();
 
-  document.getElementById("btn-mensagem").addEventListener("click", ()=>{
-    const j = jogos.find(x=>x.id===jogoSel);
-    const lista = atletas.filter(a=>convocados.has(a.num)).map(a=>`${a.num} – ${a.nome}`).join("\n");
-    const txt =
+    // Convocatória
+    const n = e.conv.size;
+    let aviso = "";
+    if(n<10) aviso = `<span class="aviso">⛔ Abaixo do mínimo da ficha: 10 atletas (art. 48.º aponta para 10 a 15).</span>`;
+    else if(n>12) aviso = `<span class="aviso">⚠ Com ${n} convocados é impossível todos jogarem ≥2 períodos — só há 25 lugares (5 períodos × 5). Convoca no máximo 12.</span>`;
+    html += `<h3 class="subtitulo">📣 Convocatória</h3>
+      <div class="contador">${n} convocados · ficha de ${j.tipo==="torneio"?"10 a 15":"presenças"}${aviso}</div>`;
+    html += atletas.map(a=>{
+      const bloq = e.rsvp[a.num]==="nao";
+      return `<div class="cartao conv ${e.conv.has(a.num)?"on":""} ${bloq?"bloq":""}" data-conv="${a.num}">
+        <div class="num">${a.num}</div>
+        <div><div class="nome">${a.nome}</div><div class="det">${a.esc}${a.gr?" · GR":""}${bloq?" · pai disse que não vai":""}</div></div>
+        <div class="check">${e.conv.has(a.num)?"✓":""}</div>
+      </div>`;
+    }).join("");
+
+    if(j.tipo==="torneio"){
+      // Resumo por período + problemas + grelha
+      const probs = problemas();
+      const resPer = [1,2,3,4,5].map(p=>{
+        const emCampo = [...e.conv].filter(num=>e.per[num].has(p));
+        const temGR = emCampo.some(num=>atl(num).gr);
+        const cls = emCampo.length!==5 ? "mau" : (temGR ? "bom" : "meio");
+        return `<div class="rp ${cls}">P${p}<br>${emCampo.length}/5 ${temGR?"🧤":"· sem GR"}</div>`;
+      }).join("");
+      html += `<h3 class="subtitulo">📋 Ficha de jogo — períodos (Fut 5)</h3>
+        <p class="nota" style="margin-top:0;">Regra dos Petizes (N019, art. 48.º): 5 períodos de 10 min; <b>todos jogam pelo menos 2 períodos</b>; ninguém em 3 consecutivos; ninguém em 4. São 25 lugares (5×5): com 11 atletas, três têm de fazer 3 períodos — por isso os «2 períodos» só podem ser o mínimo (a confirmar com a AFA). Toca nos períodos de cada atleta; os botões têm 44 px, pensados para a beira do campo.</p>
+        <div class="resumo-per">${resPer}</div>
+        ${probs.erros.length ? `<div class="problemas mau">⛔ <b>A ficha ainda não fecha:</b><br>${probs.erros.map(p=>"· "+p).join("<br>")}</div>` : `<div class="problemas bom">✅ Ficha válida — 5 em campo em todos os períodos, todos com 2–3 períodos, sem 3 consecutivos.${probs.avisos.length?" (ver avisos abaixo)":""}</div>`}
+        ${probs.avisos.length ? `<div class="problemas avisos">⚠ <b>Avisos:</b><br>${probs.avisos.map(p=>"· "+p).join("<br>")}</div>` : ""}`;
+      if(e.conv.size===0){
+        html += `<div class="cartao"><div class="det" style="font-size:13.5px; color:var(--cinz);">Sem convocados, não há ficha. Marca os convocados acima — a ficha constrói-se a partir da convocatória deste jogo.</div></div>`;
+      } else {
+        html += [...e.conv].sort((x,y)=>x-y).map(num=>{
+          const a = atl(num);
+          const papel = num===1 ? "GUARDA-REDES PRINCIPAL" : (num===12 ? "GUARDA-REDES SUPL. / OUTRO" : "");
+          const ps = [1,2,3,4,5].map(p=>`<span class="per ${e.per[num].has(p)?"on":""}" data-per="${num}:${p}">P${p}</span>`).join("");
+          return `<div class="cartao">
+            <div class="atleta"><div class="num">${a.num}</div>
+              <div><div class="nome">${a.nome}</div><div class="det">Lic. ${a.lic} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
+              <span class="tag">${e.per[num].size} per.</span></div>
+            <div class="periodos">${ps}</div>
+          </div>`;
+        }).join("");
+      }
+      html += `<button class="btn claro" id="btn-sugerir">🪄 Sugerir distribuição dos períodos</button>
+        <div class="ok" id="ok-sugerir"></div>
+        <div class="cartao" style="margin-top:10px;">
+          <div class="staff"><span>Capitão</span><b>N.º 5 — Lourenço Antunes</b></div>
+          <div class="staff"><span>Sub-capitão</span><b>N.º 10 — Bernardo Sousa</b></div>
+          <div class="staff"><span>Delegado</span><b>Américo S. · Doc. •••</b></div>
+          <div class="staff"><span>Diretor Pedagógico</span><b>Pedro C. · Doc. •••</b></div>
+          <div class="staff"><span>Treinador</span><b>Duarte L. · Doc. •••</b></div>
+          <div class="staff"><span>Treinador Estagiário</span><b>Hugo C. · Doc. •••</b></div>
+          <div class="staff"><span>Visto do D. Pedagógico</span><b>☐ por validar</b></div>
+        </div>
+        <button class="btn verde" id="btn-pdf">🖨 Gerar ficha em PDF (Modelo 21)</button>
+        <div class="ok" id="ok-ficha"></div>`;
+    }
+
+    // Mensagem WhatsApp deste jogo
+    html += `<h3 class="subtitulo">💬 Mensagem para o grupo</h3>
+      <button class="btn verde" id="btn-mensagem">📣 Gerar mensagem para o WhatsApp</button>
+      <div id="zona-mensagem" style="display:none; margin-top:12px;">
+        <textarea id="texto-mensagem"></textarea>
+        <button class="btn claro" id="btn-copiar">📋 Copiar mensagem</button>
+        <button class="btn wa" id="btn-wa">Abrir no WhatsApp</button>
+        <div class="ok" id="ok-copia"></div>
+      </div>`;
+
+    document.getElementById("espaco-jogo").innerHTML = html;
+    ligaEspaco();
+  }
+
+  function ligaEspaco(){
+    const e = est();
+    document.querySelectorAll("[data-rsvp]").forEach(b=>b.addEventListener("click",()=>{
+      const [num, val] = b.dataset.rsvp.split(":");
+      e.rsvp[+num] = val;
+      if(val==="nao") e.conv.delete(+num);
+      desenhaEspaco();
+    }));
+    document.querySelectorAll("[data-conv]").forEach(c=>c.addEventListener("click",()=>{
+      const num = +c.dataset.conv;
+      if(e.rsvp[num]==="nao") return; // quem não vai não entra na convocatória
+      e.conv.has(num) ? e.conv.delete(num) : e.conv.add(num);
+      desenhaEspaco();
+    }));
+    document.querySelectorAll("[data-per]").forEach(el=>el.addEventListener("click",()=>{
+      const [num, p] = el.dataset.per.split(":").map(Number);
+      e.per[num].has(p) ? e.per[num].delete(p) : e.per[num].add(p);
+      desenhaEspaco();
+    }));
+    const bs = document.getElementById("btn-sugerir");
+    if(bs) bs.addEventListener("click", sugerir);
+    const bp = document.getElementById("btn-pdf");
+    if(bp) bp.addEventListener("click", ()=>{
+      const probs = problemas();
+      document.getElementById("ok-ficha").textContent = probs.erros.length
+        ? "⚠ Primeiro fecha a regra dos períodos: " + probs.erros.length + (probs.erros.length===1?" erro.":" erros.")
+        : "✅ Ficha válida. (No protótipo, o PDF é simulado — na app a sério sai o Modelo 21 pronto a imprimir.)";
+    });
+    const bm = document.getElementById("btn-mensagem");
+    if(bm) bm.addEventListener("click", ()=>{
+      const j = jogoAtual();
+      const lista = [...e.conv].sort((x,y)=>x-y).map(num=>`${num} – ${atl(num).nome}`).join("\n");
+      const txt =
 `⚽ *JOGO — PETIZES* ⚽
 
 ${j.quando}
-🏠 ${j.adv}
+${j.casa?"🏠":"🚌"} SC Fermentelos 🆚 ${j.adv}
 📍 ${j.local}
 ⏰ Concentração: ${j.conc}
 
 *Convocados:*
-${lista}
+${lista || "(ainda sem convocados)"}
 
 Vamos, craques! 💪🟢⚪
 Quem não puder vir, avise pf 🙏`;
-    document.getElementById("texto-mensagem").value = txt;
-    document.getElementById("zona-mensagem").style.display="block";
-    document.getElementById("ok-copia").textContent="";
-    document.getElementById("zona-mensagem").scrollIntoView({behavior:"smooth"});
-  });
-  document.getElementById("btn-copiar").addEventListener("click", async ()=>{
-    const t = document.getElementById("texto-mensagem");
-    try{ await navigator.clipboard.writeText(t.value); }
-    catch(e){ t.select(); document.execCommand("copy"); }
-    document.getElementById("ok-copia").textContent = "✅ Mensagem copiada — é só colar no grupo!";
-  });
-  document.getElementById("btn-wa").addEventListener("click", ()=>{
-    const t = document.getElementById("texto-mensagem").value;
-    window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank");
-  });
-
-  // Ficha de jogo — períodos jogados por atleta
-  const periodos = {1:[1,3], 2:[2,5], 3:[], 4:[1,4], 5:[2,4], 6:[3,5], 7:[1,5], 8:[2,3], 9:[3,4], 10:[1,2], 11:[4,5]};
-  Object.keys(periodos).forEach(k=>periodos[k]=new Set(periodos[k]));
-  // Dinis (n.º 3) começa sem períodos — para veres o aviso da regra
-  function problemaPeriodos(a){
-    const s = periodos[a.num], n = s.size;
-    if(n===0) return "⚠ Ainda sem períodos — tem de jogar 2";
-    if(n===1) return "⚠ Só 1 período — o regulamento pede 2";
-    if(n>=4) return "⛔ " + n + " períodos — proibido (máx. 3, e o previsto são 2)";
-    if(n===3){
-      if((s.has(1)&&s.has(2)&&s.has(3))||(s.has(2)&&s.has(3)&&s.has(4))||(s.has(3)&&s.has(4)&&s.has(5)))
-        return "⛔ 3 períodos consecutivos — proibido";
-      return "⚠ 3 períodos — o previsto são 2 por atleta";
-    }
-    return "";
-  }
-  function desenhaFicha(){
-    document.getElementById("lista-ficha").innerHTML = atletas.map(a=>{
-      const papel = a.num===10 ? "GUARDA-REDES PRINCIPAL" : (a.num===2 ? "GUARDA-REDES SUPL. / OUTRO" : "");
-      const ps = [1,2,3,4,5].map(p=>`<span class="per ${periodos[a.num].has(p)?"on":""}" data-atl="${a.num}" data-per="${p}">P${p}</span>`).join("");
-      return `<div class="cartao">
-        <div class="atleta">
-          <div class="num">${a.num}</div>
-          <div><div class="nome">${a.nome}</div><div class="det">Lic. ${a.lic} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
-        </div>
-        <div class="periodos">${ps}</div>
-        <div class="sem-jogo" id="sem-${a.num}"></div>
-      </div>`;
-    }).join("");
-    document.querySelectorAll(".per").forEach(el=>el.addEventListener("click",()=>{
-      const n=+el.dataset.atl, p=+el.dataset.per;
-      periodos[n].has(p) ? periodos[n].delete(p) : periodos[n].add(p);
-      desenhaFicha();
-    }));
-    atletas.forEach(a=>{
-      const msg = problemaPeriodos(a), el = document.getElementById("sem-"+a.num);
-      el.textContent = msg; el.style.display = msg ? "block" : "none";
+      const z = document.getElementById("zona-mensagem");
+      z.style.display="block";
+      document.getElementById("texto-mensagem").value = txt;
+      document.getElementById("ok-copia").textContent="";
+      z.scrollIntoView({behavior:"smooth"});
+    });
+    const bc = document.getElementById("btn-copiar");
+    if(bc) bc.addEventListener("click", async ()=>{
+      const t = document.getElementById("texto-mensagem");
+      try{ await navigator.clipboard.writeText(t.value); }catch(err){ t.select(); document.execCommand("copy"); }
+      document.getElementById("ok-copia").textContent = "✅ Mensagem copiada — é só colar no grupo!";
+    });
+    const bw = document.getElementById("btn-wa");
+    if(bw) bw.addEventListener("click", ()=>{
+      window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("texto-mensagem").value), "_blank");
     });
   }
-  desenhaFicha();
-  document.getElementById("btn-pdf").addEventListener("click", ()=>{
-    const probs = atletas.map(a=>({a, m:problemaPeriodos(a)})).filter(x=>x.m);
-    document.getElementById("ok-ficha").textContent = probs.length
-      ? "⚠ A regra dos períodos ainda não fecha: " + probs.map(x=>x.a.nome).join(", ") + "."
-      : "✅ Ficha válida — todos com 2 períodos, sem consecutivos proibidos. (No protótipo, o PDF é simulado.)";
-  });
 
-  // Avisos rápidos
-  const avisosTxt = {
-    cancelado: `🌧 *AVISO — PETIZES* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! 🟢⚪`,
-    alterado: `🕐 *AVISO — PETIZES* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`,
-    lembrete: `⚽ *LEMBRETE — PETIZES* ⚽\n\nÉ já este sábado, às 14h00: SC Fermentelos 🆚 AC Famalicão, em casa.\nConcentração às 13h15. Não se atrasem, craques! 💪`,
-    documento: `📄 *AVISO — PETIZES* 📄\n\nFamílias, ainda falta entregar o *exame médico* de 2 craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`
-  };
-  document.querySelectorAll("[data-aviso]").forEach(b=>b.addEventListener("click",()=>{
-    document.getElementById("texto-aviso").value = avisosTxt[b.dataset.aviso];
-    document.getElementById("zona-aviso").style.display="block";
-    document.getElementById("ok-aviso").textContent="";
-    document.getElementById("zona-aviso").scrollIntoView({behavior:"smooth"});
-  }));
+  // ============ Validação dos períodos (completa) ============
+  function problemas(){
+    const e = est(), erros = [], avisos = [], conv = [...e.conv];
+    if(conv.length<10) erros.push(`Só ${conv.length} convocados — a ficha pede entre 10 e 15 atletas (N019, art. 48.º).`);
+    if(conv.length>15) erros.push(`${conv.length} convocados — a ficha admite no máximo 15.`);
+    for(let p=1;p<=5;p++){
+      const emCampo = conv.filter(num=>e.per[num].has(p));
+      if(emCampo.length!==5) erros.push(`P${p}: ${emCampo.length}/5 em campo — têm de ser exatamente 5.`);
+      else if(!emCampo.some(num=>atl(num).gr)) avisos.push(`P${p} sem um dos guarda-redes designados em campo — outro atleta terá de ir à baliza.`);
+    }
+    conv.forEach(num=>{
+      const a = atl(num), s = e.per[num], t = s.size;
+      if(t===0) erros.push(`${a.nome}: ainda não joga — mínimo de 2 períodos.`);
+      else if(t===1) erros.push(`${a.nome}: só 1 período — mínimo de 2.`);
+      else if(t>=4) erros.push(`${a.nome}: ${t} períodos — proibido (ninguém pode fazer 4).`);
+      else if(t===3 && ((s.has(1)&&s.has(2)&&s.has(3))||(s.has(2)&&s.has(3)&&s.has(4))||(s.has(3)&&s.has(4)&&s.has(5))))
+        erros.push(`${a.nome}: 3 períodos consecutivos — proibido.`);
+    });
+    return {erros, avisos};
+  }
+
+  // ============ Sugerir distribuição ============
+  const PAT2 = [[1,2],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5],[3,4],[3,5],[4,5]];
+  const PAT3 = [[1,2,4],[1,2,5],[1,3,4],[1,3,5],[1,4,5],[2,3,5],[2,4,5]];
+  const shuffle = arr => arr.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  function sugerir(){
+    const e = est(), conv = [...e.conv], n = conv.length;
+    const msg = document.getElementById("ok-sugerir");
+    if(n<10){ msg.textContent = "⚠ Convoca pelo menos 10 atletas primeiro."; return; }
+    if(n>12){ msg.textContent = "⚠ Com mais de 12 convocados é impossível todos jogarem ≥2 períodos (só há 25 lugares). Reduz a convocatória."; return; }
+    const extras = 25 - 2*n; // quantos atletas fazem 3 períodos
+    const grs = conv.filter(num=>atl(num).gr);
+    const tentar = exigirGR => {
+      for(let tent=0; tent<800; tent++){
+        const cols = [0,0,0,0,0,0], assign = {};
+        const comTres = new Set(shuffle([...conv]).slice(0, extras));
+        let ok = true;
+        for(const num of shuffle([...conv])){
+          const pats = shuffle([...(comTres.has(num)?PAT3:PAT2)]);
+          let colocado = false;
+          for(const pat of pats){
+            if(pat.every(p=>cols[p]<5)){ pat.forEach(p=>cols[p]++); assign[num]=new Set(pat); colocado=true; break; }
+          }
+          if(!colocado){ ok=false; break; }
+        }
+        if(!ok || cols.slice(1).some(c=>c!==5)) continue;
+        if(exigirGR){
+          let grOk = true;
+          for(let p=1;p<=5;p++) if(!grs.some(g=>assign[g].has(p))) grOk=false;
+          if(!grOk) continue;
+        }
+        return assign;
+      }
+      return null;
+    };
+    // Com os dois guarda-redes convocados, exige-se um deles em todos os períodos;
+    // com um só guarda-redes é impossível cobrir os 5 (máx. 3 períodos) — aceita-se a melhor distribuição.
+    const assign = (grs.length>=2 ? tentar(true) : null) || tentar(false);
+    if(assign){
+      conv.forEach(num=>{ e.per[num] = assign[num]; });
+      desenhaEspaco();
+      document.getElementById("ok-sugerir").textContent = "🪄 Distribuição proposta — cumpre a regra. O treinador ajusta como quiser.";
+      return;
+    }
+    msg.textContent = "Não encontrei distribuição válida — tenta ajustar os convocados.";
+  }
+
+  desenhaJogos(); desenhaEspaco();
+</script>
+
+<script>
+  // ============ Avisos ============
+  let avisoJogo = 1, avisoTipo = "lembrete";
+  const avisoTipos = [
+    {id:"lembrete", nome:"⚽ Lembrete de jogo"},
+    {id:"cancelado", nome:"🌧 Treino cancelado"},
+    {id:"alterado", nome:"🕐 Treino alterado"},
+    {id:"documento", nome:"📄 Documento em falta"}
+  ];
+  function desenhaAvisoChips(){
+    document.getElementById("aviso-jogos").innerHTML =
+      jogos.map(j=>`<button class="chip ${j.id===avisoJogo?"on":""}" data-aj="${j.id}">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?"Encontro mensal":j.adv} · ${j.quando.split("·")[0].replace("Sábado, ","")}</button>`).join("") +
+      `<button class="chip ${avisoJogo===0?"on":""}" data-aj="0">🏃 Treino semanal</button>`;
+    document.getElementById("aviso-tipos").innerHTML =
+      avisoTipos.map(t=>`<button class="chip ${t.id===avisoTipo?"on":""}" data-at="${t.id}">${t.nome}</button>`).join("");
+    document.querySelectorAll("[data-aj]").forEach(c=>c.addEventListener("click",()=>{ avisoJogo=+c.dataset.aj; geraAviso(); }));
+    document.querySelectorAll("[data-at]").forEach(c=>c.addEventListener("click",()=>{ avisoTipo=c.dataset.at; geraAviso(); }));
+  }
+  function geraAviso(){
+    desenhaAvisoChips();
+    const j = jogos.find(x=>x.id===avisoJogo);
+    let txt = "";
+    if(avisoTipo==="lembrete" && j){
+      txt = `⚽ *LEMBRETE — PETIZES* ⚽\n\nÉ já ${j.quando.toLowerCase()}: SC Fermentelos 🆚 ${j.adv}.\n${j.casa?"🏠":"🚌"} ${j.local}\n⏰ Concentração: ${j.conc}\n\nNão se atrasem, craques! 💪🟢⚪`;
+    } else if(avisoTipo==="lembrete"){
+      txt = `🏃 *LEMBRETE — PETIZES* 🏃\n\nTreino de terça-feira, às 18h00, no nosso parque.\nNão faltem, craques! 💪🟢⚪`;
+    } else if(avisoTipo==="cancelado"){
+      txt = `🌧 *AVISO — PETIZES* 🌧\n\nFamílias, o treino de hoje está *cancelado* — o campo está alagado.\n\nOs craques ficam de folga. Até terça! 🟢⚪`;
+    } else if(avisoTipo==="alterado"){
+      txt = `🕐 *AVISO — PETIZES* 🕐\n\nFamílias, o treino de terça começa *excecionalmente às 18h30* (meia hora mais tarde).\n\nO resto fica igual. Obrigado! 🙏`;
+    } else {
+      txt = `📄 *AVISO — PETIZES* 📄\n\nFamílias, ainda falta entregar o *exame médico* de alguns craques.\nQuem ainda não entregou, pf trate disso esta semana — sem ele, o atleta não pode ser inscrito. Obrigado! 🙏`;
+    }
+    document.getElementById("texto-aviso").value = txt;
+    document.getElementById("ok-aviso").textContent = "";
+  }
+  geraAviso();
   document.getElementById("btn-copiar-aviso").addEventListener("click", async ()=>{
     const t = document.getElementById("texto-aviso");
-    try{ await navigator.clipboard.writeText(t.value); }
-    catch(e){ t.select(); document.execCommand("copy"); }
+    try{ await navigator.clipboard.writeText(t.value); }catch(err){ t.select(); document.execCommand("copy"); }
     document.getElementById("ok-aviso").textContent = "✅ Aviso copiado — é só colar no grupo!";
   });
   document.getElementById("btn-wa-aviso").addEventListener("click", ()=>{
     window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("texto-aviso").value), "_blank");
   });
 
-  // FAQ dos diretores — respostas verificadas nos regulamentos 2026/2027
+  // ============ FAQ ============
   const faqs = [
-    {q:"Onde se faz a ficha técnica do jogo?", a:"Na plataforma <b>Score</b>. A app prepara os dados (convocados, banco, capitão) para ser rápido a preencher lá. Nos Petizes, o documento de campo é o Modelo 21.", f:"Comunicado Oficial n.º 1, Cap. 8.º"},
+    {q:"Onde se faz a ficha técnica do jogo?", a:"Na prática dos escalões grassroots: o <b>Score usa-se no início da época</b> (inscrições de atletas, equipas e agentes); <b>no dia de jogo trata-se em papel</b> — o Modelo 21. A app prepara a ficha e gera o Modelo 21; nos escalões com árbitro oficial, exporta também a lista pronta a transcrever para o Score.", f:"Comunicado Oficial n.º 1, Cap. 8.º; prática do clube"},
     {q:"O que levo para um jogo dos Petizes?", a:"O <b>Modelo 21</b> preenchido, em <b>triplicado</b>, entregue ao Diretor Pedagógico <b>30 minutos antes</b> do jogo — e os cartões-licença dos atletas.", f:"Modelo 21 (nota final); N019, art. 48.º"},
-    {q:"Quantos períodos joga cada atleta nos Petizes?", a:"<b>Exatamente 2 períodos</b> (de 10 min). Ninguém pode jogar 3 períodos consecutivos nem 4 no total. Nos 1.º e 2.º períodos não há substituições, salvo lesão.", f:"N019, art. 48.º, n.º 2"},
+    {q:"Quantos períodos joga cada atleta nos Petizes?", a:"Todos jogam <b>pelo menos 2 períodos</b> (de 10 min); ninguém pode jogar 3 períodos consecutivos nem 4 no total. As contas obrigam a ler assim: 5 períodos × 5 jogadores = 25 lugares — com 11 atletas, três têm de fazer 3 períodos. A app trata os 2 períodos como <b>mínimo</b>; esta leitura está <b>a confirmar com a AFA</b>.", f:"N019, art. 48.º, n.º 2"},
     {q:"Quem arbitra os jogos dos Petizes, Traquinas e Benjamins?", a:"O <b>Diretor Pedagógico credenciado da equipa visitada</b>; se não tiver, o da visitante; se nenhuma tiver, os dois delegados indicam um elemento. Um jogo nunca se deixa de realizar por falta de Diretor Pedagógico.", f:"N019, arts. 38.º/41.º/44.º/48.º"},
     {q:"Um jogador dos Petizes foi expulso. E agora?", a:"Pode ser <b>substituído</b> e <b>regressa ao jogo após 10 minutos</b>. Em Traquinas A e Benjamins é diferente: o expulso só volta a jogar na jornada seguinte.", f:"N019, art. 17.º, n.º 4"},
     {q:"Esqueci-me do cartão-licença de um atleta…", a:"Multa de <b>30 € por atleta</b> em falta. Alternativa prevista: o jogador assina o boletim de encontro, que serve de original.", f:"Reg. Disciplinar, art. 99.º; Boletim de Encontro"},
@@ -404,24 +587,82 @@ Quem não puder vir, avise pf 🙏`;
     {q:"Um atleta lesionou-se. Como trato do seguro?", a:"A participação é <b>sempre do clube</b>, na plataforma participacao.trueclinic.pt, no prazo máximo de <b>5 dias úteis</b> após a ocorrência. Na rede convencionada, a franquia é de 100 € até Infantis. Em urgência: hospital público mais próximo e pedir o relatório clínico.", f:"Mapa de Procedimentos em caso de Sinistro AFA 2026/2027"},
     {q:"O que é preciso para inscrever um atleta?", a:"<b>Exame médico válido para a época</b> (01-07 a 30-06) é obrigatório em qualquer inscrição. 1.ª inscrição de menor: documento do atleta, documento do representante legal, exame médico, foto tipo passe e Modelo 2. Se o processo ficar «Aguardar Correção» no Score, há <b>10 dias</b> para corrigir — depois é eliminado.", f:"Documentação de Inscrições AFA; Nota Informativa 004"},
     {q:"Até quando posso inscrever a equipa na prova?", a:"Até ao <b>8.º dia anterior ao sorteio</b> da prova, pelo formulário online do Modelo 17. Ex.: Encontros de Petizes Semanais 2026/27 — sorteio a 20-10-2026, limite 12-10-2026.", f:"Nota Informativa 005"},
-    {q:"Vamos organizar um encontro de Petizes em casa. O que é preciso?", a:"Elaborar o <b>cartaz do evento</b> e enviá-lo ao Gabinete Técnico da AFA, e enviar o <b>mapa de jogos</b> e as informações aos clubes participantes e à AFA com um <b>mínimo de 8 dias de antecedência</b>.", f:"N020, cap. V, n.º 1"},
+    {q:"Vamos organizar um encontro mensal de Petizes em casa. O que é preciso?", a:"Elaborar o <b>cartaz do evento</b> e enviá-lo ao Gabinete Técnico da AFA, e enviar o <b>mapa de jogos</b> e as informações aos clubes participantes e à AFA com um <b>mínimo de 8 dias de antecedência</b>. (É só nos encontros mensais — nos jogos do Torneio de Inverno não há cartaz.)", f:"N020 — Encontros Mensais, cap. V, n.º 1"},
     {q:"Queremos fazer um torneio particular. É preciso autorização?", a:"Sim — <b>homologação prévia</b>. Para torneios de formação só com equipas nacionais, <b>quem autoriza é a AFA</b> (a FPF delegou). É <b>grátis</b> se homologado com 30 ou mais dias de antecedência; 50 € entre 15 e 30 dias; 100 € nos últimos 15 dias. Jogar sem autorização: multa de 250 € a 1.000 €.", f:"CO-326 FPF, art. 8.º; Comunicado Oficial n.º 1, Cap. 6.º; Reg. Disciplinar, art. 89.º"},
-    {q:"Quem pode estar no banco de suplentes?", a:"1 delegado, 1 treinador principal, 1 adjunto ou 2.º delegado, 1 estagiário ou coordenador técnico, 1 médico e 1 enfermeiro/fisioterapeuta/massagista — todos identificados na ficha e com braçadeira da função. A presença de <b>delegado + treinador é obrigatória</b>.", f:"N019, art. 20.º"}
+    {q:"Quem pode estar no banco de suplentes?", a:"1 delegado, 1 treinador principal, 1 adjunto ou 2.º delegado, 1 estagiário ou coordenador técnico, 1 médico e 1 enfermeiro/fisioterapeuta/massagista — todos identificados na ficha e com braçadeira da função. A presença de <b>delegado + treinador é obrigatória</b>.", f:"N019, art. 20.º"},
+    {q:"Posso pôr dados reais dos atletas nesta app?", a:"<b>No protótipo público, não</b> — só dados fictícios. São menores: a app a sério tem <b>login, acessos por função e consentimento dos encarregados</b> antes de entrar qualquer dado real (licenças, contactos, exames médicos).", f:"Desenho da app — proteção de dados"}
   ];
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   function desenhaFaq(filtro=""){
-    const f = filtro.trim().toLowerCase();
-    const lista = faqs.filter(x=>!f || (x.q+" "+x.a).toLowerCase().includes(f));
-    document.getElementById("lista-faq").innerHTML = lista.length ? lista.map((x,i)=>`
+    const f = norm(filtro.trim());
+    const lista = faqs.filter(x=>!f || norm(x.q+" "+x.a+" "+x.f).includes(f));
+    document.getElementById("lista-faq").innerHTML = lista.length ? lista.map(x=>`
       <div class="cartao faq-item">
-        <div class="faq-q" data-faq="${i}"><span>${x.q}</span><span class="seta">▾</span></div>
+        <div class="faq-q"><span>${x.q}</span><span class="seta">▾</span></div>
         <div class="faq-a">${x.a}<span class="fonte">Fonte: ${x.f}</span></div>
-      </div>`).join("") : `<p class="nota">Nada na FAQ para essa procura. Na app a sério, a pergunta pode ser sugerida ao coordenador — e o bot responde «não consta» em vez de inventar.</p>`;
+      </div>`).join("") : `<p class="nota">Nada na FAQ para essa procura. Na app a sério, a pergunta pode ser sugerida ao coordenador — e o Jubinhas responde «não consta» em vez de inventar.</p>`;
     document.querySelectorAll(".faq-q").forEach(el=>el.addEventListener("click",()=>{
       el.parentElement.classList.toggle("aberto");
     }));
   }
   desenhaFaq();
   document.getElementById("faq-busca").addEventListener("input", e=>desenhaFaq(e.target.value));
+
+  // ============ Jubinhas (bot) ============
+  const JUBI_IMG = "data:image/jpeg;base64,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";
+  const ajuda = [
+    {q:"Como marco os períodos dos atletas na ficha?", a:"No separador <b>Jogos</b>, escolhe o jogo e desce até à ficha: toca nos botões P1–P5 de cada atleta. A app conta quem está em campo em cada período, avisa se faltar o guarda-redes e diz se a ficha fecha. O botão <b>«Sugerir distribuição»</b> propõe uma distribuição válida — o treinador ajusta depois.", f:"Guia da app"},
+    {q:"Como envio a convocatória para os pais?", a:"No separador <b>Jogos</b>, escolhe o jogo, marca os convocados (quem disse «não vai» fica de fora) e toca em <b>«Gerar mensagem para o WhatsApp»</b>. A mensagem sai com nomes completos — importante, porque há dois Bernardos e dois Lourenços.", f:"Guia da app"},
+    {q:"Quem és tu?", a:"Sou o <b>Jubinhas</b> 🦁, o bot dos diretores da Formação SCFermentelos. Respondo sobre regulamentos e sobre a app — sempre a partir da FAQ e dos documentos oficiais, com a fonte citada. Se não souber, digo que não consta.", f:"Guia da app"}
+  ];
+  const baseBot = [...faqs, ...ajuda];
+  const stop = new Set(["que","com","para","uma","uns","umas","dos","das","por","sao","ser","ter","como","quando","onde","qual","quais","posso","devo","isto","isso","sobre","entre","tambem","ainda","fazer","jogos","jogo"]);
+  function respostaBot(pergunta){
+    const t = norm(pergunta);
+    if(/^(ola|boas|bom dia|boa tarde|boa noite)\b/.test(t) && t.length<24)
+      return {a:"Olá! 🦁 Sou o Jubinhas. Pergunta-me sobre regulamentos (períodos, cartões, seguro, inscrições…) ou sobre como usar a app.", f:""};
+    const tokens = [...new Set(t.split(/[^a-z0-9]+/).filter(w=>w.length>=3 && !stop.has(w)))];
+    let melhor = null, melhorScore = 0;
+    baseBot.forEach(item=>{
+      const nq = norm(item.q), na = norm(item.a), nf = norm(item.f);
+      let s = 0;
+      tokens.forEach(tok=>{
+        if(nq.includes(tok)) s += 3;
+        else if(nf.includes(tok)) s += 2;
+        else if(na.includes(tok)) s += 1;
+      });
+      if(s>melhorScore){ melhorScore = s; melhor = item; }
+    });
+    if(melhor && melhorScore>=3) return {a:melhor.a, f:melhor.f};
+    return {a:"Isso <b>não consta</b> na minha base (FAQ + regulamentos carregados). Não vou inventar: confirma com o clube ou com a AFA. Se for uma dúvida frequente, sugere-a ao coordenador para entrar na FAQ. 🦁", f:""};
+  }
+  const chat = document.getElementById("jubi-chat");
+  function bolhaBot(html, fonte){
+    const d = document.createElement("div");
+    d.className = "msg bot";
+    d.innerHTML = `<img src="${JUBI_IMG}" alt=""><div>${html}${fonte?`<span class="fonte">Fonte: ${fonte}</span>`:""}</div>`;
+    chat.appendChild(d);
+  }
+  function bolhaEu(txt){
+    const d = document.createElement("div");
+    d.className = "msg eu";
+    d.textContent = txt;
+    chat.appendChild(d);
+  }
+  function enviarBot(txt){
+    const p = (txt ?? document.getElementById("jubi-input").value).trim();
+    if(!p) return;
+    bolhaEu(p);
+    document.getElementById("jubi-input").value = "";
+    const r = respostaBot(p);
+    setTimeout(()=>{ bolhaBot(r.a, r.f); chat.lastElementChild.scrollIntoView({behavior:"smooth"}); }, 250);
+  }
+  document.getElementById("jubi-enviar").addEventListener("click", ()=>enviarBot());
+  document.getElementById("jubi-input").addEventListener("keydown", e=>{ if(e.key==="Enter") enviarBot(); });
+  const sugestoes = ["Quantos períodos joga cada atleta?", "Esqueci-me do cartão-licença de um atleta…", "Um atleta lesionou-se. E o seguro?", "Como marco os períodos na ficha?"];
+  document.getElementById("jubi-sugestoes").innerHTML = sugestoes.map(s=>`<button class="chip" data-sug="${s}">${s}</button>`).join("");
+  document.querySelectorAll("[data-sug]").forEach(c=>c.addEventListener("click",()=>enviarBot(c.dataset.sug)));
+  bolhaBot("Olá! 🦁 Sou o <b>Jubinhas</b>. Pergunta-me sobre os regulamentos ou sobre a app — respondo com a fonte. Experimenta uma das sugestões acima.", "");
 </script>
 </body>
 </html>
