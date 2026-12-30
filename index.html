@@ -986,6 +986,29 @@
         </div></div>`;
     }
 
+    if(gerirJogo){
+      html += `<div class="cartao" style="margin-top:14px;">
+        <button class="btn" id="btn-editar-jogo" style="width:100%;">✏️ Editar este jogo</button>
+        <div id="form-editar-jogo" style="display:none; margin-top:10px;">
+          ${j.tipo==="encontro"
+            ? `<label class="det">Nome do encontro</label><input type="text" id="ej-comp" value="${esc(j.comp)}">`
+            : `<label class="det">Adversário</label><input type="text" id="ej-adv" value="${esc(j.adv)}">`}
+          <label class="det" style="display:block; margin-top:8px;">Quando (ex.: Sábado, 09/01/2027 · 14h00)</label>
+          <input type="text" id="ej-quando" value="${esc(j.quando)}">
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <div style="flex:1;"><label class="det">Casa ou fora</label><select id="ej-casa"><option value="1" ${j.casa?"selected":""}>🏠 Em casa</option><option value="0" ${j.casa?"":"selected"}>🚌 Fora</option></select></div>
+            <div style="flex:1;"><label class="det">Concentração</label><input type="text" id="ej-conc" value="${esc(j.conc)}"></div>
+          </div>
+          <label class="det" style="display:block; margin-top:8px;">Local / campo</label>
+          <input type="text" id="ej-local" value="${esc(j.local)}">
+          <div class="erro" id="ej-erro"></div>
+          <button class="btn verde" id="ej-guardar" style="margin-top:10px;">Guardar alterações</button>
+          <button class="btn perigo" id="ej-remover" style="margin-top:8px;">🗑 Remover este jogo</button>
+          <div class="det" style="margin-top:6px;">Remover só se o jogo tiver sido criado ou importado por engano — apaga também a convocatória e as respostas dele.</div>
+        </div>
+      </div>`;
+    }
+
     // Mensagens para o grupo de WhatsApp
     html += `<div class="chips fixa" id="jogo-sub-chips" style="margin-top:14px;">
       <button class="chip" data-jsec="respostas">👨‍👩‍👦 Respostas</button>
@@ -1136,6 +1159,32 @@
       b.classList.toggle("on", b.dataset.jsec===jogoSub);
       b.addEventListener("click", ()=>{ jogoSub = b.dataset.jsec; desenhaEspaco(); });
     });
+    const bej = document.getElementById("btn-editar-jogo");
+    if(bej){
+      const fej = document.getElementById("form-editar-jogo");
+      bej.addEventListener("click", ()=>{ fej.style.display = fej.style.display==="none" ? "block" : "none"; });
+      document.getElementById("ej-guardar").addEventListener("click", ()=>{
+        const erro = document.getElementById("ej-erro");
+        const quando = document.getElementById("ej-quando").value.trim();
+        if(!quando){ erro.textContent = "O «quando» não pode ficar vazio."; return; }
+        if(j.tipo==="encontro"){ const cp = document.getElementById("ej-comp"); if(cp && cp.value.trim()) j.comp = cp.value.trim(); }
+        else { const av = document.getElementById("ej-adv"); if(av && av.value.trim()) j.adv = av.value.trim(); }
+        j.quando = quando;
+        j.casa = document.getElementById("ej-casa").value==="1";
+        j.conc = document.getElementById("ej-conc").value.trim() || "—";
+        j.local = document.getElementById("ej-local").value.trim() || "—";
+        desenhaJogos(); desenhaEspaco();
+      });
+      const brm = document.getElementById("ej-remover");
+      brm.addEventListener("click", ()=>{
+        if(!brm.dataset.armado){ brm.dataset.armado = "1"; brm.textContent = "⚠ Tocar outra vez para remover de vez"; return; }
+        const idx = jogos.findIndex(x=>x.id===j.id);
+        if(idx>=0) jogos.splice(idx,1);
+        delete estado[j.id];
+        jogoSel = jogos.length ? jogos[0].id : null;
+        desenhaJogos(); desenhaEspaco();
+      });
+    }
     const bpub = document.getElementById("btn-publicar");
     if(bpub) bpub.addEventListener("click", ()=>{ e.pub = !e.pub; desenhaEspaco(); if(typeof desenhaFamilia==="function") desenhaFamilia(); });
     const tm = document.getElementById("texto-mensagem");
