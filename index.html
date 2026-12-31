@@ -599,7 +599,9 @@
       <label>Casa ou fora</label>
       <select id="j-casa"><option value="1">🏠 Em casa</option><option value="0">🚌 Fora</option></select>
       <label>Tipo</label>
-      <select id="j-tipo"><option value="torneio">Jogo de torneio</option><option value="encontro">Encontro mensal</option></select>
+      <select id="j-tipo"><option value="campeonato">Jogo de campeonato (época)</option><option value="torneio">Jogo de torneio</option><option value="encontro">Encontro mensal</option></select>
+      <label>Competição (opcional)</label>
+      <input type="text" id="j-comp" placeholder="Ex.: Campeonato Distrital Sub-19">
       <div class="erro-form" id="j-erro"></div>
       <button class="btn verde" id="j-guardar">Guardar jogo</button>
       <button class="btn claro" id="j-cancelar">Cancelar</button>
@@ -1093,6 +1095,7 @@
   desenhaPlantel();
 
   // ============ Jogos: lista ============
+  function jogoOficial(j){ return !!j && (j.tipo==="torneio" || j.tipo==="campeonato"); }
   function desenhaJogos(){
     if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-jogos", "esc-switch-jogos");
     const bnJ = document.getElementById("btn-novo-jogo");
@@ -1103,7 +1106,7 @@
       <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
         <div class="quando">${j.quando}</div>
         <div class="adv">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro" ? esc(j.comp) : esc(clube().nome)+" 🆚 "+esc(j.adv)}</div>
-        <div class="det">${j.comp}${j.tipo==="torneio"?" · Jornada "+j.jornada:""}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
+        <div class="det">${j.comp}${jogoOficial(j)?" · Jornada "+j.jornada:""}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
       </div>`).join("");
     document.querySelectorAll("[data-jogo]").forEach(c=>c.addEventListener("click",()=>{
       jogoSel = +c.dataset.jogo; desenhaJogos(); desenhaEspaco();
@@ -1124,7 +1127,7 @@
     const ordenados = [...atletas].sort(porNum);
     let html = "";
     html += `<h2 class="titulo" style="margin-top:18px;">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?esc(j.comp):esc(clube().nome)+" 🆚 "+esc(j.adv)}</h2>`;
-    if(j.tipo==="torneio"){
+    if(jogoOficial(j)){
       html += `<div class="cartao"><div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
         <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b> · <b>Prova:</b> ${j.comp} · <b>Jornada:</b> ${j.jornada} · <b>Jogo n.º:</b> ${j.numJogo}<br>
         <b>Data:</b> ${j.quando} · <b>Campo:</b> ${j.local} · <b>Concentração:</b> ${j.conc}
@@ -1167,7 +1170,7 @@
       <button class="chip" data-jsec="respostas">👨‍👩‍👦 Respostas</button>
       <button class="chip" data-jsec="conv">📣 Convocatória</button>
       <button class="chip" data-jsec="ficha">📋 Ficha</button>
-      ${j.tipo==="torneio" ? '<button class="chip" data-jsec="periodos">⏱ Períodos</button>' : ""}
+      ${jogoOficial(j) ? '<button class="chip" data-jsec="periodos">⏱ Períodos</button>' : ""}
     </div><div class="jsec" data-jsec="respostas"><h3 class="subtitulo">💬 Mensagens para o grupo de WhatsApp</h3>
       <button class="btn verde" id="btn-quemvai">🙋 Perguntar quem vai ao jogo</button>
       <button class="btn claro" id="btn-mensagem">📣 Gerar a convocatória</button>
@@ -1198,14 +1201,15 @@
     // Convocatória
     const n = e.conv.size;
     let aviso = "";
-    if(j.tipo==="torneio"){
-      if(n>0 && n<10) aviso = `<span class="aviso">⛔ Abaixo do mínimo da ficha: 10 atletas (art. 48.º aponta para 10 a 15).</span>`;
+    const RA0 = jogoOficial(j) ? regraAtual() : null;
+    if(RA0 && RA0.fichaMin && n>0 && n<RA0.fichaMin){
+      aviso = `<span class="aviso">⛔ Abaixo do mínimo da ficha: ${RA0.fichaMin} atletas.</span>`;
     }
-    if(j.tipo==="torneio" && gerirJogo){
+    if(jogoOficial(j) && gerirJogo){
       html += `<div class="jsec" data-jsec="aovivo"><h3 class="subtitulo">📡 Jogo ao vivo — apoio opcional</h3><div id="aovivo-box"></div><div id="av-rel" style="margin-top:10px;"></div></div>`;
     }
     html += `<div class="jsec" data-jsec="conv"><h3 class="subtitulo">📣 Convocatória</h3>
-      <div class="contador">${n} convocados${j.tipo==="torneio"?" · ficha de 10 a 15 atletas":""}${aviso}</div>`;
+      <div class="contador">${n} convocados${RA0 && RA0.fichaMin ? " · ficha de " + RA0.fichaMin + " a " + RA0.fichaMax + " atletas" : ""}${aviso}</div>`;
     html += ordenados.map(a=>{
       const bloq = e.rsvp[a.id]==="nao";
       return `<div class="cartao conv ${e.conv.has(a.id)?"on":""} ${bloq?"bloq":""}" data-conv="${a.id}" role="button" tabindex="0" aria-pressed="${e.conv.has(a.id)}">
@@ -1219,7 +1223,7 @@
       ${e.pub ? '<div class="contador" style="position:static;">✅ Convocatória publicada — os atletas já a veem.</div>' : '<div class="contador" style="position:static;">📝 Rascunho — os atletas ainda não veem esta convocatória.</div>'}
       ${podePublicar ? `<button class="btn ${e.pub ? "claro" : "verde"}" id="btn-publicar">${e.pub ? "↩ Voltar a rascunho" : "📣 Publicar convocatória"}</button>` : ""}
     </div></div>`;
-    if(j.tipo==="torneio"){
+    if(jogoOficial(j)){
       // Ficha para o papel — sai da convocatória, períodos em branco
       const convOrd = ordenados.filter(a=>e.conv.has(a.id));
       const cs = capitaoSub(convOrd);
@@ -1656,7 +1660,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       const [hh, mi] = hora.split(":").map(Number);
       const concDt = new Date(+ano, +mm-1, +dd, hh, mi - 45);
       const conc = String(concDt.getHours()).padStart(2,"0") + "h" + String(concDt.getMinutes()).padStart(2,"0");
-      jogos.push({ escNome: escCtx, incerto, jogo: { id:"imp"+Date.now()+jogos.length+Math.floor(Math.random()*999), tipo:"torneio", comp:"Calendário importado", jornada:"—", numJogo:"—", quando, adv, casa, local: local || "Campo a definir", conc } });
+      jogos.push({ escNome: escCtx, incerto, jogo: { id:"imp"+Date.now()+jogos.length+Math.floor(Math.random()*999), tipo:"campeonato", comp:"Calendário importado", jornada:"—", numJogo:"—", quando, adv, casa, local: local || "Campo a definir", conc } });
     }
     return jogos;
   }
@@ -1768,7 +1772,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const tipo = document.getElementById("j-tipo").value;
     const id = jogos.reduce((mx,j)=>Math.max(mx,j.id),0) + 1;
     jogos.push({ id, tipo,
-      comp: tipo==="encontro" ? "Encontro Mensal de " + ((clube()||{}).escNome||"Petizes") : "Torneio — " + ((clube()||{}).escNome||"Petizes"),
+      comp: (document.getElementById("j-comp").value.trim()) || (tipo==="encontro" ? "Encontro Mensal de " + ((clube()||{}).escNome||"Petizes") : tipo==="campeonato" ? "Campeonato — " + ((clube()||{}).escNome||"Petizes") : "Torneio — " + ((clube()||{}).escNome||"Petizes")),
       jornada:"—", numJogo:"—", quando, adv,
       casa: document.getElementById("j-casa").value==="1",
       local: document.getElementById("j-local").value.trim() || "—",
