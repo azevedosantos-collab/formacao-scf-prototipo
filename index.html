@@ -631,6 +631,7 @@
       <label style="font-weight:800; color:#7dffcb;">✍️ Diz-me o que queres comunicar</label>
       <textarea id="av-prompt" placeholder="Ex.: o treino de quinta passa para as 19h porque o campo está ocupado — cheguem 10 minutos antes, pf" style="min-height:64px; margin-top:6px;"></textarea>
       <button class="btn verde" id="btn-av-prompt" style="margin-top:8px;">✨ Gerar a mensagem</button>
+      <button class="btn claro" id="btn-av-junta" style="margin-top:6px;">📎 Juntar os dados do jogo escolhido</button>
       <p class="nota" style="margin-bottom:0;">Tudo dentro da app, sem serviços externos: a app reconhece o assunto (cancelar, mudar a hora, quem vai, documentos…) e compõe a mensagem com as tuas palavras e os dados do jogo escolhido abaixo. Revês e editas o texto final antes de copiar.</p>
     </div>
     <h3 class="subtitulo" style="margin-top:0;">Jogo</h3>
@@ -1133,6 +1134,9 @@
   // ============ Jogos: lista ============
   function jogoOficial(j){ return !!j && (j.tipo==="torneio" || j.tipo==="campeonato"); }
   function idJogo(raw){ return /^\d+$/.test(String(raw)) ? +raw : raw; }
+  function minDe(hhmm){ const m = String(hhmm||"").match(/(\d{1,2}):(\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; }
+  function horaTxt(mins){ if(mins==null) return "—"; mins = ((mins % 1440) + 1440) % 1440; return Math.floor(mins/60) + ":" + String(mins%60).padStart(2,"0"); }
+  function concPara(novaHora, horaAntiga, concAntiga){ const hn = minDe(novaHora); if(hn==null) return concAntiga || "—"; const ha = minDe(horaAntiga), ca = minDe(concAntiga); const off = (ha!=null && ca!=null) ? ha - ca : 45; return horaTxt(hn - off); }
   function aposMexerJogos(){
     if(typeof geraAviso==="function") geraAviso();
     if(typeof desenhaFamilia==="function" && typeof perfilAtual!=="undefined" && perfilAtual && perfilAtual.tipo==="familia") desenhaFamilia();
@@ -1390,9 +1394,10 @@
         const quando = quandoDe(ejData, ejHora);
         if(j.tipo==="encontro"){ const cp = document.getElementById("ej-comp"); if(cp && cp.value.trim()) j.comp = cp.value.trim(); }
         else { const av = document.getElementById("ej-adv"); if(av && av.value.trim()) j.adv = av.value.trim(); }
+        const concForm = document.getElementById("ej-conc").value.trim();
+        j.conc = (concForm && concForm !== j.conc) ? concForm : concPara(ejHora, j.hora, j.conc);
         j.quando = quando; j.data = ejData; j.hora = ejHora;
         j.casa = document.getElementById("ej-casa").value==="1";
-        j.conc = document.getElementById("ej-conc").value.trim() || "—";
         j.local = document.getElementById("ej-local").value.trim() || "—";
         desenhaJogos(); desenhaEspaco(); aposMexerJogos();
       });
@@ -1407,7 +1412,7 @@
       });
     }
     const bpub = document.getElementById("btn-publicar");
-    if(bpub) bpub.addEventListener("click", ()=>{ e.pub = !e.pub; if(e.pub) e.convPub = new Set(e.conv); desenhaEspaco(); if(typeof desenhaFamilia==="function") desenhaFamilia(); });
+    if(bpub) bpub.addEventListener("click", ()=>{ e.pub = !e.pub; if(e.pub){ e.convPub = new Set(e.conv); e.convFora = new Set(); } desenhaEspaco(); if(typeof desenhaFamilia==="function") desenhaFamilia(); });
     const tm = document.getElementById("texto-mensagem");
     if(tm && !tm.dataset.ligado){ tm.dataset.ligado = "1"; tm.addEventListener("input", ()=>{ if(msgChave) msgEditadas[msgChave] = tm.value; }); }
     const gerir = (typeof podeGerirJogo==="function") ? podeGerirJogo() : true;
@@ -1428,6 +1433,12 @@
       const id = c.dataset.conv;
       if(e.rsvp[id]==="nao") return;
       e.conv.has(id) ? e.conv.delete(id) : e.conv.add(id);
+      if(e.pub){
+        if(!e.convPub) e.convPub = new Set();
+        if(!e.convFora) e.convFora = new Set();
+        if(e.conv.has(id)){ e.convPub.add(id); e.convFora.delete(id); }
+        else { e.convFora.add(id); e.convPub.delete(id); }
+      }
       desenhaEspaco();
     }));
     if(gerir) document.querySelectorAll("[data-per]").forEach(el=>el.addEventListener("click",()=>{
@@ -1508,7 +1519,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       <b>Visitado:</b> ${esc(j.casa?clube().nome:j.adv)} &nbsp; <b>Visitante:</b> ${esc(j.casa?j.adv:clube().nome)}<br>
       <b>Data:</b> ${esc(j.quando)} &nbsp; <b>Campo:</b> ${esc(j.local)} &nbsp; <b>Clube:</b> ${esc(clube().nome)}</div>
       <table><tr><th>Função</th><th>N.º</th><th>Nome completo</th><th>Licença</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr>${linhas}</table>
-      <div class="cab"><b>Capitão:</b> ${cap ? "N.º "+cap.num+" — "+cap.nome : "—"} &nbsp;&nbsp; <b>Sub-capitão:</b> ${sub ? "N.º "+sub.num+" — "+sub.nome : "—"}</div>
+      <div class="cab"><b>Capitão:</b> ${cap ? "N.º "+cap.num+" — "+esc(cap.nome) : "—"} &nbsp;&nbsp; <b>Sub-capitão:</b> ${sub ? "N.º "+sub.num+" — "+esc(sub.nome) : "—"}</div>
       <table><tr><th>Banco</th><th>Nome</th><th>N.º documento</th></tr>
       <tr><td>Delegado</td><td>${esc(escAtualObj().staff.delegado)}</td><td></td></tr>
       <tr><td>Diretor Pedagógico</td><td>${esc(escAtualObj().staff.dp)}</td><td></td></tr>
@@ -1864,36 +1875,49 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return m[3] + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0");
     return "";
   }
-  function analisaPlantel(texto){
-    const out = []; let cab = null;
-    for(const bruta of texto.split(/\r?\n/)){
-      const linha = bruta.trim(); if(!linha) continue;
-      const cols = linha.split(/[;,]/).map(x=>x.trim());
-      const low = cols.map(x=>normTxt(x).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim());
+  function analisaPlantelRows(rows){
+    const norm = r => r.map(x=>normTxt(x).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim());
+    let cab = null, cabIdx = -1;
+    rows.forEach((r, i)=>{
+      if(cab) return;
+      const low = norm(r);
       const ehCab = low.some(x=>x==="nome" || x.indexOf("nome")===0) && low.some(x=>x.includes("licen") || x.includes("numero") || x.includes("escal") || x.includes("camisola") || x==="n" || x==="no");
-      if(ehCab){ cab = low; continue; }
-      if(cols.length < 2) continue;
+      if(ehCab){ cab = low; cabIdx = i; }
+    });
+    const out = [];
+    rows.forEach((cols0, i)=>{
+      if(cab && i <= cabIdx) return;
+      const cols = cols0.map(x=>String(x==null ? "" : x).trim());
+      if(cols.length < 2) return;
       let nome = "", num = 0, escP = "Sub-7", lic = "", gr = false, nasc = "", exame = "", enc = "", tel = "", equipa = "";
       const poe = (h, v)=>{
+        if(!v) return;
+        if(h.includes("escolaridade") || h.includes("escola")) return;
         if(h.includes("nascimento")) nasc = dataDeTexto(v);
         else if(h.includes("exame")) exame = dataDeTexto(v);
         else if(h.includes("encarreg")) enc = v;
         else if(h.includes("telefone") || h.includes("telemovel") || h.includes("contacto")) tel = v;
         else if(h.includes("licen")) lic = v;
         else if(h.includes("escal") || h.includes("equipa")) equipa = v;
-        else if(h.includes("sub") || h.includes("idade")) escP = v;
+        else if(h==="sub" || h==="idade" || h.indexOf("sub")===0) escP = v;
         else if(h.includes("guarda") || h==="gr") gr = /^(sim|s|1|x)$/i.test(v);
         else if(h.includes("numero") || h.includes("camisola") || h==="n" || h==="no") num = parseInt(v, 10) || 0;
         else if(h.includes("nome")) nome = v;
       };
-      if(cab) cols.forEach((v,i)=>poe(cab[i]||"", v));
+      if(cab) cols.forEach((v, j)=>poe(cab[j]||"", v));
       else { nome = cols[0] || ""; num = parseInt(cols[1], 10) || 0; if(cols[2]) escP = cols[2]; if(cols[3]) lic = cols[3]; if(cols[4]) gr = /sim|gr/i.test(cols[4]); }
-      if(!nome || nome.length < 3 || normTxt(nome)==="nome") continue;
+      if(!nome || nome.length < 3 || normTxt(nome)==="nome") return;
+      if(equipa && /^(sub[ -]?\d{1,2}|escolinhas)$/i.test(equipa)){ escP = equipa; equipa = ""; }
       const m = normTxt(escP).match(/sub[ -]?(\d{1,2})/);
       escP = /escolinhas/i.test(escP) ? "Escolinhas" : (m ? "Sub-" + m[1] : "Sub-7");
       out.push({ nome, num, esc: escP, lic, gr, nasc, exame, enc, tel, equipa });
-    }
+    });
     return out;
+  }
+  function analisaPlantel(texto){
+    const linhas = texto.split(/\r?\n/).filter(l=>l.trim());
+    const delim = [";", "\t", ","].map(dch=>({ dch, n: linhas.slice(0, 5).reduce((acc, l)=>acc + l.split(dch).length, 0) })).sort((a, b)=>b.n - a.n)[0].dch;
+    return analisaPlantelRows(linhas.map(l=>l.split(delim)));
   }
   function mostraPreviaPlantel(){
     const box = document.getElementById("plantel-previa");
@@ -1969,11 +1993,13 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       if(/\.xlsx?$/.test(nomeF)){
         await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "XLSX");
         const wb = XLSX.read(await file.arrayBuffer(), {type:"array", cellDates:true, dateNF:"dd/mm/yyyy"});
-        texto = wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n], {dateNF:"dd/mm/yyyy"})).join("\n");
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, dateNF:"dd/mm/yyyy"});
+        plantelImportados = analisaPlantelRows(rows.map(r=>r.map(c=>String(c==null ? "" : c))));
       } else {
         texto = await file.text();
+        plantelImportados = analisaPlantel(texto);
       }
-      plantelImportados = analisaPlantel(texto);
       mostraPreviaPlantel();
     } catch(e){
       box.innerHTML = "<b>Não consegui ler este ficheiro.</b><div class='det' style='margin-top:4px;'>No protótipo, o leitor de Excel carrega da internet — confirma a ligação e tenta outra vez.</div>";
@@ -1983,7 +2009,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   if(btnImpP) btnImpP.addEventListener("click", ()=>document.getElementById("plantel-file").click());
   const fileImpP = document.getElementById("plantel-file");
   if(fileImpP) fileImpP.addEventListener("change", ()=>{ if(fileImpP.files && fileImpP.files[0]) leFicheiroPlantel(fileImpP.files[0]); fileImpP.value = ""; });
-  window.FormacaoPlantel = { analisa: analisaPlantel, setImp: v=>{ plantelImportados = v; }, previa: mostraPreviaPlantel, confirma: confirmaPlantel };
+  window.FormacaoPlantel = { analisa: analisaPlantel, analisaRows: analisaPlantelRows, setImp: v=>{ plantelImportados = v; }, previa: mostraPreviaPlantel, confirma: confirmaPlantel };
 
   const btnNJ = document.getElementById("btn-novo-jogo");
   if(btnNJ) btnNJ.addEventListener("click", ()=>{
@@ -2008,7 +2034,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       jornada:"—", numJogo:"—", quando, data, hora, adv,
       casa: document.getElementById("j-casa").value==="1",
       local: document.getElementById("j-local").value.trim() || "—",
-      conc: document.getElementById("j-conc").value.trim() || "—" });
+      conc: document.getElementById("j-conc").value.trim() || concPara(document.getElementById("j-hora").value, null, null) });
     estado[id] = { conv:new Set(atletas.map(a=>a.id)), per:{}, rsvp:{}, pub:false };
     atletas.forEach(a=>{ estado[id].per[a.id] = new Set(); estado[id].rsvp[a.id] = "sem"; });
     jogoSel = id;
@@ -2029,7 +2055,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   ];
   function desenhaAvisoChips(){
     document.getElementById("aviso-jogos").innerHTML =
-      jogos.map(j=>`<button class="chip ${j.id===avisoJogo?"on":""}" data-aj="${j.id}">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?"Encontro mensal":j.adv} · ${j.quando.split("·")[0].replace("Sábado, ","")}</button>`).join("") +
+      jogos.map(j=>`<button class="chip ${j.id===avisoJogo?"on":""}" data-aj="${j.id}">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?"Encontro mensal":esc(j.adv)} · ${esc(j.quando.split("·")[0].replace("Sábado, ",""))}</button>`).join("") +
       `<button class="chip ${avisoJogo===0?"on":""}" data-aj="0">🏃 Treino semanal</button>`;
     document.getElementById("aviso-tipos").innerHTML =
       avisoTipos.map(t=>`<button class="chip ${t.id===avisoTipo?"on":""}" data-at="${t.id}">${t.nome}</button>`).join("");
@@ -2062,6 +2088,14 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   }
   if(clubeAtual) geraAviso();
   document.getElementById("texto-aviso").addEventListener("input", e=>{ avisosEditados[avisoJogo+"|"+avisoTipo] = e.target.value; });
+  const btnJunta = document.getElementById("btn-av-junta");
+  if(btnJunta) btnJunta.addEventListener("click", ()=>{
+    const j = jogos.find(x=>x.id===avisoJogo);
+    const ta = document.getElementById("texto-aviso");
+    const bloco = j ? "\n\n" + (j.casa ? "🏠" : "🚌") + " " + clube().nome + " 🆚 " + j.adv + "\n🗓 " + j.quando + "\n📍 " + j.local + "\n⏰ Concentração: " + j.conc : "\n\n🏃 Treino semanal — terça-feira, 18h00, no nosso parque.";
+    if(!ta.value.includes(bloco.trim().split("\n")[0])){ ta.value = ta.value.replace(/\s+$/, "") + bloco; avisosEditados[avisoJogo+"|"+avisoTipo] = ta.value; }
+    document.getElementById("ok-aviso").textContent = "📎 Dados juntos à mensagem — revê antes de copiar.";
+  });
   document.getElementById("btn-copiar-aviso").addEventListener("click", async ()=>{
     const t = document.getElementById("texto-aviso");
     try{ await navigator.clipboard.writeText(t.value); }catch(err){ t.select(); document.execCommand("copy"); }
@@ -2089,12 +2123,6 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     else if(/document|exame|licenca|entreg/.test(sem)){ emoji = "📄"; titulo = "DOCUMENTO EM FALTA"; }
     let txt = emoji + " *" + titulo + " — " + escNomeP + "* " + emoji + "\n\nOlá a todos!\n\n" + corpo;
     if(/quem vai|confirm|presenca/.test(sem)) txt += "\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque.";
-    const ehTreino = /cancel|adiad|suspens|treino|passa para|nova hora/.test(sem);
-    if(j && !ehTreino){
-      txt += "\n\n" + (j.casa ? "🏠" : "🚌") + " " + clube().nome + " 🆚 " + j.adv + "\n🗓 " + j.quando + "\n📍 " + j.local + "\n⏰ Concentração: " + j.conc;
-    } else {
-      txt += "\n\n🏃 Treino semanal — terça-feira, 18h00, no nosso parque.";
-    }
     txt += "\n\nObrigado a todos! 🙏";
     document.getElementById("texto-aviso").value = txt;
     okA.textContent = "✅ Mensagem composta das tuas palavras, sem sair da app — revê e edita o texto antes de copiar.";
@@ -2685,7 +2713,8 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       if(!escAtualObj().desafios) escAtualObj().desafios = [];
       const jaExiste = tarefa && escAtualObj().desafios.some(d=>d.atletaId===a.id && d.skill===(skillSel || "Desafio livre") && d.tarefa===tarefa && !d.feito);
       if(tarefa && !jaExiste){
-        escAtualObj().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: skillSel || "Desafio livre", tarefa: tarefa, feito:false});
+        const sk = skillSel || "Desafio livre";
+        escAtualObj().desafios.push({id:"d"+Date.now(), atletaId:a.id, skill: sk, tema: sk==="Desafio livre" ? temaInferido(tarefa) : sk, tarefa: tarefa, feito:false});
         if(typeof desenhaDesafios==="function") desenhaDesafios();
       }
     }
@@ -2956,24 +2985,71 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
 </script>
 <script>
   // ============ Gamificação: desafios e badges ============
+  function temaDe(d){ return d.tema || d.skill; }
+  function temaInferido(tarefa){
+    const t = normTxt(tarefa||"");
+    if(/pe esquerdo/.test(t)) return "Pé esquerdo";
+    if(/remat|chut|baliza/.test(t)) return "Remate";
+    if(/pass/.test(t)) return "Passe";
+    if(/dribl|conduz|zigue/.test(t)) return "Drible";
+    if(/concentra|ouvir|aten/.test(t)) return "Concentração";
+    if(/posi/.test(t)) return "Posicionamento";
+    return "Desafio livre";
+  }
   const BADGES = [
     {id:"primeiro",  ico:"⭐", nome:"Primeiro Desafio", regra:"Completar o 1.º desafio",        teste:f=>f.length>=1},
-    {id:"pe",        ico:"🦶", nome:"Pé de Ouro",       regra:"Completar 2 desafios de Pé esquerdo", teste:f=>f.filter(d=>d.skill==="Pé esquerdo").length>=2},
-    {id:"pontaria",  ico:"🎯", nome:"Pontaria Certa",   regra:"Completar 2 desafios de Remate",  teste:f=>f.filter(d=>d.skill==="Remate").length>=2},
+    {id:"pe",        ico:"🦶", nome:"Pé de Ouro",       regra:"Completar 2 desafios de Pé esquerdo", teste:f=>f.filter(d=>temaDe(d)==="Pé esquerdo").length>=2},
+    {id:"pontaria",  ico:"🎯", nome:"Pontaria Certa",   regra:"Completar 2 desafios de Remate",  teste:f=>f.filter(d=>temaDe(d)==="Remate").length>=2},
     {id:"maos",      ico:"🧤", nome:"Mãos Seguras",     regra:"Guarda-redes: completar 1 desafio", teste:(f,a)=>!!a.gr && f.length>=1},
-    {id:"cabeca",    ico:"🧠", nome:"Cabeça Fria",      regra:"Completar 2 desafios de Concentração ou Posicionamento", teste:f=>f.filter(d=>["Concentração","Posicionamento"].includes(d.skill)).length>=2},
-    {id:"magico",    ico:"🪄", nome:"Pé Mágico",        regra:"Completar 2 desafios de Drible ou Passe", teste:f=>f.filter(d=>["Drible","Passe"].includes(d.skill)).length>=2},
+    {id:"cabeca",    ico:"🧠", nome:"Cabeça Fria",      regra:"Completar 2 desafios de Concentração ou Posicionamento", teste:f=>f.filter(d=>["Concentração","Posicionamento"].includes(temaDe(d))).length>=2},
+    {id:"magico",    ico:"🪄", nome:"Pé Mágico",        regra:"Completar 2 desafios de Drible ou Passe", teste:f=>f.filter(d=>["Drible","Passe"].includes(temaDe(d))).length>=2},
     {id:"sequencia", ico:"🔥", nome:"Em Chamas",        regra:"Completar 3 desafios",            teste:f=>f.length>=3},
-    {id:"completo",  ico:"🏅", nome:"Craque Completo",  regra:"Completar 5 desafios",            teste:f=>f.length>=5}
+    {id:"completo",  ico:"🏅", nome:"Craque Completo",  regra:"Completar 5 desafios",            teste:f=>f.length>=5},
+    {id:"assiduo",   ico:"💪", nome:"Nunca Falta",      regra:"Estar presente em 5 treinos",     teste:(f,a,p)=>(p||0)>=5},
+    {id:"dez",       ico:"🌟", nome:"Desafiante de Ouro", regra:"Completar 10 desafios",         teste:f=>f.length>=10},
+    {id:"vinte",     ico:"👑", nome:"Lenda da Época",   regra:"Completar 20 desafios",           teste:f=>f.length>=20}
   ];
   let ultimoGanho = null;
   function listaDesafios(){ const e = escAtualObj(); if(!e) return []; if(!e.desafios) e.desafios = []; return e.desafios; }
   function feitosDe(atletaId){ return listaDesafios().filter(d=>d.atletaId===atletaId && d.feito); }
+  function presencasDe(atletaId){
+    const c = escAtualObj(); let n = 0;
+    if(c && c.presHist) Object.values(c.presHist).forEach(r=>{ if((r.p||[]).includes(atletaId)) n++; });
+    return n;
+  }
   function badgesDe(atletaId){
     const a = atl(atletaId); if(!a) return [];
     const f = feitosDe(atletaId);
-    return BADGES.filter(b=>b.teste(f, a));
+    const p = presencasDe(atletaId);
+    return BADGES.filter(b=>b.teste(f, a, p));
   }
+  // ---- Caderneta do Craque: pedaços, níveis do cromo e missão da equipa ----
+  function pedacosDe(atletaId){
+    let jog = 0;
+    jogos.forEach(j=>{ const e = estado[j.id]; if(e && e.conv.has(atletaId)) jog++; });
+    const desafios = feitosDe(atletaId).length, presencas = presencasDe(atletaId);
+    return { total: desafios + presencas + jog, desafios, presencas, jogos: jog };
+  }
+  const CROMO_NIVEIS = [
+    {min:0,  nome:"Cromo Base",   estrelas:1, cor:"#8a97a5"},
+    {min:5,  nome:"Cromo Bronze", estrelas:2, cor:"#c47b4a"},
+    {min:12, nome:"Cromo Prata",  estrelas:3, cor:"#aebdd0"},
+    {min:25, nome:"Cromo Ouro",   estrelas:4, cor:"#e8b93e"},
+    {min:45, nome:"Cromo Craque", estrelas:5, cor:"#3ee089"}
+  ];
+  function nivelCromo(total){
+    let n = CROMO_NIVEIS[0], prox = null;
+    for(let i=0;i<CROMO_NIVEIS.length;i++){ if(total>=CROMO_NIVEIS[i].min){ n = CROMO_NIVEIS[i]; prox = CROMO_NIVEIS[i+1] || null; } }
+    return { n, prox };
+  }
+  function missaoDe(){
+    const c = escAtualObj(); if(!c) return { titulo:"200 passes entre todos", alvo:200, feitos:0 };
+    if(!c.missao) c.missao = { titulo:"200 passes entre todos", alvo:200 };
+    let feitos = 0;
+    (c.atletas||[]).forEach(a=>{ feitos += feitosDe(a.id).length + presencasDe(a.id); });
+    return { titulo: c.missao.titulo, alvo: Math.max(1, c.missao.alvo||200), feitos };
+  }
+  let famCeleb = null;
   function badgesHTML(a){
     const bs = badgesDe(a.id);
     if(!bs.length) return '<span class="sem">Sem badges ainda — lança-lhe um desafio no separador Treinos 🏆</span>';
@@ -3021,7 +3097,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       const a = atl(ultimoGanho.atletaId), b = ultimoGanho.badge;
       cz.innerHTML = `<div class="celeb">
         <div class="grande">${b.ico}</div>
-        <div style="font-weight:800; font-size:17px;">Novo badge para o ${a.nome.split(" ")[0]}!</div>
+        <div style="font-weight:800; font-size:17px;">Novo badge para o ${esc(a.nome.split(" ")[0])}!</div>
         <div style="color:var(--cinz); font-size:13.5px; margin:4px 0 10px;">${b.nome} — ${b.regra.toLowerCase()}</div>
         <button class="btn verde" id="btn-parabens">💬 Gerar mensagem de parabéns</button>
         <div id="parabens-zona" style="display:none; margin-top:10px; text-align:left;">
@@ -3108,19 +3184,20 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   }
 
   // ============ Jogo ao vivo (apoio opcional; a ficha em papel é o registo) ============
-  let aoVivo = { seg:0, run:false, timer:null };
-  function avEstado(){ const j = jogoAtual(); if(!j) return null; if(!j.aoVivo) j.aoVivo = { per:1, placarAdv:0, eventos:[] }; return j.aoVivo; }
-  function avTempoTxt(){ const m = Math.floor(aoVivo.seg/60), s2 = aoVivo.seg%60; return String(m).padStart(2,"0")+":"+String(s2).padStart(2,"0"); }
-  function avTick(){ aoVivo.seg++; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); }
+  let aoVivo = { run:false, timer:null, jogoId:null };
+  function avEstado(){ const j = jogoAtual(); if(!j) return null; if(!j.aoVivo) j.aoVivo = { per:1, placarAdv:0, eventos:[], seg:0 }; if(j.aoVivo.seg==null) j.aoVivo.seg = 0; return j.aoVivo; }
+  function avTempoTxt(){ const L = avEstado(); const seg = L ? (L.seg||0) : 0; const m = Math.floor(seg/60), s2 = seg%60; return String(m).padStart(2,"0")+":"+String(s2).padStart(2,"0"); }
+  function avTick(){ const L = avEstado(); if(!L) return; L.seg = (L.seg||0) + 1; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); }
   function avPlayPause(){
+    const j = jogoAtual();
     if(aoVivo.run){ aoVivo.run = false; if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } }
-    else { aoVivo.run = true; aoVivo.timer = setInterval(avTick, 1000); }
+    else { aoVivo.run = true; aoVivo.jogoId = j ? j.id : null; aoVivo.timer = setInterval(avTick, 1000); }
     const b = document.getElementById("av-play"); if(b) b.textContent = aoVivo.run ? "⏸ Pausar" : "▶ Retomar";
   }
   function ligaAoVivo(){
     const box = document.getElementById("aovivo-box"); if(!box) return;
     const j = jogoAtual(); if(!j || !jogoOficial(j)) return;
-    if(aoVivo.jogoId !== j.id){ if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } aoVivo.run = false; aoVivo.seg = 0; aoVivo.jogoId = j.id; }
+    if(aoVivo.jogoId !== j.id){ if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } aoVivo.run = false; aoVivo.jogoId = j.id; }
     const L = avEstado(), e = est(), RA = regraAtual();
     const nPer = (RA && RA.periodos) ? RA.periodos : 2;
     if(L.per > nPer) L.per = 1;
@@ -3151,11 +3228,11 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       <button class="btn verde" id="av-fim" style="margin-top:12px;">🏁 Terminar e gerar relatório</button>
     </div>`;
     const adv = document.getElementById("av-adv"); if(adv) adv.addEventListener("click", ()=>{ L.placarAdv++; ligaAoVivo(); });
-    box.querySelectorAll("[data-av-per]").forEach(b=>b.addEventListener("click", ()=>{ L.per = +b.dataset.avPer; aoVivo.seg = 0; ligaAoVivo(); }));
+    box.querySelectorAll("[data-av-per]").forEach(b=>b.addEventListener("click", ()=>{ L.per = +b.dataset.avPer; L.seg = 0; ligaAoVivo(); }));
     const pl = document.getElementById("av-play"); if(pl) pl.addEventListener("click", avPlayPause);
-    const rs = document.getElementById("av-reset"); if(rs) rs.addEventListener("click", ()=>{ aoVivo.seg = 0; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); });
+    const rs = document.getElementById("av-reset"); if(rs) rs.addEventListener("click", ()=>{ L.seg = 0; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); });
     box.querySelectorAll("[data-av-campo]").forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.avCampo; if(!e.per[id]) e.per[id] = new Set(); if(e.per[id].has(L.per)) e.per[id].delete(L.per); else e.per[id].add(L.per); desenhaEspaco(); }));
-    box.querySelectorAll("[data-av-ev]").forEach(b=>b.addEventListener("click", ()=>{ const sel = document.getElementById("av-atleta"); if(!sel || !sel.value) return; L.eventos.push({ per:L.per, min: Math.floor(aoVivo.seg/60), atletaId: sel.value, tipo: b.dataset.avEv }); ligaAoVivo(); }));
+    box.querySelectorAll("[data-av-ev]").forEach(b=>b.addEventListener("click", ()=>{ const sel = document.getElementById("av-atleta"); if(!sel || !sel.value) return; L.eventos.push({ per:L.per, min: Math.floor((L.seg||0)/60), atletaId: sel.value, tipo: b.dataset.avEv }); ligaAoVivo(); }));
     box.querySelectorAll("[data-av-del]").forEach(b=>b.addEventListener("click", ()=>{ L.eventos.splice(+b.dataset.avDel,1); ligaAoVivo(); }));
     const fim = document.getElementById("av-fim"); if(fim) fim.addEventListener("click", avRelatorio);
   }
@@ -3405,7 +3482,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     cont.innerHTML = `
       <p class="nota">Quem pode entrar na app deste clube e com que função. É pelo <b>email</b> que a app reconhece cada pessoa no login (Google ou ligação por email). Quem não estiver nesta lista, não entra. Só o coordenador mexe nela.</p>
       <div>${c.pessoas.map(p=>`
-        <div class="cartao"><div class="atleta"><div class="num" style="font-size:13px;">${p.nome.split(" ").map(x=>x[0]).slice(0,2).join("")}</div>
+        <div class="cartao"><div class="atleta"><div class="num" style="font-size:13px;">${esc(p.nome.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
           <div><div class="nome">${esc(p.nome)}</div><div class="det">${esc(p.email||"")} · ${ROT[p.tipo]||p.tipo}${(p.tipo==="delegado"||p.tipo==="treinador") && nomeEsc(p.escId) ? " · Escalão: " + esc(nomeEsc(p.escId)) : ""}${p.tipo==="familia" ? " · " + atletasDaPessoa(p).map(m=>esc(m.a.nome)).join(", ") : ""}</div></div>
           ${coord ? `<button class="mini" data-pessoa-rem="${p.id}" style="margin-left:auto;">Remover</button>` : ""}
         </div></div>`).join("") || '<p class="nota">Ainda não há pessoas. Adiciona a primeira abaixo.</p>'}</div>
@@ -3584,13 +3661,46 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const qPg = (escAtualObj().pagamentos && escAtualObj().pagamentos[a.id]) || {};
     const qPagos = MESES_Q.filter(([k])=>qPg[k]).map(([,l])=>l);
     const qFalta = MESES_Q.filter(([k])=>!qPg[k]);
+    const pc = pedacosDe(a.id);
+    const nv = nivelCromo(pc.total);
+    const faltaProx = nv.prox ? nv.prox.min - pc.total : 0;
+    const pctNv = nv.prox ? Math.min(100, Math.round(100 * (pc.total - nv.n.min) / (nv.prox.min - nv.n.min))) : 100;
+    const ms = missaoDe();
+    const pctMs = Math.min(100, Math.round(100 * ms.feitos / ms.alvo));
+    const ganhosIds = new Set(bs.map(b=>b.id));
+    const podeGerirFam = !!perfilAtual && perfilAtual.tipo!=="familia";
     cont.innerHTML = `
-      <div class="cartao"><div class="atleta"><div class="num">${a.num}</div>
-        <div><div class="nome">${esc(a.nome)}</div><div class="det">${clube().nome} · ${a.esc}</div></div>
-        ${a.gr?'<span class="tag gr">GR</span>':""}</div>
-        <div class="badges-row">${bs.length ? bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("") : '<span class="sem">Ainda sem badges — o primeiro desafio vem aí! ⭐</span>'}</div>
+      <div class="cartao" style="border:2px solid ${nv.n.cor};">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div style="width:64px; height:64px; border-radius:16px; background:${nv.n.cor}; color:#0b1526; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; flex:none;">
+            <span style="font-size:22px; line-height:1;">${a.num}</span><span style="font-size:10px;">${esc(primeiro.toUpperCase())}</span>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div class="nome" style="font-size:18px;">${esc(a.nome)} ${a.gr?'<span class="tag gr">GR</span>':""}</div>
+            <div class="det">${esc(clube().nome)} · ${esc(clube().escNome||"")} · ${esc(a.esc)}</div>
+            <div style="font-weight:800; margin-top:2px;">${"⭐".repeat(nv.n.estrelas)} ${nv.n.nome}</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; gap:8px;"><span>🧩 <b>${pc.total}</b> pedaços de cromo</span><span>${nv.prox ? "Faltam " + faltaProx + " para o " + nv.prox.nome : "Nível máximo da época! 👑"}</span></div>
+          <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctNv}%; border-radius:99px; background:${nv.n.cor};"></div></div>
+          <div class="det" style="margin-top:6px;">Pedaços ganhos com: ${pc.desafios} desafios ✔ · ${pc.presencas} treinos 💪 · ${pc.jogos} jogos ⚽ — tudo conta, nada se perde.</div>
+        </div>
       </div>
-      ${(()=>{ const avs = (typeof avalsDe==="function") ? avalsDe(a.id) : []; if(!avs.length) return ""; const u = avs[avs.length-1]; const dv = avalMedia(u)-avalMedia(avs[0]); return `<h3 class="subtitulo">📈 A minha evolução</h3><div class="cartao"><div class="det" style="font-size:13.5px;">Última avaliação (${esc(u.data)}) · média <b>${avalMedia(u).toFixed(1)}/5</b>${avs.length>1 ? ` · desde a primeira avaliação: <b>${dv>=0?"▲ +":"▼ "}${dv.toFixed(1)}</b>` : ""}</div>${barrasAval(u)}<div class="det" style="margin-top:6px;">As avaliações são do treinador e servem para o ${esc(primeiro)} ver onde está a crescer. 💪</div></div>`; })()}
+      <div class="cartao">
+        <div style="font-weight:800;">🤝 Missão da equipa — ${esc(ms.titulo)}</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px;"><span>Entre todos: <b>${ms.feitos}</b> de ${ms.alvo}</span><span>${pctMs}%</span></div>
+        <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctMs}%; border-radius:99px; background:var(--verde);"></div></div>
+        <div class="det" style="margin-top:6px;">Cada desafio feito e cada presença em treino de qualquer craque do escalão faz a barra andar. Juntos, sem comparações.</div>
+        ${podeGerirFam ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;"><input type="text" id="ms-titulo" value="${esc(ms.titulo)}" style="flex:2; min-width:140px;"><input type="number" id="ms-alvo" value="${ms.alvo}" min="1" style="flex:1; min-width:70px;"><button class="mini" id="ms-guardar">Guardar missão</button></div>` : ""}
+      </div>
+      <h3 class="subtitulo">📖 Páginas da caderneta</h3>
+      <div class="cartao">
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px;">
+          ${BADGES.map(b=>{ const g = ganhosIds.has(b.id); return `<div style="text-align:center; padding:10px 4px; border-radius:12px; border:1.5px ${g?"solid":"dashed"} ${g?nv.n.cor:"var(--linha)"}; ${g?"":"opacity:.6;"}"><div style="font-size:26px;">${g?b.ico:"🔒"}</div><div style="font-weight:700; font-size:12.5px; margin-top:2px;">${b.nome}</div><div style="font-size:11.5px; color:var(--cinz);">${g?"Na caderneta ✔":"Por ganhar: "+esc(b.regra.toLowerCase())}</div></div>`; }).join("")}
+        </div>
+        <div class="det" style="margin-top:8px;">Os lugares vazios mostram o que falta — é assim que a caderneta chama o craque de volta. No fim da época, a caderneta completa pode valer a peça física do clube. 🏅</div>
+      </div>
       <h3 class="subtitulo">⚽ Próximo jogo</h3>
       ${prox ? `<div class="cartao"><div class="quando">${esc(prox.quando)}</div>
         <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
@@ -3605,18 +3715,18 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       ${qAtiva ? `<h3 class="subtitulo">💶 Mensalidade</h3>
       <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(escAtualObj().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
       <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, fala com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
-      <h3 class="subtitulo">🏃 Treinos e desafios</h3>
-      <p class="nota" style="margin-top:0;">É aqui que chegam os desafios que o treinador passa ao ${esc(primeiro)} para treinar em casa. Quando estiver feito, basta marcar abaixo — ganha badges e o treinador vê logo. 🏅</p>
-      <div id="fam-celeb"></div>
-      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${d.skill}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Quando o treinador lançar um, aparece aqui.</p>'}
-      ${feitos.length ? `<p class="nota">✅ Já completou ${feitos.length} desafio${feitos.length>1?"s":""}: ${feitos.map(d=>d.skill).join(", ")}.</p>` : ""}
+      <h3 class="subtitulo">🏃 Os meus desafios</h3>
+      <p class="nota" style="margin-top:0;">Desafios que o treinador passou ao ${esc(primeiro)} para fazer em casa. Feito? Toca no botão — ganha um pedaço de cromo e, às vezes, um badge novo. Engano? Dá para desfazer. 🏅</p>
+      <div id="fam-celeb">${famCeleb && famCeleb.atletaId===a.id ? `<div class="celeb"><div class="grande">${famCeleb.badge ? famCeleb.badge.ico : "🎉"}</div><div style="font-weight:800; font-size:16px;">${famCeleb.badge ? "Novo badge: " + famCeleb.badge.nome + "!" : "Desafio completo! +1 pedaço de cromo 🧩"}</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo.</div><div style="display:flex; gap:6px; margin-top:8px;"><button class="mini" data-fam-celeb-ok="1">✔ Boa!</button><button class="mini" data-fam-desfazer="${famCeleb.desafioId}">↩ Desfazer</button></div></div>` : ""}</div>
+      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Quando o treinador lançar um, aparece aqui.</p>'}
+      ${feitos.length ? `<div class="cartao"><div style="font-weight:700;">✅ Já feitos (${feitos.length})</div>${feitos.map(d=>`<div class="staff" style="margin-top:6px;"><span><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</span><button class="mini" data-fam-desfazer="${d.id}">↩ Desfazer</button></div>`).join("")}</div>` : ""}
       <p class="nota">Esta é a vista do atleta: cada conta só vê os seus atletas. Nada de outros atletas, contactos ou documentos.</p>`;
     cont.querySelectorAll("[data-fam-rsvp]").forEach(b=>b.addEventListener("click", ()=>{
       if(!ep) return;
       const v = b.dataset.famRsvp;
       ep.rsvp[a.id] = v;
       if(v==="nao") ep.conv.delete(a.id);
-      if(v==="vai" && (!ep.pub || (ep.convPub && ep.convPub.has(a.id)))) ep.conv.add(a.id);
+      if(v==="vai" && (!ep.pub || (ep.convPub && ep.convPub.has(a.id) && !(ep.convFora && ep.convFora.has(a.id))))) ep.conv.add(a.id);
       desenhaFamilia();
     }));
     cont.querySelectorAll("[data-fam-feito]").forEach(b=>b.addEventListener("click", ()=>{
@@ -3625,12 +3735,25 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       const antes = badgesDe(dd.atletaId).map(x=>x.id);
       dd.feito = true;
       const novos = badgesDe(dd.atletaId).filter(x=>!antes.includes(x.id));
+      famCeleb = { atletaId: dd.atletaId, desafioId: dd.id, badge: novos[0] || null };
       desenhaFamilia();
-      if(novos.length){
-        const z = document.getElementById("fam-celeb");
-        if(z){ z.innerHTML = `<div class="celeb"><div class="grande">${novos[0].ico}</div><div style="font-weight:800; font-size:16px;">Novo badge: ${novos[0].nome}!</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo. 🎉</div></div>`; z.scrollIntoView({behavior:"smooth"}); }
-      }
+      const z = document.getElementById("fam-celeb");
+      if(z) z.scrollIntoView({behavior:"smooth"});
     }));
+    cont.querySelectorAll("[data-fam-desfazer]").forEach(b=>b.addEventListener("click", ()=>{
+      const dd = listaDesafios().find(x=>x.id===b.dataset.famDesfazer);
+      if(!dd) return;
+      dd.feito = false;
+      if(famCeleb && famCeleb.desafioId===dd.id) famCeleb = null;
+      desenhaFamilia();
+    }));
+    cont.querySelectorAll("[data-fam-celeb-ok]").forEach(b=>b.addEventListener("click", ()=>{ famCeleb = null; desenhaFamilia(); }));
+    const msgB = document.getElementById("ms-guardar");
+    if(msgB) msgB.addEventListener("click", ()=>{
+      const c = escAtualObj(); if(!c) return;
+      c.missao = { titulo: document.getElementById("ms-titulo").value.trim() || "Missão da equipa", alvo: Math.max(1, parseInt(document.getElementById("ms-alvo").value, 10) || 200) };
+      desenhaFamilia();
+    });
   }
 </script>
 <script>
@@ -3661,6 +3784,9 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   let mascoteSel = "🦁";
   function botAtual(){ return (clubeAtual && clube().bot) || {mascote:"🦁", nome:"Assistente"}; }
   function aplicaBot(){
+    // Assistente em revisão: escondido até as respostas estarem certas.
+    const bb = document.getElementById("bot-btn"); if(bb) bb.style.display = "none";
+    const bp = document.getElementById("bot-panel"); if(bp) bp.classList.remove("aberto");
     document.getElementById("bot-config").style.display = (perfilAtual && perfilAtual.tipo === "coordenador") ? "" : "none";
     const b = botAtual();
     const btn = document.getElementById("bot-btn");
@@ -3678,7 +3804,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     document.getElementById("bot-config-view").style.display = "none";
     document.getElementById("bot-envio").style.display = "flex";
     aplicaBot();
-    document.getElementById("bot-btn").style.display = "flex";
+    document.getElementById("bot-btn").style.display = "none"; // assistente em revisão
     cumprimentaBot();
   }
   document.getElementById("bot-btn").addEventListener("click", ()=>{
