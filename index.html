@@ -22,15 +22,15 @@
   main{ padding:14px 14px 4px; max-width:640px; margin:0 auto; }
   .ecra{ display:none; }
   .ecra.ativo{ display:block; }
-  .capa{ position:fixed; inset:0; z-index:80; overflow-y:auto; background:radial-gradient(120% 90% at 50% 0%, #0d3b27 0%, #062416 55%, #03150c 100%); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .capa{ position:fixed; inset:0; z-index:80; overflow-y:auto; background:radial-gradient(120% 90% at 50% 0%, #0d3b27 0%, #062416 55%, #03150c 100%); color:#fff; display:flex; align-items:flex-start; justify-content:center; }
   .capa-campo{ position:absolute; inset:0; width:100%; height:100%; }
   .capa-glow{ position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; }
   .capa-glow.g1{ width:340px; height:340px; background:#00e08a; top:-120px; right:-80px; animation:capaFlutua 13s ease-in-out infinite; }
   .capa-glow.g2{ width:280px; height:280px; background:#00b3ff; bottom:-110px; left:-70px; opacity:.30; animation:capaFlutua 17s ease-in-out infinite reverse; }
   @keyframes capaFlutua{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(-26px,30px) scale(1.08);} }
-  .capa-conteudo{ position:relative; z-index:2; padding:34px 24px 28px; width:100%; max-width:640px; margin:0 auto; }
+  .capa-conteudo{ position:relative; z-index:2; padding:34px 24px 28px; width:100%; max-width:640px; margin:auto; }
   .capa-eyebrow{ font-size:11px; font-weight:800; letter-spacing:.22em; color:#7dffcb; }
-  .capa-titulo{ font-size:50px; line-height:.98; font-weight:900; margin:12px 0 10px; text-transform:uppercase; }
+  .capa-titulo{ font-size:clamp(40px, 12.5vw, 58px); line-height:.98; font-weight:900; margin:12px 0 10px; text-transform:uppercase; }
   .capa-titulo span{ background:linear-gradient(92deg,#00e08a 10%,#a6ffcb 45%,#00e08a 90%); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:capaBrilho 5s linear infinite; }
   @keyframes capaBrilho{ 0%{ background-position:0% 0;} 100%{ background-position:200% 0;} }
   .capa-sub{ font-size:15.5px; line-height:1.55; color:rgba(255,255,255,.85); max-width:44ch; margin:0 0 18px; }
