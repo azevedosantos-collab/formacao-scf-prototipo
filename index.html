@@ -276,13 +276,21 @@
   .cdot{ width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,.3); display:inline-block; }
   #tatico-wrap:fullscreen{ background:#090d12; padding:12px; display:flex; flex-direction:column; }
   #tatico-wrap:fullscreen #campo{ flex:1 1 auto; aspect-ratio:auto; width:100%; min-height:0; }
-  #tatico-wrap:fullscreen{ gap:6px; padding:10px; }
-  #tatico-wrap:fullscreen .chips{ flex-wrap:nowrap; overflow-x:auto; margin-bottom:4px; padding-bottom:2px; scrollbar-width:none; }
+  #tatico-wrap:fullscreen{ display:block; position:relative; padding:0; background:#04150c; }
+  #tatico-wrap:fullscreen #campo{ position:absolute; inset:0; width:100%; height:100%; flex:none; border-radius:0; }
+  #tatico-wrap:fullscreen .chips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   #tatico-wrap:fullscreen .chips::-webkit-scrollbar{ display:none; }
   #tatico-wrap:fullscreen .chip{ flex:0 0 auto; min-height:38px; padding:7px 11px; font-size:12.5px; }
-  #tatico-wrap:fullscreen .btn{ min-height:44px; font-size:14.5px; padding:9px; margin-top:2px; }
-  #tatico-wrap:fullscreen #pino-sel{ font-size:12.5px; padding:7px 10px; }
   #tatico-wrap:fullscreen .pino{ width:36px; height:36px; font-size:13px; }
+  #tatico-wrap:fullscreen #btn-tatico-full{ position:absolute; top:10px; right:10px; z-index:40; width:auto; min-height:40px; padding:8px 14px; margin:0; border-radius:999px; background:rgba(3,21,12,.82); backdrop-filter:blur(6px); font-size:13.5px; }
+  #tatico-wrap:fullscreen #formato-chips{ position:absolute; top:10px; left:10px; z-index:40; max-width:56%; margin:0; padding:4px; border-radius:999px; background:rgba(3,21,12,.72); backdrop-filter:blur(6px); border:1px solid rgba(125,255,203,.25); }
+  #tatico-wrap:fullscreen #form-chips{ position:absolute; top:58px; left:10px; z-index:40; max-width:78%; margin:0; padding:4px; border-radius:999px; background:rgba(3,21,12,.72); backdrop-filter:blur(6px); border:1px solid rgba(125,255,203,.25); }
+  #tatico-wrap:fullscreen #form-chips:empty{ display:none; }
+  #tatico-wrap:fullscreen #add-chips{ position:absolute; left:10px; right:10px; bottom:60px; z-index:40; margin:0; padding:4px; border-radius:999px; background:rgba(3,21,12,.78); backdrop-filter:blur(6px); border:1px solid rgba(125,255,203,.25); }
+  #tatico-wrap:fullscreen #draw-chips{ position:absolute; left:10px; right:10px; bottom:10px; z-index:40; margin:0; padding:4px; border-radius:999px; background:rgba(3,21,12,.78); backdrop-filter:blur(6px); border:1px solid rgba(125,255,203,.25); }
+  #tatico-wrap:fullscreen #pino-sel{ position:absolute; left:10px; bottom:112px; z-index:39; max-width:62%; font-size:12px; padding:6px 10px; border-radius:12px; opacity:.94; pointer-events:none; }
+  #tatico-wrap:fullscreen #btn-limpar-campo{ position:absolute; right:10px; bottom:112px; z-index:40; width:auto; min-height:38px; padding:7px 12px; margin:0; border-radius:999px; background:rgba(3,21,12,.82); backdrop-filter:blur(6px); font-size:12.5px; }
+  #tatico-wrap:fullscreen #btn-remover-pino{ position:absolute; right:10px; bottom:158px; z-index:40; width:auto; min-height:38px; padding:7px 12px; margin:0; border-radius:999px; background:rgba(60,10,8,.85); backdrop-filter:blur(6px); font-size:12.5px; }
   #campo-desenho{ position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; }
   #bot-btn{ padding:0; overflow:hidden; }
   #bot-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -661,13 +669,13 @@
         <div class="area cima"></div><div class="area baixo"></div>
         <div class="peq cima"></div><div class="peq baixo"></div>
       </div>
-      <div class="chips" style="margin-top:10px;">
+      <div class="chips" id="add-chips" style="margin-top:10px;">
         <button class="chip" data-add="nosso">＋ Jogador nosso</button>
         <button class="chip" data-add="adv">＋ Adversário</button>
         <button class="chip" data-add="cone">＋ Cone</button>
         <button class="chip" data-add="bola">＋ Bola</button>
       </div>
-      <div class="chips">
+      <div class="chips" id="draw-chips">
         <button class="chip" id="btn-desenhar">✏️ Desenhar jogadas</button>
         <button class="chip" id="btn-traco-undo">↩ Desfazer traço</button>
         <button class="chip" id="btn-tracos-limpar">🧽 Apagar traços</button>
