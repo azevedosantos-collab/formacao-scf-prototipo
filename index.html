@@ -1138,7 +1138,7 @@
         <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
           ☐ Cartaz do evento elaborado e enviado ao Gabinete Técnico da AFA<br>
           ☐ Mapa de jogos enviado aos clubes participantes e à AFA — <b>mínimo 8 dias antes</b><br>
-          <i>Estas obrigações são dos Encontros Mensais (N020). Nos jogos do Torneio de Inverno não há cartaz — há a ficha (Modelo 21).</i>
+          <i>Estas obrigações são dos Encontros Mensais (N020). Nos jogos oficiais — campeonato ou torneio — não há cartaz: há a ficha (Modelo 21).</i>
         </div></div>`;
     }
 
@@ -1515,7 +1515,31 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     }
   };
   function nomeAF(k){ const f = AF_LISTA.find(x=>x[0]===k); return f ? f[1] : "AF Aveiro"; }
-  function grupoEsc(escNome){ if(!escNome) return "Petizes"; if(escNome.indexOf("Benjamins")===0) return "Benjamins"; return escNome; }
+  function grupoEsc(escNome){
+    if(!escNome) return "Petizes";
+    const n = String(escNome).trim();
+    if(n.indexOf("Benjamins")===0) return "Benjamins";
+    if(n.indexOf("Traquinas B")===0) return "Traquinas B";
+    if(n.indexOf("Traquinas A")===0) return "Traquinas A";
+    if(n.indexOf("Infantis")===0) return "Infantis";
+    if(n.indexOf("Iniciados")===0) return "Iniciados";
+    if(n.indexOf("Juvenis")===0) return "Juvenis";
+    if(n.indexOf("Juniores")===0) return "Juniores";
+    if(n.indexOf("Petizes")===0) return "Petizes";
+    const m = n.match(/^Sub-(\d{1,2})/i);
+    if(m){
+      const idade = parseInt(m[1], 10);
+      if(idade>=18) return "Juniores";
+      if(idade>=16) return "Juvenis";
+      if(idade>=14) return "Iniciados";
+      if(idade>=12) return "Infantis";
+      if(idade>=10) return "Benjamins";
+      if(idade>=9) return "Traquinas A";
+      if(idade===8) return "Traquinas B";
+      return "Petizes";
+    }
+    return n;
+  }
   function regraAtual(){
     const c = clube(); if(!c) return null;
     const af = c.af || "aveiro", grupo = grupoEsc(c.escNome);
