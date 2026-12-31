@@ -2895,9 +2895,27 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const wrap = document.getElementById(wrapId); if(!wrap) return;
     const c = clube();
     const perf = (typeof perfilAtual !== "undefined") ? perfilAtual : null;
-    const pode = !!perf && (perf.tipo==="coordenador" || perf.tipo==="adjunto") && !!c && (c.escaloes||[]).length > 1;
+    const pode = !!perf && (perf.tipo==="coordenador" || perf.tipo==="adjunto") && !!c && (c.escaloes||[]).length >= 1;
     wrap.style.display = pode ? "block" : "none";
-    if(pode){ const sel = document.getElementById(selId); if(sel) sel.innerHTML = c.escaloes.map(e=>`<option value="${e.id}" ${e.id===c.escAtualId ? "selected" : ""}>${esc(e.nome)}</option>`).join(""); }
+    if(pode){
+      const sel = document.getElementById(selId);
+      if(sel) sel.innerHTML = c.escaloes.map(e=>`<option value="${e.id}" ${e.id===c.escAtualId ? "selected" : ""}>${esc(e.nome)}</option>`).join("");
+      if(!wrap.querySelector(".novo-esc-row")){
+        const row = document.createElement("div");
+        row.className = "novo-esc-row";
+        row.style.cssText = "display:flex; gap:6px; margin-top:8px;";
+        row.innerHTML = `<input type="text" placeholder="Nome do novo escalão (ex.: Traquinas B)" style="flex:1;"><button class="mini" type="button">＋ Novo escalão</button>`;
+        wrap.appendChild(row);
+        row.querySelector("button").addEventListener("click", ()=>{
+          const inp = row.querySelector("input");
+          const nome = (inp.value||"").trim();
+          if(!nome){ inp.focus(); return; }
+          if((c.escaloes||[]).some(e=>e.nome.toLowerCase()===nome.toLowerCase())){ alert("Já existe um escalão chamado «"+nome+"»."); return; }
+          const ne = novoEscalao(nome); c.escaloes.push(ne); inp.value = "";
+          mudaEscalao(ne.id);
+        });
+      }
+    }
   }
   function mudaEscalao(id){
     const c = clube(); if(!c || c.escAtualId===id) return;
