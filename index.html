@@ -19,6 +19,8 @@
   header h1{ font-size:19px; line-height:1.15; }
   header .sub{ font-size:13px; opacity:.92; margin-top:2px; }
   .demo{ margin-top:10px; background:rgba(255,255,255,.16); border:1px dashed rgba(255,255,255,.65); color:#fff; font-size:12px; padding:6px 9px; border-radius:8px; }
+  body.modo-craque .demo{ display:none; }
+  body.modo-craque #hdr-sub{ display:none; }
   main{ padding:14px 14px 4px; max-width:640px; margin:0 auto; }
   .ecra{ display:none; }
   .ecra.ativo{ display:block; }
@@ -1290,6 +1292,7 @@
 
     html += `<div style="margin-top:10px;">
       ${e.pub ? '<div class="contador" style="position:static;">✅ Convocatória publicada — os atletas já a veem.</div>' : '<div class="contador" style="position:static;">📝 Rascunho — os atletas ainda não veem esta convocatória.</div>'}
+      ${gerirJogo ? `<div style="margin-top:12px;"><div style="font-weight:700; font-size:14px;">⚽ Depois do jogo — quem jogou?</div><div class="det">A grelha de períodos é opcional. Se não a preencheres, marca aqui quem jogou — é isto que conta para os pedaços de cromo.</div><div style="margin-top:6px;">${[...e.conv].map(id=>atl(id)).filter(Boolean).sort(porNum).map(a=>`<button class="chip ${(e.jogou||new Set()).has(a.id)?"on":""}" data-jogou="${a.id}" style="min-height:40px;">${a.num} ${esc(a.nome.split(" ")[0])}</button>`).join("") || '<span class="det">Sem convocados.</span>'}</div></div>` : ""}
       ${podePublicar ? `<button class="btn ${e.pub ? "claro" : "verde"}" id="btn-publicar">${e.pub ? "↩ Voltar a rascunho" : "📣 Publicar convocatória"}</button>` : ""}
     </div></div>`;
     if(jogoOficial(j)){
@@ -1437,6 +1440,11 @@
     document.querySelectorAll("[data-conv]").forEach(c=>{
       c.addEventListener("keydown", ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); c.click(); } });
     });
+    if(gerir) document.querySelectorAll("[data-jogou]").forEach(c=>c.addEventListener("click",()=>{
+      if(!e.jogou) e.jogou = new Set();
+      if(e.jogou.has(c.dataset.jogou)) e.jogou.delete(c.dataset.jogou); else e.jogou.add(c.dataset.jogou);
+      desenhaEspaco();
+    }));
     if(gerir) document.querySelectorAll("[data-conv]").forEach(c=>c.addEventListener("click",()=>{
       const id = c.dataset.conv;
       if(e.rsvp[id]==="nao") return;
@@ -1936,19 +1944,13 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       return;
     }
     const c = clube();
-    if(plantelFolhas && plantelFolhas.n > 1){
-      const av = document.createElement("div");
-      av.className = "det"; av.style.marginBottom = "6px";
-      av.textContent = "ℹ️ O ficheiro tem " + plantelFolhas.n + " folhas; li apenas a primeira («" + plantelFolhas.nome + "»). As outras foram ignoradas.";
-      box.appendChild(av);
-    }
     const todos = new Set();
     (c.escaloes||[]).forEach(e=>(e.atletas||[]).forEach(a=>todos.add(normTxt(a.nome))));
     const novos = plantelImportados.filter(p=>!todos.has(normTxt(p.nome)));
     const grupos = {};
     plantelImportados.forEach(p=>{ const k = p.equipa || (escAtualObj() ? escAtualObj().nome : ""); (grupos[k] = grupos[k]||[]).push(p); });
     box.style.display = "block";
-    box.innerHTML = `<div style="font-weight:800;">📥 Plantel lido — ${plantelImportados.length} atletas (${novos.length} novos)</div>` +
+    box.innerHTML = ((plantelFolhas && plantelFolhas.n > 1) ? `<div class="det" style="margin-bottom:6px;">ℹ️ O ficheiro tem ${plantelFolhas.n} folhas; li apenas a primeira («${esc(plantelFolhas.nome)}»). As outras foram ignoradas.</div>` : "") + `<div style="font-weight:800;">📥 Plantel lido — ${plantelImportados.length} atletas (${novos.length} novos)</div>` +
       Object.entries(grupos).map(([nomeEsc, lista])=>{
         const existe = (c.escaloes||[]).some(e=>normTxt(e.nome)===normTxt(nomeEsc));
         return `<div style="margin-top:8px;"><b>${esc(nomeEsc)}</b> — ${lista.length} atletas${existe ? "" : " · <i>escalão ainda não existe — será criado (só coordenador/adjunto)</i>"}<br><span class="det">${lista.map(p=>esc(p.nome) + " · nº " + (p.num || "por atribuir") + " · " + esc(p.esc) + (p.nasc ? " · nasc. " + esc(p.nasc.split("-").reverse().join("/")) : "") + (p.enc ? " · enc. " + esc(p.enc) : "") + (todos.has(normTxt(p.nome)) ? " · <i>já existe — ignorado</i>" : "")).join("<br>")}</span></div>`;
@@ -2357,8 +2359,29 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
         <div class="det" style="font-size:13.5px; margin-top:2px;">${esc(prox.quando)} — ${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
         <div class="det">Confirmados: ${conf} · Sem resposta: ${semR} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
         <button class="btn claro" id="hj-jogo" style="margin-top:10px;">Preparar o jogo →</button></div>` : ""}
+      ${(()=>{ const msH = missaoDe(); const pctH = Math.min(100, Math.round(100 * msH.feitos / msH.alvo)); return `<div class="cartao"><div style="font-weight:800;">🤝 Missão da equipa — ${esc(msH.titulo)}</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px;"><span>Desafios desde que a missão começou: <b>${msH.feitos}</b> de ${msH.alvo}</span><span>${pctH}%</span></div>
+        <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctH}%; border-radius:99px; background:var(--verde);"></div></div>
+        ${msH.feita ? '<div class="det" style="margin-top:6px;">🎉 Cumprida! Cada craque ganhou +1 pedaço de cromo.</div>' : ""}
+        <button class="btn claro" id="hj-missao" style="margin-top:10px;">Definir a missão →</button></div>`; })()}
+      <div class="cartao"><div style="font-weight:800;">💛 Gestos de equipa</div>
+        <div class="det" style="margin-top:2px;">Ajudou um colega ou arrumou o material? Regista aqui — vale um pedaço de cromo e o badge Espírito de Equipa. Engano? Desfaz-se em Treinos → Desafios.</div>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center;">
+          <select id="gs-h-atleta" style="flex:2; min-width:140px;">${[...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("")}</select>
+          <button class="mini" data-gesto-h="ajudou">🤝 Ajudou um colega</button>
+          <button class="mini" data-gesto-h="arrumou">🧹 Arrumou o material</button>
+        </div>
+      </div>
       <p class="nota">A semana do treinador: planear → marcar presenças → formar grupos → treinar em modo campo → fechar com notas → preparar o jogo.</p>`;
     document.getElementById("hj-pres").addEventListener("click", ()=>mostraSub("equipa"));
+    const hjM = document.getElementById("hj-missao"); if(hjM) hjM.addEventListener("click", ()=>mostraSub("equipa"));
+    document.querySelectorAll("[data-gesto-h]").forEach(b=>b.addEventListener("click", ()=>{
+      const c = escAtualObj(); if(!c) return;
+      if(!c.gestos) c.gestos = {};
+      const id = document.getElementById("gs-h-atleta").value;
+      c.gestos[id] = (c.gestos[id]||0) + 1;
+      desenhaHoje(); desenhaPlantel();
+    }));
     document.getElementById("hj-campo").addEventListener("click", abreModoCampo);
     const hj = document.getElementById("hj-jogo"); if(hj) hj.addEventListener("click", ()=>mostraSub("jogo"));
   }
@@ -3047,11 +3070,13 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     const hoje = hojeISO();
     jogos.forEach(j=>{
       if(!j.data || j.data >= hoje) return;
-      const e = estado[j.id];
-      if(e && e.per && e.per[atletaId] && e.per[atletaId].size > 0) jog++;
+      const e = estado[j.id]; if(!e) return;
+      if(!e.jogou) e.jogou = new Set();
+      if(e.jogou.has(atletaId) || (e.per && e.per[atletaId] && e.per[atletaId].size > 0)) jog++;
     });
     const desafios = feitosDe(atletaId).length, presencas = presencasDe(atletaId), gestos = gestosDe(atletaId);
-    return { total: desafios + presencas + jog + gestos, desafios, presencas, jogos: jog, gestos };
+    const missao = missaoBonus() ? 1 : 0;
+    return { total: desafios + presencas + jog + gestos + missao, desafios, presencas, jogos: jog, gestos, missao };
   }
   const CROMO_NIVEIS = [
     {min:0,  nome:"Cromo Base",   estrelas:1, cor:"#8a97a5"},
@@ -3066,14 +3091,20 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     return { n, prox };
   }
   function missaoDe(){
-    const c = escAtualObj(); if(!c) return { titulo:"15 desafios entre todos", alvo:15, feitos:0 };
-    if(!c.missao) c.missao = { titulo:"15 desafios entre todos", alvo:15 };
+    const c = escAtualObj(); if(!c) return { titulo:"15 desafios entre todos", alvo:15, feitos:0, desde:null, feita:false };
+    if(!c.missao) c.missao = { titulo:"15 desafios entre todos", alvo:15, desde: hojeISO() };
+    const desde = c.missao.desde || "0000-00-00";
     let feitos = 0;
-    (c.atletas||[]).forEach(a=>{ feitos += feitosDe(a.id).length; });
-    return { titulo: c.missao.titulo, alvo: Math.max(1, c.missao.alvo||15), feitos };
+    (c.atletas||[]).forEach(a=>{ feitos += feitosDe(a.id).filter(x=>x.feitoEm && x.feitoEm >= desde).length; });
+    const alvo = Math.max(1, c.missao.alvo||15);
+    if(feitos >= alvo && c.missaoFeita !== c.missao.desde) c.missaoFeita = c.missao.desde;
+    return { titulo: c.missao.titulo, alvo, feitos, desde: c.missao.desde, feita: feitos >= alvo };
   }
+  function missaoBonus(){ const c = escAtualObj(); return !!(c && c.missao && c.missaoFeita && c.missaoFeita === c.missao.desde); }
+  function pl(n, sing, plur){ return n + " " + (n===1 ? sing : plur); }
   let famCeleb = null;
   let famVista = "craque";
+  let famVerFeitos = false;
   function badgesHTML(a){
     const bs = badgesDe(a.id);
     if(!bs.length) return '<span class="sem">Sem badges ainda — lança-lhe um desafio no separador Treinos 🏆</span>';
@@ -3096,7 +3127,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       const d = listaDesafios().find(x=>x.id===b.dataset.feito);
       if(!d) return;
       const antes = badgesDe(d.atletaId).map(x=>x.id);
-      d.feito = true;
+      d.feito = true; d.feitoEm = hojeISO();
       const novos = badgesDe(d.atletaId).filter(x=>!antes.includes(x.id));
       ultimoGanho = novos.length ? {atletaId:d.atletaId, badge:novos[0]} : null;
       desenhaDesafios(); desenhaPlantel();
@@ -3120,18 +3151,18 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
           <button class="mini" data-gesto="ajudou">🤝 Ajudou um colega</button>
           <button class="mini" data-gesto="arrumou">🧹 Arrumou o material</button>
         </div>
-        <div class="det" id="gs-lista" style="margin-top:6px;">${[...atletas].sort(porNum).filter(a=>gestosDe(a.id)>0).map(a=>`${esc(a.nome.split(" ")[0])}: ${gestosDe(a.id)}`).join(" · ") || "Ainda sem gestos registados."}</div>
+        <div id="gs-lista" style="margin-top:6px;">${[...atletas].sort(porNum).filter(a=>gestosDe(a.id)>0).map(a=>`<span class="staff" style="display:inline-flex; margin:0 8px 4px 0;"><span>${esc(a.nome.split(" ")[0])}: ${gestosDe(a.id)}</span><button class="mini" data-gesto-undo="${a.id}" title="Desfazer um gesto">↩</button></span>`).join("") || '<span class="det">Ainda sem gestos registados.</span>'}</div>
       </div>`;
     const prat = [...atletas].sort(porNum).map(a=>({a, bs:badgesDe(a.id)})).filter(x=>x.bs.length);
     document.getElementById("badges-prateleira").innerHTML = topoDesafios + (prat.length ? prat.map(({a, bs})=>`
       <div class="cartao"><div class="atleta"><div class="num">${a.num}</div>
-        <div><div class="nome">${esc(a.nome)}</div><div class="det">${bs.length} badge${bs.length>1?"s":""} · ${feitosDe(a.id).length} desafios completos</div></div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${bs.length} badge${bs.length>1?"s":""} · ${pl(feitosDe(a.id).length, "desafio completo", "desafios completos")}</div></div></div>
         <div class="badges-row">${bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("")}</div>
       </div>`).join("") : '<p class="nota">Ainda ninguém ganhou badges neste clube. O primeiro desafio completo trata disso. ⭐</p>');
     const ms2 = document.getElementById("ms2-guardar");
     if(ms2) ms2.addEventListener("click", ()=>{
       const c = escAtualObj(); if(!c) return;
-      c.missao = { titulo: document.getElementById("ms2-titulo").value.trim() || "Missão da equipa", alvo: Math.max(1, parseInt(document.getElementById("ms2-alvo").value, 10) || 15) };
+      c.missao = { titulo: document.getElementById("ms2-titulo").value.trim() || "Missão da equipa", alvo: Math.max(1, parseInt(document.getElementById("ms2-alvo").value, 10) || 15), desde: hojeISO() };
       desenhaDesafios();
     });
     document.querySelectorAll("[data-gesto]").forEach(b=>b.addEventListener("click", ()=>{
@@ -3139,6 +3170,12 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       if(!c.gestos) c.gestos = {};
       const id = document.getElementById("gs-atleta").value;
       c.gestos[id] = (c.gestos[id]||0) + 1;
+      desenhaDesafios(); desenhaPlantel();
+    }));
+    document.querySelectorAll("[data-gesto-undo]").forEach(b=>b.addEventListener("click", ()=>{
+      const c = escAtualObj(); if(!c || !c.gestos) return;
+      const id = b.dataset.gestoUndo;
+      c.gestos[id] = Math.max(0, (c.gestos[id]||0) - 1);
       desenhaDesafios(); desenhaPlantel();
     }));
     const ganhosClube = new Set();
@@ -3341,6 +3378,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("ativo", x.dataset.ecra===ecra));
     document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
     document.getElementById("ecra-"+ecra).classList.add("ativo");
+    document.body.classList.toggle("modo-craque", ecra==="familia");
     window.scrollTo(0,0);
     if(ecra==="plantel" && typeof desenhaPlantel==="function" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
     if(ecra==="treinos" && typeof clubeAtual!=="undefined" && clubeAtual){ if(typeof desenhaHoje==="function") desenhaHoje(); if(typeof desenhaPresencas==="function") desenhaPresencas(); if(typeof desenhaGrupos==="function") desenhaGrupos(); if(typeof desenhaJogoTreino==="function") desenhaJogoTreino(); }
@@ -3729,12 +3767,13 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const pctMs = Math.min(100, Math.round(100 * ms.feitos / ms.alvo));
     const ganhosIds = new Set(bs.map(b=>b.id));
     const podeGerirFam = !!perfilAtual && perfilAtual.tipo!=="familia";
+    const pendPais = (prox && ep && !ep.rsvp[a.id]) ? 1 : 0;
     const b0 = (typeof botAtual==="function") ? botAtual() : {mascote:"🦁"};
     const uri0 = (typeof uriMascote==="function") ? uriMascote(b0.mascote) : null;
     cont.innerHTML = `
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <button class="btn ${famVista==="craque"?"verde":"claro"}" data-fam-vista="craque" style="flex:1; min-height:48px;">🦁 Sou o craque</button>
-        <button class="btn ${famVista==="pais"?"verde":"claro"}" data-fam-vista="pais" style="flex:1; min-height:48px;">👨‍👩‍👦 Pais</button>
+        <button class="btn ${famVista==="pais"?"verde":"claro"}" data-fam-vista="pais" style="flex:1; min-height:48px;">👨‍👩‍👦 Pais${pendPais ? ' <span style="background:#ffb020; color:#221a00; border-radius:99px; padding:1px 8px; font-size:12px; font-weight:800;">1 por responder</span>' : ""}</button>
       </div>
       ${famVista==="craque" ? `
       <div class="cartao" style="border:2px solid ${nv.n.cor}; padding:16px;">
@@ -3744,22 +3783,22 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
           </div>
           <div style="flex:1; min-width:0;">
             <div class="nome" style="font-size:19px;">${esc(a.nome)} ${a.gr?'<span class="tag gr">GR</span>':""}</div>
-            <div class="det">${esc(clube().nome)} · ${esc(clube().escNome||"")} · ${esc(a.esc)}</div>
             <div style="font-weight:800; margin-top:2px;">${nv.n.nome}</div>
-            <div class="det" style="margin-top:2px;">🧩 <b>${pc.total}</b> pedaços de cromo</div>
+            <div class="det" style="margin-top:2px;">🧩 <b>${pc.total}</b> ${pc.total===1?"pedaço":"pedaços"} de cromo</div>
           </div>
           <div style="flex:none; text-align:center;">${uri0 ? `<img src="${uri0}" alt="" style="width:76px; height:76px; border-radius:50%; object-fit:cover;">` : `<span style="font-size:54px;">${b0.mascote}</span>`}</div>
         </div>
         <div style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; gap:8px;"><span>Para o próximo nível</span><span>${nv.prox ? "Faltam " + faltaProx + " para o " + nv.prox.nome : "Nível máximo! 👑"}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; gap:8px;"><span>Para o próximo nível</span><span>${nv.prox ? (faltaProx===1 ? "Falta 1 pedaço para o " : "Faltam " + faltaProx + " pedaços para o ") + nv.prox.nome : "Nível máximo! 👑"}</span></div>
           <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctNv}%; border-radius:99px; background:${nv.n.cor};"></div></div>
-          <div class="det" style="margin-top:6px;">${pc.desafios} desafios · ${pc.presencas} treinos · ${pc.jogos} jogos · ${pc.gestos} gestos de equipa — tudo conta, nada se perde.</div>
+          <div class="det" style="margin-top:6px;">${pl(pc.desafios,"desafio","desafios")} · ${pl(pc.presencas,"treino","treinos")} · ${pl(pc.jogos,"jogo","jogos")} · ${pl(pc.gestos,"gesto","gestos")} de equipa${pc.missao?" · 🎉 missão cumprida":""} — tudo conta, nada se perde.</div>
         </div>
       </div>
       <h3 class="subtitulo">🎯 O teu desafio</h3>
       <div id="fam-celeb">${famCeleb && famCeleb.atletaId===a.id ? `<div class="celeb"><div class="grande">${famCeleb.badge ? famCeleb.badge.ico : "🎉"}</div><div style="font-weight:800; font-size:16px;">${famCeleb.badge ? "Novo badge: " + famCeleb.badge.nome + "!" : "Desafio completo! +1 pedaço de cromo 🧩"}</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo.</div><div style="display:flex; gap:6px; margin-top:8px;"><button class="mini" data-fam-celeb-ok="1">✔ Boa!</button><button class="mini" data-fam-desfazer="${famCeleb.desafioId}">↩ Desfazer</button></div></div>` : ""}</div>
       ${pend.length ? `<div class="cartao" style="border:2px solid var(--verde);"><div style="font-size:15px;"><b>${esc(temaDe(pend[0]))}</b></div><div style="font-size:15.5px; margin-top:2px;">${esc(pend[0].tarefa)}</div><button class="btn verde" data-fam-feito="${pend[0].id}" style="margin-top:10px; min-height:52px; font-size:16px;">✔ Fiz o desafio!</button></div>` + (pend.length>1 ? pend.slice(1).map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : "") : '<p class="nota">Sem desafios agora. Quando o treinador lançar um, aparece aqui.</p>'}
-      ${feitos.length ? `<div class="cartao"><div style="font-weight:700;">✅ Já feitos (${feitos.length})</div>${feitos.map(d=>`<div class="staff" style="margin-top:6px;"><span><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</span><button class="mini" data-fam-desfazer="${d.id}">↩ Desfazer</button></div>`).join("")}</div>` : ""}
+      ${feitos.length ? `<div class="cartao"><div style="font-weight:700;">✅ Já feitos (${feitos.length})</div>${(famVerFeitos ? feitos : feitos.slice(-1)).map(d=>`<div class="staff" style="margin-top:6px;"><span><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</span><button class="mini" data-fam-desfazer="${d.id}">↩ Desfazer</button></div>`).join("")}${feitos.length>1 ? `<button class="mini" data-fam-vertodos="1" style="margin-top:8px;">${famVerFeitos ? "Ver só o último" : "Ver todos (" + feitos.length + ")"}</button>` : ""}</div>` : ""}
+      ${ms.feita && escAtualObj().missaoVista !== ms.desde ? `<div class="celeb"><div>${uri0 ? `<img src="${uri0}" alt="" style="width:84px; height:84px; border-radius:50%; object-fit:cover;">` : `<span style="font-size:56px;">${b0.mascote}</span>`}</div><div style="font-weight:800; font-size:17px; margin-top:4px;">🎉 Missão cumprida!</div><div class="det" style="margin-top:2px;">«${esc(ms.titulo)}» — conseguimos entre todos! Cada craque ganhou +1 pedaço de cromo. 🧩</div><button class="mini" data-missao-ok="1" style="margin-top:8px;">✔ Boa, equipa!</button></div>` : ""}
       <div class="cartao">
         <div style="font-weight:800;">🤝 Missão da equipa</div>
         <div class="det" style="margin-top:2px;">${esc(ms.titulo)} — entre todos: <b>${ms.feitos}</b> de ${ms.alvo}</div>
@@ -3803,7 +3842,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       const dd = listaDesafios().find(x=>x.id===b.dataset.famFeito);
       if(!dd || dd.feito) return;
       const antes = badgesDe(dd.atletaId).map(x=>x.id);
-      dd.feito = true;
+      dd.feito = true; dd.feitoEm = hojeISO();
       const novos = badgesDe(dd.atletaId).filter(x=>!antes.includes(x.id));
       famCeleb = { atletaId: dd.atletaId, desafioId: dd.id, badge: novos[0] || null };
       desenhaFamilia();
@@ -3813,11 +3852,13 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     cont.querySelectorAll("[data-fam-desfazer]").forEach(b=>b.addEventListener("click", ()=>{
       const dd = listaDesafios().find(x=>x.id===b.dataset.famDesfazer);
       if(!dd) return;
-      dd.feito = false;
+      dd.feito = false; delete dd.feitoEm;
       if(famCeleb && famCeleb.desafioId===dd.id) famCeleb = null;
       desenhaFamilia();
     }));
     cont.querySelectorAll("[data-fam-celeb-ok]").forEach(b=>b.addEventListener("click", ()=>{ famCeleb = null; desenhaFamilia(); }));
+    const vt = cont.querySelector("[data-fam-vertodos]"); if(vt) vt.addEventListener("click", ()=>{ famVerFeitos = !famVerFeitos; desenhaFamilia(); });
+    const mok = cont.querySelector("[data-missao-ok]"); if(mok) mok.addEventListener("click", ()=>{ const c = escAtualObj(); if(c) c.missaoVista = c.missao ? c.missao.desde : null; desenhaFamilia(); });
     cont.querySelectorAll("[data-fam-vista]").forEach(b=>b.addEventListener("click", ()=>{ famVista = b.dataset.famVista; desenhaFamilia(); }));
     cont.querySelectorAll("[data-badge]").forEach(b=>b.addEventListener("click", ()=>{
       const bd = BADGES.find(x=>x.id===b.dataset.badge); if(!bd) return;
