@@ -1015,10 +1015,10 @@
           ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${a.esc}</span>`}
         </div>
         <div class="badges-row">${typeof badgesHTML==="function" && clubeAtual ? badgesHTML(a) : ""}</div>
-        ${podeEd ? `<div style="display:flex; gap:6px; margin-top:10px;">
+        ${(podeEd || (perfilAtual && perfilAtual.tipo==="treinador")) ? `<div style="display:flex; gap:6px; margin-top:10px;">
           <button class="mini" data-avaliar="${a.id}">📈 Avaliações</button>
-          <button class="mini" data-editar="${a.id}">✏️ Editar</button>
-          <button class="mini verm" data-remover="${a.id}">🗑 Remover</button>
+          ${podeEd ? `<button class="mini" data-editar="${a.id}">✏️ Editar</button>
+          <button class="mini verm" data-remover="${a.id}">🗑 Remover</button>` : ""}
         </div>` : ""}
       </div>`).join("");
     if(typeof desenhaMelhorar==="function") desenhaMelhorar();
@@ -1096,6 +1096,7 @@
 
   // ============ Jogos: lista ============
   function jogoOficial(j){ return !!j && (j.tipo==="torneio" || j.tipo==="campeonato"); }
+  function idJogo(raw){ return /^\d+$/.test(String(raw)) ? +raw : raw; }
   function desenhaJogos(){
     if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-jogos", "esc-switch-jogos");
     const bnJ = document.getElementById("btn-novo-jogo");
@@ -1109,7 +1110,7 @@
         <div class="det">${j.comp}${jogoOficial(j)?" · Jornada "+j.jornada:""}<br>📍 ${j.local}<br>⏰ Concentração: ${j.conc}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
       </div>`).join("");
     document.querySelectorAll("[data-jogo]").forEach(c=>c.addEventListener("click",()=>{
-      jogoSel = +c.dataset.jogo; desenhaJogos(); desenhaEspaco();
+      jogoSel = idJogo(c.dataset.jogo); desenhaJogos(); desenhaEspaco();
       document.getElementById("espaco-jogo").scrollIntoView({behavior:"smooth"});
     }));
   }
@@ -1129,8 +1130,8 @@
     html += `<h2 class="titulo" style="margin-top:18px;">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro"?esc(j.comp):esc(clube().nome)+" 🆚 "+esc(j.adv)}</h2>`;
     if(jogoOficial(j)){
       html += `<div class="cartao"><div class="det" style="font-size:13px; color:var(--cinz); line-height:1.6;">
-        <b style="color:var(--verde-esc);">ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</b> · <b>Prova:</b> ${j.comp} · <b>Jornada:</b> ${j.jornada} · <b>Jogo n.º:</b> ${j.numJogo}<br>
-        <b>Data:</b> ${j.quando} · <b>Campo:</b> ${j.local} · <b>Concentração:</b> ${j.conc}
+        <b style="color:var(--verde-esc);">${esc(nomeAFLongo(clube().af).toUpperCase())}</b> · <b>Prova:</b> ${esc(j.comp)} · <b>Jornada:</b> ${esc(j.jornada)} · <b>Jogo n.º:</b> ${esc(j.numJogo)}<br>
+        <b>Data:</b> ${esc(j.quando)} · <b>Campo:</b> ${esc(j.local)} · <b>Concentração:</b> ${esc(j.conc)}
       </div></div>`;
     } else {
       html += `<div class="cartao" style="background:var(--ambar-fundo); border-color:#ecd9ac;">
@@ -1171,6 +1172,7 @@
       <button class="chip" data-jsec="conv">📣 Convocatória</button>
       <button class="chip" data-jsec="ficha">📋 Ficha</button>
       ${jogoOficial(j) ? '<button class="chip" data-jsec="periodos">⏱ Períodos</button>' : ""}
+      ${(jogoOficial(j) && gerirJogo) ? '<button class="chip" data-jsec="aovivo">📡 Ao vivo</button>' : ""}
     </div><div class="jsec" data-jsec="respostas"><h3 class="subtitulo">💬 Mensagens para o grupo de WhatsApp</h3>
       <button class="btn verde" id="btn-quemvai">🙋 Perguntar quem vai ao jogo</button>
       <button class="btn claro" id="btn-mensagem">📣 Gerar a convocatória</button>
@@ -1442,11 +1444,11 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const grs = convOrd.filter(a=>a.gr);
     const {cap, sub} = capitaoSub(convOrd);
     const linhas = convOrd.map(a=>`<tr><td>${a.gr ? (a===grs[0]?"GR principal":"GR supl./outro") : ""}</td><td>${a.num}</td><td>${esc(a.nome)}</td><td>${esc(a.lic||"")}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
-    return `<h1>ASSOCIAÇÃO DE FUTEBOL DE AVEIRO</h1>
+    return `<h1>${esc(nomeAFLongo(clube().af).toUpperCase())}</h1>
       <h2>Relação dos Técnicos e dos Jogadores Efetivos e Suplentes — Programa Grassroots (Modelo 21)</h2>
-      <div class="cab"><b>Prova:</b> ${j.comp} &nbsp; <b>Série:</b> ____ &nbsp; <b>Jornada:</b> ${j.jornada} &nbsp; <b>Jogo n.º:</b> ${j.numJogo}<br>
-      <b>Visitado:</b> ${j.casa?clube().nome:j.adv} &nbsp; <b>Visitante:</b> ${j.casa?j.adv:clube().nome}<br>
-      <b>Data:</b> ${j.quando} &nbsp; <b>Campo:</b> ${j.local} &nbsp; <b>Clube:</b> ${clube().nome}</div>
+      <div class="cab"><b>Prova:</b> ${esc(j.comp)} &nbsp; <b>Série:</b> ____ &nbsp; <b>Jornada:</b> ${esc(j.jornada)} &nbsp; <b>Jogo n.º:</b> ${esc(j.numJogo)}<br>
+      <b>Visitado:</b> ${esc(j.casa?clube().nome:j.adv)} &nbsp; <b>Visitante:</b> ${esc(j.casa?j.adv:clube().nome)}<br>
+      <b>Data:</b> ${esc(j.quando)} &nbsp; <b>Campo:</b> ${esc(j.local)} &nbsp; <b>Clube:</b> ${esc(clube().nome)}</div>
       <table><tr><th>Função</th><th>N.º</th><th>Nome completo</th><th>Licença</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr>${linhas}</table>
       <div class="cab"><b>Capitão:</b> ${cap ? "N.º "+cap.num+" — "+cap.nome : "—"} &nbsp;&nbsp; <b>Sub-capitão:</b> ${sub ? "N.º "+sub.num+" — "+sub.nome : "—"}</div>
       <table><tr><th>Banco</th><th>Nome</th><th>N.º documento</th></tr>
@@ -1515,6 +1517,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     }
   };
   function nomeAF(k){ const f = AF_LISTA.find(x=>x[0]===k); return f ? f[1] : "AF Aveiro"; }
+  function nomeAFLongo(k){ const esp = {porto:"Associação de Futebol do Porto", madeira:"Associação de Futebol da Madeira"}; if(esp[k]) return esp[k]; return "Associação de Futebol de " + nomeAF(k).replace(/^AF\s+/, ""); }
   function grupoEsc(escNome){
     if(!escNome) return "Petizes";
     const n = String(escNome).trim();
@@ -1661,7 +1664,8 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       if(!md) continue;
       const mh = linha.match(/(\d{1,2})[:h](\d{2})/);
       const dd = md[1].padStart(2,"0"), mm = md[2].padStart(2,"0");
-      const ano = md[3] ? (md[3].length===2 ? "20"+md[3] : md[3]) : "2027";
+      const agoraImp = new Date(); const iniEpoca = agoraImp.getFullYear() - (agoraImp.getMonth() < 8 ? 1 : 0);
+      const ano = md[3] ? (md[3].length===2 ? "20"+md[3] : md[3]) : String(+mm >= 9 ? iniEpoca : iniEpoca + 1);
       const hora = mh ? mh[1].padStart(2,"0")+":"+mh[2] : "14:00";
       let resto = linha.slice((md.index||0) + md[0].length);
       if(mh && (mh.index||0) > (md.index||0)) resto = linha.slice((mh.index||0) + mh[0].length);
@@ -1720,6 +1724,14 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
         e = novoEscalao(nome); c.escaloes.push(e); escNovos.push(nome);
       }
       lista.forEach(j=>{ if(!e.jogos.some(x=>x.quando===j.quando && x.adv===j.adv)){ e.jogos.push(j); criados++; } });
+      lista.forEach(j=>{
+        if(!e.estado) e.estado = {};
+        if(!e.estado[j.id]){
+          const st = { conv:new Set((e.atletas||[]).map(a=>a.id)), per:{}, rsvp:{}, pub:false };
+          (e.atletas||[]).forEach(a=>{ st.per[a.id] = new Set(); st.rsvp[a.id] = "sem"; });
+          e.estado[j.id] = st;
+        }
+      });
     });
     calImportados = [];
     ligaEscalao(); desenhaJogos(); desenhaEspaco(); if(typeof desenhaClube==="function") desenhaClube();
@@ -1744,7 +1756,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       if(/\.xlsx?$/.test(nomeF)){
         await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "XLSX");
         const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
-        texto = wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n");
+        texto = wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n], {dateNF:"dd/mm/yyyy"})).join("\n");
       } else if(/\.docx$/.test(nomeF)){
         await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js", "mammoth");
         const r = await mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()});
@@ -1825,7 +1837,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       `<button class="chip ${avisoJogo===0?"on":""}" data-aj="0">🏃 Treino semanal</button>`;
     document.getElementById("aviso-tipos").innerHTML =
       avisoTipos.map(t=>`<button class="chip ${t.id===avisoTipo?"on":""}" data-at="${t.id}">${t.nome}</button>`).join("");
-    document.querySelectorAll("[data-aj]").forEach(c=>c.addEventListener("click",()=>{ avisoJogo=+c.dataset.aj; geraAviso(); }));
+    document.querySelectorAll("[data-aj]").forEach(c=>c.addEventListener("click",()=>{ avisoJogo=idJogo(c.dataset.aj); geraAviso(); }));
     document.querySelectorAll("[data-at]").forEach(c=>c.addEventListener("click",()=>{ avisoTipo=c.dataset.at; geraAviso(); }));
   }
   const avisosEditados = {};
@@ -2088,7 +2100,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const prox = jogos[0] || null;
     const ep = prox ? estado[prox.id] : null;
     const conf = ep ? atletas.filter(a=>ep.rsvp[a.id]==="vai").length : 0;
-    const semR = ep ? atletas.filter(a=>!ep.rsvp[a.id]).length : 0;
+    const semR = ep ? atletas.filter(a=>ep.rsvp[a.id]==="sem" || !ep.rsvp[a.id]).length : 0;
     const obj = (document.getElementById("pl-objetivo")||{}).value || "";
     const total = exercicios.reduce((s,x)=>s+(+x.dur||0),0);
     cont.innerHTML = `
@@ -2100,7 +2112,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
           <button class="btn verde" id="hj-campo" style="flex:1;">🏃 Modo campo</button>
         </div></div>
       ${prox ? `<div class="cartao"><div style="font-weight:800;">⚽ Próximo jogo</div>
-        <div class="det" style="font-size:13.5px; margin-top:2px;">${prox.quando} — ${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
+        <div class="det" style="font-size:13.5px; margin-top:2px;">${esc(prox.quando)} — ${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
         <div class="det">Confirmados: ${conf} · Sem resposta: ${semR} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
         <button class="btn claro" id="hj-jogo" style="margin-top:10px;">Preparar o jogo →</button></div>` : ""}
       <p class="nota">A semana do treinador: planear → marcar presenças → formar grupos → treinar em modo campo → fechar com notas → preparar o jogo.</p>`;
@@ -2157,7 +2169,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     if(!prox){ cont.innerHTML = '<p class="nota">Sem jogos marcados.</p>'; return; }
     const ep = estado[prox.id];
     cont.innerHTML = `
-      <div class="cartao"><div class="quando">${prox.quando}</div>
+      <div class="cartao"><div class="quando">${esc(prox.quando)}</div>
         <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
         <div class="det">Convocados: ${ep.conv.size} · Convocatória ${ep.pub ? "publicada ✅" : "em rascunho 📝"}</div>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
@@ -2841,7 +2853,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   function desenhaAvaliacoes(){
     const box = document.getElementById("aval-box"); if(!box) return;
     if(!avalSel || !atl(avalSel)){ box.innerHTML = ""; return; }
-    const a = atl(avalSel), lista = avalsDe(a.id), podeEd = podeEditarPlantel();
+    const a = atl(avalSel), lista = avalsDe(a.id), podeEd = !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo);
     const ult = lista[lista.length-1];
     const evol = lista.length>1 ? (avalMedia(ult)-avalMedia(lista[0])) : 0;
     box.innerHTML = `<div class="cartao" style="border:2px solid var(--verde);">
@@ -3347,7 +3359,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       </div>
       ${(()=>{ const avs = (typeof avalsDe==="function") ? avalsDe(a.id) : []; if(!avs.length) return ""; const u = avs[avs.length-1]; const dv = avalMedia(u)-avalMedia(avs[0]); return `<h3 class="subtitulo">📈 A minha evolução</h3><div class="cartao"><div class="det" style="font-size:13.5px;">Última avaliação (${esc(u.data)}) · média <b>${avalMedia(u).toFixed(1)}/5</b>${avs.length>1 ? ` · desde a primeira avaliação: <b>${dv>=0?"▲ +":"▼ "}${dv.toFixed(1)}</b>` : ""}</div>${barrasAval(u)}<div class="det" style="margin-top:6px;">As avaliações são do treinador e servem para o ${esc(primeiro)} ver onde está a crescer. 💪</div></div>`; })()}
       <h3 class="subtitulo">⚽ Próximo jogo</h3>
-      ${prox ? `<div class="cartao"><div class="quando">${prox.quando}</div>
+      ${prox ? `<div class="cartao"><div class="quando">${esc(prox.quando)}</div>
         <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
         <div class="det">📍 ${esc(prox.local)}<br>⏰ Concentração: ${esc(prox.conc)}<br>${ep.pub ? (ep.conv.has(a.id) ? `✅ O ${esc(primeiro)} está convocado!` : `O ${esc(primeiro)} não está convocado para este jogo.`) : "📝 A convocatória deste jogo ainda não foi publicada — quando for, aparece aqui se o craque está convocado."}</div>
         <div class="rsvp" style="margin-top:10px; margin-left:0;">
@@ -3371,7 +3383,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       const v = b.dataset.famRsvp;
       ep.rsvp[a.id] = v;
       if(v==="nao") ep.conv.delete(a.id);
-      if(v==="vai" && !ep.pub) ep.conv.add(a.id);
+      if(v==="vai") ep.conv.add(a.id);
       desenhaFamilia();
     }));
     cont.querySelectorAll("[data-fam-feito]").forEach(b=>b.addEventListener("click", ()=>{
