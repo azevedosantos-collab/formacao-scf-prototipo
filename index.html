@@ -539,6 +539,9 @@
     </div>
     <h2 class="titulo" id="plantel-titulo">Plantel</h2>
     <button class="btn verde" id="btn-novo-atleta" style="margin:0 0 10px;">＋ Adicionar atleta</button>
+    <button class="btn claro" id="btn-importar-plantel" style="margin:0 0 10px; display:none;">📥 Importar plantel (Excel/CSV)</button>
+    <input type="file" id="plantel-file" accept=".xlsx,.xls,.csv,.txt" style="display:none;">
+    <div class="cartao" id="plantel-previa" style="display:none; margin-bottom:10px;"></div>
     <div class="cartao form" id="form-atleta">
       <div style="font-weight:800; color:var(--verde-esc);" id="form-titulo">Novo atleta</div>
       <label>Nome completo *</label>
@@ -550,6 +553,14 @@
       </div>
       <label>N.º de licença</label>
       <input type="text" id="f-lic" placeholder="Ex.: 1501013">
+      <div class="linha">
+        <div><label>Data de nascimento</label><input type="date" id="f-nasc"></div>
+        <div><label>Exame médico válido até</label><input type="date" id="f-exame"></div>
+      </div>
+      <label>Encarregado de educação</label>
+      <input type="text" id="f-enc" placeholder="Ex.: Maria Silva">
+      <label>Telefone do encarregado</label>
+      <input type="tel" id="f-tel" placeholder="Ex.: 912 345 678">
       <div class="gr"><input type="checkbox" id="f-gr"><span>É guarda-redes</span></div>
       <div class="erro-form" id="f-erro"></div>
       <button class="btn verde" id="f-guardar">Guardar atleta</button>
@@ -590,8 +601,10 @@
       <div style="font-weight:800; color:var(--verde-esc);">Novo jogo</div>
       <label>Adversário *</label>
       <input type="text" id="j-adv" placeholder="Ex.: Anadia FC">
-      <label>Quando *</label>
-      <input type="text" id="j-quando" placeholder="Ex.: Sábado, 20/02/2027 · 14h00">
+      <div class="linha">
+        <div><label>Data *</label><input type="date" id="j-data"></div>
+        <div><label>Hora</label><input type="time" id="j-hora" value="14:00"></div>
+      </div>
       <label>Local</label>
       <input type="text" id="j-local" placeholder="Campo…">
       <label>Concentração</label>
@@ -853,34 +866,34 @@
 <script>
   // ============ Clubes (multi-clube) — dados de demonstração, todos fictícios ============
   const ATLETAS_SCF = [
-    {id:"a1",  num:1,  nome:"Vasco Ribeiro",    esc:"Sub-7", lic:"1501001", gr:true},
+    {id:"a1",  num:1,  nome:"Vasco Ribeiro",    esc:"Sub-7", lic:"1501001", gr:true, nasc:"2020-03-14", exame:"2027-06-30", enc:"Inês Ribeiro", tel:"912 345 601"},
     {id:"a2",  num:2,  nome:"Bernardo Almeida", esc:"Sub-7", lic:"1501002"},
     {id:"a3",  num:3,  nome:"Dinis Ferreira",   esc:"Sub-6", lic:"1501003"},
     {id:"a4",  num:4,  nome:"Gabriel Santos",   esc:"Sub-7", lic:"1501004"},
-    {id:"a5",  num:5,  nome:"Lourenço Antunes", esc:"Sub-7", lic:"1501005"},
+    {id:"a5",  num:5,  nome:"Lourenço Antunes", esc:"Sub-7", lic:"1501005", nasc:"2020-07-02", exame:"2027-01-20", enc:"Paulo Antunes", tel:"912 345 605"},
     {id:"a6",  num:6,  nome:"Lourenço Rebelo",  esc:"Sub-7", lic:"1501006"},
     {id:"a7",  num:7,  nome:"Miguel Rocha",     esc:"Sub-7", lic:"1501007"},
     {id:"a8",  num:8,  nome:"Santiago Lima",    esc:"Sub-7", lic:"1501008"},
     {id:"a9",  num:9,  nome:"Telmo Vieira",     esc:"Sub-6", lic:"1501009"},
-    {id:"a10", num:10, nome:"Bernardo Sousa",   esc:"Sub-7", lic:"1501010"},
+    {id:"a10", num:10, nome:"Bernardo Sousa",   esc:"Sub-7", lic:"1501010", nasc:"2019-11-25", exame:"2026-11-30", enc:"Carla Sousa", tel:"912 345 610"},
     {id:"a11", num:11, nome:"Vicente Melo",     esc:"Sub-5", lic:"1501011"},
     {id:"a12", num:12, nome:"Martim Costa",     esc:"Sub-7", lic:"1501012", gr:true}
   ];
   const JOGOS_SCF = [
     {id:1, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"7", numJogo:"1720.20.020.0",
-     quando:"Sábado, 09/01/2027 · 14h00", adv:"AC Famalicão", casa:true,
+     quando:"Sábado, 09/01/2027 · 14h00", data:"2027-01-09", hora:"14:00", adv:"AC Famalicão", casa:true,
      local:"Parque Desp. Constantino Marques Duarte", conc:"13h15"},
     {id:2, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"8", numJogo:"1720.20.023.0",
-     quando:"Sábado, 16/01/2027 · 14h00", adv:"Beira-Mar", casa:true,
+     quando:"Sábado, 16/01/2027 · 14h00", data:"2027-01-16", hora:"14:00", adv:"Beira-Mar", casa:true,
      local:"Parque Desp. Constantino Marques Duarte", conc:"13h15"},
     {id:3, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"9", numJogo:"—",
-     quando:"Sábado, 23/01/2027 · 14h00", adv:"Mourisquense", casa:false,
+     quando:"Sábado, 23/01/2027 · 14h00", data:"2027-01-23", hora:"14:00", adv:"Mourisquense", casa:false,
      local:"Campo do Mourisquense (Mourisca do Vouga)", conc:"12h45, no nosso parque (saída juntos)"},
     {id:4, tipo:"encontro", comp:"Encontro Mensal de Petizes", jornada:"—", numJogo:"—",
-     quando:"Domingo, 31/01/2027 · 14h30", adv:"Vários clubes convidados", casa:true,
+     quando:"Domingo, 31/01/2027 · 14h30", data:"2027-01-31", hora:"14:30", adv:"Vários clubes convidados", casa:true,
      local:"Parque Desp. Constantino Marques Duarte", conc:"13h45"},
     {id:5, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"10", numJogo:"—",
-     quando:"Sábado, 13/02/2027 · 14h00", adv:"Anadia FC", casa:false,
+     quando:"Sábado, 13/02/2027 · 14h00", data:"2027-02-13", hora:"14:00", adv:"Anadia FC", casa:false,
      local:"Campo do Anadia FC (Anadia)", conc:"12h45, no nosso parque (saída juntos)"}
   ];
   const ATLETAS_AZUL = [
@@ -895,10 +908,10 @@
   ];
   const JOGOS_AZUL = [
     {id:1, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"7", numJogo:"—",
-     quando:"Sábado, 09/01/2027 · 14h00", adv:"GD Ribeira", casa:true,
+     quando:"Sábado, 09/01/2027 · 14h00", data:"2027-01-09", hora:"14:00", adv:"GD Ribeira", casa:true,
      local:"Campo Municipal do Vale Azul", conc:"13h15"},
     {id:2, tipo:"torneio", comp:"Torneio de Inverno Sub/7 – Petizes", jornada:"8", numJogo:"—",
-     quando:"Sábado, 16/01/2027 · 14h00", adv:"SC Fermentelos", casa:false,
+     quando:"Sábado, 16/01/2027 · 14h00", data:"2027-01-16", hora:"14:00", adv:"SC Fermentelos", casa:false,
      local:"Parque Desp. Constantino Marques Duarte", conc:"13h00, no nosso campo (saída juntos)"}
   ];
   function criaEstado(atlList, jogosList){
@@ -996,25 +1009,36 @@
       window.scrollTo(0,0);
       if(b.dataset.ecra==="plantel" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
       if(b.dataset.ecra==="jogos" && typeof clubeAtual!=="undefined" && clubeAtual && typeof desenhaJogos==="function") desenhaJogos();
+      if(b.dataset.ecra==="treinos" && typeof clubeAtual!=="undefined" && clubeAtual){ if(typeof desenhaHoje==="function") desenhaHoje(); if(typeof desenhaPresencas==="function") desenhaPresencas(); if(typeof desenhaGrupos==="function") desenhaGrupos(); if(typeof desenhaJogoTreino==="function") desenhaJogoTreino(); }
     });
   });
 
   // ============ Plantel: lista + manutenção ============
   let editId = null;
+  function exameHTML(a){
+    if(!a || !a.exame) return "";
+    const dias = Math.round((new Date(a.exame + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 86400000);
+    const txt = a.exame.split("-").reverse().join("/");
+    if(dias < 0) return `<span style="color:#ff9c9c; font-weight:700;">🔴 Exame médico expirado a ${txt}</span>`;
+    if(dias <= 30) return `<span style="color:#ffd97d; font-weight:700;">🟡 Exame médico expira a ${txt}</span>`;
+    return `<span>✅ Exame médico até ${txt}</span>`;
+  }
   function desenhaPlantel(){
     if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-plantel", "esc-switch");
     const podeEd = (typeof podeEditarPlantel==="function") ? podeEditarPlantel() : false;
     document.getElementById("btn-novo-atleta").style.display = podeEd ? "block" : "none";
+    const bip = document.getElementById("btn-importar-plantel"); if(bip) bip.style.display = podeEd ? "block" : "none";
     if(!podeEd) fechaForm();
     document.getElementById("plantel-titulo").textContent = `Plantel — ${atletas.length} craques (demonstração)`;
     document.getElementById("lista-plantel").innerHTML = [...atletas].sort(porNum).map(a=>`
       <div class="cartao">
         <div class="atleta">
           <div class="num">${a.num}</div>
-          <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc} · Lic. ${esc(a.lic||"—")}${a.gr?" · Guarda-redes":""}</div></div>
+          <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc} · Lic. ${esc(a.lic||"—")}${a.gr?" · Guarda-redes":""}</div>${a.enc ? `<div class="det">Enc.: ${esc(a.enc)}${a.tel ? " · " + esc(a.tel) : ""}</div>` : ""}${exameHTML(a) ? `<div class="det">${exameHTML(a)}</div>` : ""}</div>
           ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${a.esc}</span>`}
         </div>
         <div class="badges-row">${typeof badgesHTML==="function" && clubeAtual ? badgesHTML(a) : ""}</div>
+        ${(()=>{ if(typeof totaisPres!=="function" || !escAtualObj() || !escAtualObj().presHist) return ""; const t = totaisPres(escAtualObj()).tot[a.id]; return t && t.seguidas>=2 ? `<div class="det" style="color:#ff9c9c; font-weight:700; margin-top:4px;">⚠ ${t.seguidas} faltas seguidas aos treinos</div>` : ""; })()}
         ${(podeEd || (perfilAtual && perfilAtual.tipo==="treinador")) ? `<div style="display:flex; gap:6px; margin-top:10px;">
           <button class="mini" data-avaliar="${a.id}">📈 Avaliações</button>
           ${podeEd ? `<button class="mini" data-editar="${a.id}">✏️ Editar</button>
@@ -1042,6 +1066,10 @@
     document.getElementById("f-num").value = a ? a.num : "";
     document.getElementById("f-esc").value = a ? a.esc : "Sub-7";
     document.getElementById("f-lic").value = a ? (a.lic||"") : "";
+    document.getElementById("f-nasc").value = a ? (a.nasc||"") : "";
+    document.getElementById("f-exame").value = a ? (a.exame||"") : "";
+    document.getElementById("f-enc").value = a ? (a.enc||"") : "";
+    document.getElementById("f-tel").value = a ? (a.tel||"") : "";
     document.getElementById("f-gr").checked = a ? !!a.gr : false;
     document.getElementById("f-erro").textContent = "";
     document.getElementById("form-atleta").classList.add("aberto");
@@ -1078,16 +1106,20 @@
     const num = parseInt(document.getElementById("f-num").value, 10);
     const esc = document.getElementById("f-esc").value;
     const lic = document.getElementById("f-lic").value.trim();
+    const nasc = document.getElementById("f-nasc").value;
+    const exame = document.getElementById("f-exame").value;
+    const enc = document.getElementById("f-enc").value.trim();
+    const tel = document.getElementById("f-tel").value.trim();
     const gr = document.getElementById("f-gr").checked;
     const erro = document.getElementById("f-erro");
     if(!nome){ erro.textContent = "Falta o nome completo."; return; }
     if(!num || num<1 || num>99){ erro.textContent = "O número de camisola tem de ser entre 1 e 99."; return; }
     if(atletas.some(a=>a.num===num && a.id!==editId)){ erro.textContent = `O número ${num} já é do ${atletas.find(a=>a.num===num).nome}.`; return; }
     if(editId){
-      Object.assign(atl(editId), {nome, num, esc, lic, gr});
+      Object.assign(atl(editId), {nome, num, esc, lic, gr, nasc, exame, enc, tel});
     } else {
       const id = "a" + Date.now();
-      atletas.push({id, num, nome, esc, lic, gr});
+      atletas.push({id, num, nome, esc, lic, gr, nasc, exame, enc, tel});
       iniciaEstadoAtleta(id); // entra nas respostas/convocatórias dos jogos (por convocar)
     }
     fechaForm(); desenhaPlantel(); desenhaEspaco();
@@ -1097,6 +1129,18 @@
   // ============ Jogos: lista ============
   function jogoOficial(j){ return !!j && (j.tipo==="torneio" || j.tipo==="campeonato"); }
   function idJogo(raw){ return /^\d+$/.test(String(raw)) ? +raw : raw; }
+  const DIAS_SEM = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+  function hojeISO(){ const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0"); }
+  function quandoDe(dataISO, hora){ if(!dataISO) return ""; const p = dataISO.split("-").map(Number); const dt = new Date(p[0], p[1]-1, p[2]); return DIAS_SEM[dt.getDay()] + ", " + String(p[2]).padStart(2,"0") + "/" + String(p[1]).padStart(2,"0") + "/" + p[0] + " · " + (hora||"14:00").replace(":", "h"); }
+  function proxJogo(){
+    const isoH = hojeISO();
+    const comData = jogos.filter(j=>j.data);
+    if(comData.length){
+      const fut = comData.filter(j=>j.data >= isoH).sort((a,b)=>((a.data||"")+(a.hora||"")).localeCompare((b.data||"")+(b.hora||"")));
+      if(fut.length) return fut[0];
+    }
+    return jogos[0] || null;
+  }
   function desenhaJogos(){
     if(typeof preencheSeletorEscalao==="function") preencheSeletorEscalao("sel-escalao-jogos", "esc-switch-jogos");
     const bnJ = document.getElementById("btn-novo-jogo");
@@ -1150,8 +1194,10 @@
           ${j.tipo==="encontro"
             ? `<label class="det">Nome do encontro</label><input type="text" id="ej-comp" value="${esc(j.comp)}">`
             : `<label class="det">Adversário</label><input type="text" id="ej-adv" value="${esc(j.adv)}">`}
-          <label class="det" style="display:block; margin-top:8px;">Quando (ex.: Sábado, 09/01/2027 · 14h00)</label>
-          <input type="text" id="ej-quando" value="${esc(j.quando)}">
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <div style="flex:1;"><label class="det">Data</label><input type="date" id="ej-data" value="${esc(j.data||"")}"></div>
+            <div style="flex:1;"><label class="det">Hora</label><input type="time" id="ej-hora" value="${esc(j.hora||"14:00")}"></div>
+          </div>
           <div style="display:flex; gap:8px; margin-top:8px;">
             <div style="flex:1;"><label class="det">Casa ou fora</label><select id="ej-casa"><option value="1" ${j.casa?"selected":""}>🏠 Em casa</option><option value="0" ${j.casa?"":"selected"}>🚌 Fora</option></select></div>
             <div style="flex:1;"><label class="det">Concentração</label><input type="text" id="ej-conc" value="${esc(j.conc)}"></div>
@@ -1328,11 +1374,13 @@
       bej.addEventListener("click", ()=>{ fej.style.display = fej.style.display==="none" ? "block" : "none"; });
       document.getElementById("ej-guardar").addEventListener("click", ()=>{
         const erro = document.getElementById("ej-erro");
-        const quando = document.getElementById("ej-quando").value.trim();
-        if(!quando){ erro.textContent = "O «quando» não pode ficar vazio."; return; }
+        const ejData = document.getElementById("ej-data").value;
+        const ejHora = document.getElementById("ej-hora").value || "14:00";
+        if(!ejData){ erro.textContent = "A data não pode ficar vazia."; return; }
+        const quando = quandoDe(ejData, ejHora);
         if(j.tipo==="encontro"){ const cp = document.getElementById("ej-comp"); if(cp && cp.value.trim()) j.comp = cp.value.trim(); }
         else { const av = document.getElementById("ej-adv"); if(av && av.value.trim()) j.adv = av.value.trim(); }
-        j.quando = quando;
+        j.quando = quando; j.data = ejData; j.hora = ejHora;
         j.casa = document.getElementById("ej-casa").value==="1";
         j.conc = document.getElementById("ej-conc").value.trim() || "—";
         j.local = document.getElementById("ej-local").value.trim() || "—";
@@ -1543,6 +1591,12 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     }
     return n;
   }
+  function minPorPeriodo(R){
+    if(!R || !R.duracao) return 0;
+    const m = String(R.duracao).match(/(\d+)\s*×\s*(\d+)(?:[.,](\d+))?\s*min(?:\s*(\d+)\s*s)?/);
+    if(m) return (+m[2]) + (m[3] ? +("0." + m[3]) : 0) + (m[4] ? +m[4]/60 : 0);
+    return 0;
+  }
   function regraAtual(){
     const c = clube(); if(!c) return null;
     const af = c.af || "aveiro", grupo = grupoEsc(c.escNome);
@@ -1688,7 +1742,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       const [hh, mi] = hora.split(":").map(Number);
       const concDt = new Date(+ano, +mm-1, +dd, hh, mi - 45);
       const conc = String(concDt.getHours()).padStart(2,"0") + "h" + String(concDt.getMinutes()).padStart(2,"0");
-      jogos.push({ escNome: escCtx, incerto, jogo: { id:"imp"+Date.now()+jogos.length+Math.floor(Math.random()*999), tipo:"campeonato", comp:"Calendário importado", jornada:"—", numJogo:"—", quando, adv, casa, local: local || "Campo a definir", conc } });
+      jogos.push({ escNome: escCtx, incerto, jogo: { id:"imp"+Date.now()+jogos.length+Math.floor(Math.random()*999), tipo:"campeonato", comp:"Calendário importado", jornada:"—", numJogo:"—", quando, data: ano + "-" + mm + "-" + dd, hora, adv, casa, local: local || "Campo a definir", conc } });
     }
     return jogos;
   }
@@ -1791,6 +1845,100 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   if(calFile) calFile.addEventListener("change", ()=>{ if(calFile.files[0]) leFicheiroCal(calFile.files[0]); calFile.value = ""; });
   window.FormacaoCal = { analisa: analisaCalendario, previa: mostraPreviaCal, confirma: confirmaCal, setImp: v=>{ calImportados = v; } };
 
+  // ============ Importar plantel (Excel/CSV/texto) ============
+  let plantelImportados = [];
+  function analisaPlantel(texto){
+    const out = []; let cab = null;
+    for(const bruta of texto.split(/\r?\n/)){
+      const linha = bruta.trim(); if(!linha) continue;
+      const cols = linha.split(/[;,]/).map(x=>x.trim());
+      const low = cols.map(x=>normTxt(x));
+      if(low.some(x=>x==="nome" || x.indexOf("nome")===0) && low.some(x=>x.includes("licen") || x.includes("numero") || x.includes("escal") || x.includes("camisola"))){ cab = low; continue; }
+      let nome = "", num = 0, escP = "Sub-7", lic = "", gr = false;
+      if(cab){
+        cols.forEach((v,i)=>{ const h = cab[i] || "";
+          if(h.includes("nome")) nome = v;
+          else if(h.includes("numero") || h.includes("camisola") || h==="n") num = parseInt(v, 10) || 0;
+          else if(h.includes("licen")) lic = v;
+          else if(h.includes("escal") || h.includes("sub")) escP = v;
+          else if(h.includes("guarda") || h==="gr") gr = /^(sim|s|1|x)$/i.test(v);
+        });
+      } else {
+        nome = cols[0] || ""; num = parseInt(cols[1], 10) || 0;
+        if(cols[2]) escP = cols[2];
+        if(cols[3]) lic = cols[3];
+        if(cols[4]) gr = /sim|gr/i.test(cols[4]);
+      }
+      if(!nome || nome.length < 3 || normTxt(nome)==="nome") continue;
+      const m = normTxt(escP).match(/sub[ -]?(\d{1,2})/);
+      escP = /escolinhas/i.test(escP) ? "Escolinhas" : (m ? "Sub-" + m[1] : "Sub-7");
+      out.push({ nome, num, esc: escP, lic, gr });
+    }
+    return out;
+  }
+  function mostraPreviaPlantel(){
+    const box = document.getElementById("plantel-previa");
+    if(!box) return;
+    if(!plantelImportados.length){
+      box.style.display = "block";
+      box.innerHTML = "<b>Não encontrei atletas legíveis neste ficheiro.</b><div class='det' style='margin-top:4px;'>Cada linha precisa pelo menos do nome. Colunas aceites: Nome, Número, Escalão (Sub-7…), Licença, GR.</div>";
+      return;
+    }
+    const existentes = new Set(atletas.map(a=>normTxt(a.nome)));
+    const novos = plantelImportados.filter(p=>!existentes.has(normTxt(p.nome)));
+    box.style.display = "block";
+    box.innerHTML = `<div style="font-weight:800;">📥 Plantel lido — ${plantelImportados.length} atletas (${novos.length} novos)</div>
+      <div class="det" style="margin-top:4px;">${plantelImportados.map(p=>esc(p.nome) + " · nº " + (p.num || "por atribuir") + " · " + esc(p.esc) + (existentes.has(normTxt(p.nome)) ? " · <i>já existe — ignorado</i>" : "")).join("<br>")}</div>
+      <button class="btn verde" id="btn-plantel-confirmar" style="margin-top:10px;">✅ Adicionar ${novos.length} ao plantel</button>
+      <button class="btn claro" id="btn-plantel-cancelar" style="margin-top:6px;">Cancelar</button>`;
+    document.getElementById("btn-plantel-cancelar").addEventListener("click", ()=>{ plantelImportados = []; box.style.display = "none"; });
+    document.getElementById("btn-plantel-confirmar").addEventListener("click", confirmaPlantel);
+  }
+  function confirmaPlantel(){
+    const existentes = new Set(atletas.map(a=>normTxt(a.nome)));
+    const usados = new Set(atletas.map(a=>a.num));
+    let add = 0;
+    plantelImportados.forEach((p, i)=>{
+      if(existentes.has(normTxt(p.nome))) return;
+      let num = p.num;
+      if(!num || usados.has(num)){ num = 1; while(usados.has(num)) num++; }
+      usados.add(num);
+      const id = "a" + Date.now() + i;
+      atletas.push({ id, num, nome: p.nome, esc: p.esc, lic: p.lic, gr: p.gr });
+      iniciaEstadoAtleta(id);
+      add++;
+    });
+    plantelImportados = [];
+    const box = document.getElementById("plantel-previa");
+    box.style.display = "block";
+    box.innerHTML = `<b>✅ Plantel atualizado:</b> ${add} atletas adicionados ao escalão atual.`;
+    desenhaPlantel();
+  }
+  async function leFicheiroPlantel(file){
+    const box = document.getElementById("plantel-previa");
+    box.style.display = "block"; box.innerHTML = "⏳ A ler o ficheiro…";
+    try {
+      let texto = "";
+      const nomeF = (file.name||"").toLowerCase();
+      if(/\.xlsx?$/.test(nomeF)){
+        await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "XLSX");
+        const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
+        texto = wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n], {dateNF:"dd/mm/yyyy"})).join("\n");
+      } else {
+        texto = await file.text();
+      }
+      plantelImportados = analisaPlantel(texto);
+      mostraPreviaPlantel();
+    } catch(e){
+      box.innerHTML = "<b>Não consegui ler este ficheiro.</b><div class='det' style='margin-top:4px;'>No protótipo, o leitor de Excel carrega da internet — confirma a ligação e tenta outra vez.</div>";
+    }
+  }
+  const btnImpP = document.getElementById("btn-importar-plantel");
+  if(btnImpP) btnImpP.addEventListener("click", ()=>document.getElementById("plantel-file").click());
+  const fileImpP = document.getElementById("plantel-file");
+  if(fileImpP) fileImpP.addEventListener("change", ()=>{ if(fileImpP.files && fileImpP.files[0]) leFicheiroPlantel(fileImpP.files[0]); fileImpP.value = ""; });
+  window.FormacaoPlantel = { analisa: analisaPlantel, setImp: v=>{ plantelImportados = v; }, previa: mostraPreviaPlantel, confirma: confirmaPlantel };
+
   const btnNJ = document.getElementById("btn-novo-jogo");
   if(btnNJ) btnNJ.addEventListener("click", ()=>{
     const f = document.getElementById("form-jogo");
@@ -1801,15 +1949,17 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   const btnJG = document.getElementById("j-guardar");
   if(btnJG) btnJG.addEventListener("click", ()=>{
     const adv = document.getElementById("j-adv").value.trim();
-    const quando = document.getElementById("j-quando").value.trim();
+    const data = document.getElementById("j-data").value;
+    const hora = document.getElementById("j-hora").value || "14:00";
+    const quando = quandoDe(data, hora);
     const erro = document.getElementById("j-erro");
-    if(!adv || !quando){ erro.textContent = "Preenche pelo menos o adversário e o quando."; return; }
+    if(!adv || !data){ erro.textContent = "Preenche pelo menos o adversário e a data."; return; }
     erro.textContent = "";
     const tipo = document.getElementById("j-tipo").value;
-    const id = jogos.reduce((mx,j)=>Math.max(mx,j.id),0) + 1;
-    jogos.push({ id, tipo,
+    const id = jogos.reduce((mx,j)=>Math.max(mx, +j.id||0),0) + 1;
+    jogos.push({ id, tipo, data, hora,
       comp: (document.getElementById("j-comp").value.trim()) || (tipo==="encontro" ? "Encontro Mensal de " + ((clube()||{}).escNome||"Petizes") : tipo==="campeonato" ? "Campeonato — " + ((clube()||{}).escNome||"Petizes") : "Torneio — " + ((clube()||{}).escNome||"Petizes")),
-      jornada:"—", numJogo:"—", quando, adv,
+      jornada:"—", numJogo:"—", quando, data, hora, adv,
       casa: document.getElementById("j-casa").value==="1",
       local: document.getElementById("j-local").value.trim() || "—",
       conc: document.getElementById("j-conc").value.trim() || "—" });
@@ -2097,7 +2247,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function desenhaHoje(){
     const cont = document.getElementById("hoje-conteudo");
     if(!cont || !clubeAtual) return;
-    const prox = jogos[0] || null;
+    const prox = proxJogo();
     const ep = prox ? estado[prox.id] : null;
     const conf = ep ? atletas.filter(a=>ep.rsvp[a.id]==="vai").length : 0;
     const semR = ep ? atletas.filter(a=>ep.rsvp[a.id]==="sem" || !ep.rsvp[a.id]).length : 0;
@@ -2122,22 +2272,51 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   }
 
   // ============ Presenças e grupos ============
+  function presDataDe(c){ if(!c.treinoData) c.treinoData = hojeISO(); return c.treinoData; }
+  function carregaPres(c){
+    if(!c.presHist) c.presHist = {};
+    const reg = c.presHist[presDataDe(c)];
+    c.presencas = {}; c.justif = {};
+    if(reg){ (reg.p||[]).forEach(id=>{ c.presencas[id] = true; }); (reg.j||[]).forEach(id=>{ c.justif[id] = true; }); }
+    else if(!c._presInit){
+      c._presInit = true;
+      const prox = proxJogo(); const ep = prox ? estado[prox.id] : null;
+      atletas.forEach(a=>{ if(ep && ep.rsvp[a.id]==="vai") c.presencas[a.id] = true; });
+      guardaPres(c);
+    }
+  }
+  function guardaPres(c){
+    if(!c.presHist) c.presHist = {};
+    const p = atletas.filter(a=>c.presencas && c.presencas[a.id]).map(a=>a.id);
+    const j = atletas.filter(a=>c.justif && c.justif[a.id]).map(a=>a.id);
+    if(p.length || j.length) c.presHist[presDataDe(c)] = { p, j };
+    else delete c.presHist[presDataDe(c)];
+  }
+  function totaisPres(c){
+    const datas = Object.keys((c && c.presHist) || {}).sort();
+    const tot = {};
+    atletas.forEach(a=>{ tot[a.id] = { p:0, j:0, f:0, seguidas:0 }; });
+    datas.forEach(dt=>{ const reg = c.presHist[dt]; atletas.forEach(a=>{ if((reg.p||[]).includes(a.id)) tot[a.id].p++; else if((reg.j||[]).includes(a.id)) tot[a.id].j++; else tot[a.id].f++; }); });
+    atletas.forEach(a=>{ let n = 0; for(let i=datas.length-1; i>=0; i--){ const reg = c.presHist[datas[i]]; if((reg.p||[]).includes(a.id) || (reg.j||[]).includes(a.id)) break; n++; } tot[a.id].seguidas = n; });
+    return { datas, tot };
+  }
   function desenhaPresencas(){
     const cont = document.getElementById("pres-conteudo");
     if(!cont || !clubeAtual) return;
     const c = escAtualObj();
     if(!c) return;
-    if(!c.presencas){
-      c.presencas = {};
-      const prox = jogos[0] || null; const ep = prox ? estado[prox.id] : null;
-      atletas.forEach(a=>{ c.presencas[a.id] = ep ? ep.rsvp[a.id]==="vai" : false; });
-    }
+    carregaPres(c);
     const presentes = atletas.filter(a=>c.presencas[a.id]).length;
+    const tp = totaisPres(c);
     cont.innerHTML = `
-      <div class="det" style="font-size:13.5px;">Um toque por atleta. Quem respondeu «vai» ao próximo jogo já vem assinalado. <b>${presentes} de ${atletas.length} presentes.</b><br>💪 Nos presentes, o seletor <b>RPE</b> regista o esforço percebido (1–10); aparece nas avaliações do atleta.</div>
-      <div style="margin-top:8px;">${atletas.map(a=>`<div class="cartao atleta" style="margin-bottom:8px;"><div class="num">${a.num}</div><div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}</div></div>
-        <button class="chip ${c.presencas[a.id]?"on":""}" data-pres="${a.id}" style="margin-left:auto; min-height:44px;">${c.presencas[a.id]?"✔ Presente":"Marcar"}</button>${c.presencas[a.id] ? `<select data-rpe="${a.id}" aria-label="Esforço percebido (RPE)" style="width:92px; min-height:44px; margin:0 0 0 6px;"><option value="">RPE…</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${(c.rpe||{})[a.id]===n?" selected":""}>${n}/10</option>`).join("")}</select>` : ""}</div>`).join("")}</div>`;
-    cont.querySelectorAll("[data-pres]").forEach(b=>b.addEventListener("click", ()=>{ c.presencas[b.dataset.pres] = !c.presencas[b.dataset.pres]; desenhaPresencas(); desenhaGrupos(); }));
+      <div class="det" style="font-size:13.5px;">Treino de <input type="date" id="eq-data" value="${presDataDe(c)}" style="width:auto; display:inline-block; margin:0 4px;"> — cada treino fica registado com a sua data; muda a data para veres ou corrigires outro treino.<br>Um toque marca presença; <b>J</b> marca falta justificada. <b>${presentes} de ${atletas.length} presentes.</b><br>💪 Nos presentes, o seletor <b>RPE</b> regista o esforço percebido (1–10); aparece nas avaliações do atleta.</div>
+      <div style="margin-top:8px;">${atletas.map(a=>{ const jus = !c.presencas[a.id] && !!c.justif[a.id]; return `<div class="cartao atleta" style="margin-bottom:8px;"><div class="num">${a.num}</div><div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}</div></div>
+        <button class="chip ${c.presencas[a.id]||jus?"on":""}" data-pres="${a.id}" style="margin-left:auto; min-height:44px;">${c.presencas[a.id]?"✔ Presente":jus?"✔ Justificada":"Marcar"}</button>${c.presencas[a.id] ? `<select data-rpe="${a.id}" aria-label="Esforço percebido (RPE)" style="width:92px; min-height:44px; margin:0 0 0 6px;"><option value="">RPE…</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${(c.rpe||{})[a.id]===n?" selected":""}>${n}/10</option>`).join("")}</select>` : `<button class="chip ${jus?"on":""}" data-presj="${a.id}" style="min-height:44px; margin-left:6px;" title="Falta justificada">J</button>`}</div>`; }).join("")}</div>
+      ${tp.datas.length ? `<h3 class="subtitulo">📊 Época — presenças (${tp.datas.length} treino${tp.datas.length>1?"s":""} registados)</h3>` + atletas.map(a=>{ const t = tp.tot[a.id]; const pct = Math.round(t.p/tp.datas.length*100); return `<div class="det" style="font-size:13.5px; padding:3px 0;">${esc(a.nome)} — <b>${t.p}/${tp.datas.length}</b> treinos (${pct}%)${t.j?` · ${t.j} justificada${t.j>1?"s":""}`:""}${t.seguidas>=2?` · <span style="color:#ff9c9c; font-weight:700;">⚠ ${t.seguidas} faltas seguidas</span>`:""}</div>`; }).join("") : ""}`;
+    const eqd = document.getElementById("eq-data");
+    if(eqd) eqd.addEventListener("change", ()=>{ c.treinoData = eqd.value || hojeISO(); carregaPres(c); desenhaPresencas(); desenhaGrupos(); });
+    cont.querySelectorAll("[data-pres]").forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.pres; if(c.justif[id] && !c.presencas[id]){ delete c.justif[id]; c.presencas[id] = true; } else { c.presencas[id] = !c.presencas[id]; if(c.presencas[id]) delete c.justif[id]; } guardaPres(c); desenhaPresencas(); desenhaGrupos(); }));
+    cont.querySelectorAll("[data-presj]").forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.presj; if(c.justif[id]) delete c.justif[id]; else { c.justif[id] = true; delete c.presencas[id]; } guardaPres(c); desenhaPresencas(); desenhaGrupos(); }));
     cont.querySelectorAll("[data-rpe]").forEach(sel=>sel.addEventListener("change", ()=>{ if(!c.rpe) c.rpe = {}; if(sel.value) c.rpe[sel.dataset.rpe] = +sel.value; else delete c.rpe[sel.dataset.rpe]; }));
   }
   let gruposAtuais = null;
@@ -2165,7 +2344,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function desenhaJogoTreino(){
     const cont = document.getElementById("jogotreino-conteudo");
     if(!cont || !clubeAtual) return;
-    const prox = jogos[0] || null;
+    const prox = proxJogo();
     if(!prox){ cont.innerHTML = '<p class="nota">Sem jogos marcados.</p>'; return; }
     const ep = estado[prox.id];
     cont.innerHTML = `
@@ -2862,6 +3041,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         <div class="det">${lista.length ? `Última: ${esc(ult.data)} · média ${avalMedia(ult).toFixed(1)}/5${lista.length>1 ? ` · evolução ${evol>=0?"▲ +":"▼ "}${evol.toFixed(1)} desde a primeira` : ""}` : "Ainda sem avaliações registadas."}</div></div>
         <button class="mini" id="aval-fechar" style="margin-left:auto;">Fechar</button></div>
       ${(escAtualObj().rpe && escAtualObj().rpe[a.id]) ? `<div class="det" style="margin-top:6px;">💪 Esforço percebido no último treino (RPE): <b>${escAtualObj().rpe[a.id]}/10</b></div>` : ""}
+      ${(()=>{ let jg = 0, per = 0; jogos.forEach(j=>{ const e2 = estado[j.id]; if(e2 && e2.per[a.id]){ const n2 = e2.per[a.id].size; if(n2 > 0){ jg++; per += n2; } } }); if(!jg) return ""; const mins = Math.round(per * minPorPeriodo(regraAtual())); return `<div class="det" style="margin-top:6px;">⏱ Época: ${jg} jogo${jg>1?"s":""} · ${per} período${per>1?"s":""} jogados · ≈${mins} min em campo</div>`; })()}
       ${lista.slice().reverse().map(av=>`<div style="margin-top:10px;"><div style="font-weight:800; font-size:13.5px;">🗓 ${esc(av.data)}${av.obs?` · <span style="font-weight:600;">${esc(av.obs)}</span>`:""}</div>${barrasAval(av)}</div>`).join("")}
       ${podeEd ? `<h3 class="subtitulo">Nova avaliação</h3>
       ${AVAL_DIM.map(([k,l])=>`<label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:8px 0 3px;">${l}</label><select id="av-${k}">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===3?" selected":""}>${n}</option>`).join("")}</select>`).join("")}
@@ -2976,6 +3156,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     document.getElementById("ecra-"+ecra).classList.add("ativo");
     window.scrollTo(0,0);
     if(ecra==="plantel" && typeof desenhaPlantel==="function" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
+    if(ecra==="treinos" && typeof clubeAtual!=="undefined" && clubeAtual){ if(typeof desenhaHoje==="function") desenhaHoje(); if(typeof desenhaPresencas==="function") desenhaPresencas(); if(typeof desenhaGrupos==="function") desenhaGrupos(); if(typeof desenhaJogoTreino==="function") desenhaJogoTreino(); }
     if(ecra==="clube" && typeof clubeAtual!=="undefined" && clubeAtual){ if(typeof desenhaPlanoEpoca==="function") desenhaPlanoEpoca(); if(typeof desenhaDossier==="function") desenhaDossier(); }
   }
   function preencheSelectsAtletas(){
@@ -3344,7 +3525,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const bs = badgesDe(a.id);
     const meus = listaDesafios().filter(d=>d.atletaId===a.id);
     const pend = meus.filter(d=>!d.feito), feitos = meus.filter(d=>d.feito);
-    const prox = jogos[0] || null;
+    const prox = proxJogo();
     const ep = prox ? estado[prox.id] : null;
     const primeiro = a.nome.split(" ")[0];
     const qAtiva = escAtualObj().quotas && escAtualObj().quotas.ativa;
