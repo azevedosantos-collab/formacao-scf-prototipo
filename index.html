@@ -1052,7 +1052,8 @@
     const s = escAtualObj().staff || {};
     const poe = (id, val) => { document.getElementById(id).value = (val && val !== "—") ? val : ""; };
     poe("st-delegado", s.delegado); poe("st-dp", s.dp); poe("st-treinador", s.treinador); poe("st-estagiario", s.estagiario);
-    const pode = false;
+    const perfS = (typeof perfilAtual !== "undefined") ? perfilAtual : null;
+    const pode = !!perfS && (perfS.tipo==="coordenador" || perfS.tipo==="adjunto");
     ["st-delegado", "st-dp", "st-treinador", "st-estagiario"].forEach(id => { document.getElementById(id).disabled = !pode; });
     document.getElementById("btn-staff").style.display = pode ? "block" : "none";
     document.getElementById("staff-nota").style.display = pode ? "none" : "block";
