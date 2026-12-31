@@ -611,10 +611,16 @@
   <!-- AVISOS -->
   <section id="ecra-avisos" class="ecra">
     <h2 class="titulo">📢 Avisos à equipa</h2>
-    <p class="nota" style="margin-top:0;">Escolhe o jogo e o tipo de aviso: o texto é gerado com os dados certos (adversário, data, casa/fora) e <b>pode ser editado</b> antes de copiar.</p>
+    <p class="nota" style="margin-top:0;">Escreve o que queres dizer, com as tuas palavras — ou usa os atalhos. O texto é gerado com os dados certos (adversário, data, casa/fora) e <b>pode ser editado</b> antes de copiar.</p>
+    <div class="cartao" style="border-color:var(--verde); margin-bottom:12px;">
+      <label style="font-weight:800; color:#7dffcb;">✍️ Diz-me o que queres comunicar</label>
+      <textarea id="av-prompt" placeholder="Ex.: o treino de quinta passa para as 19h porque o campo está ocupado — cheguem 10 minutos antes, pf" style="min-height:64px; margin-top:6px;"></textarea>
+      <button class="btn verde" id="btn-av-prompt" style="margin-top:8px;">✨ Gerar a mensagem</button>
+      <p class="nota" style="margin-bottom:0;">Tudo dentro da app, sem serviços externos: a app reconhece o assunto (cancelar, mudar a hora, quem vai, documentos…) e compõe a mensagem com as tuas palavras e os dados do jogo escolhido abaixo. Revês e editas o texto final antes de copiar.</p>
+    </div>
     <h3 class="subtitulo" style="margin-top:0;">Jogo</h3>
     <div class="chips" id="aviso-jogos"></div>
-    <h3 class="subtitulo">Tipo de aviso</h3>
+    <h3 class="subtitulo">Ou usa um atalho rápido</h3>
     <div class="chips" id="aviso-tipos"></div>
     <textarea id="texto-aviso"></textarea>
     <button class="btn claro" id="btn-copiar-aviso">📋 Copiar aviso</button>
@@ -1826,6 +1832,34 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   });
   document.getElementById("btn-wa-aviso").addEventListener("click", ()=>{
     abrirWhatsApp(document.getElementById("texto-aviso").value);
+  });
+  document.getElementById("btn-av-prompt").addEventListener("click", ()=>{
+    const campo = document.getElementById("av-prompt");
+    const bruto = campo.value.trim();
+    const okA = document.getElementById("ok-aviso");
+    if(!bruto){ okA.textContent = "Escreve primeiro, na linha de cima, o que queres comunicar."; campo.focus(); return; }
+    const j = jogos.find(x=>x.id===avisoJogo);
+    const escNomeP = ((clube()||{}).escNome||"Petizes").toUpperCase();
+    const sem = bruto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let corpo = bruto.charAt(0).toUpperCase() + bruto.slice(1);
+    corpo = corpo.replace(/(\d{1,2})\s*h\s*(\d{2})?/g, (m, h, mi)=>"*" + h + "h" + (mi||"") + "*").replace(/(\d{1,2}):(\d{2})/g, "*$1:$2*");
+    if(!/[.!?…]$/.test(corpo)) corpo += ".";
+    let emoji = "📢", titulo = "AVISO";
+    if(/cancel|nao ha|adiad|suspens/.test(sem)){ emoji = "🌧"; titulo = "AVISO"; }
+    else if(/quem vai|confirm|presenca|podem ir/.test(sem)){ emoji = "🙋"; titulo = "QUEM VAI?"; }
+    else if(/passa para|muda|altera|nova hora|comeca/.test(sem)){ emoji = "🕐"; titulo = "ALTERAÇÃO"; }
+    else if(/lembr|nao se esquec|e ja|amanha/.test(sem)){ emoji = "⚽"; titulo = "LEMBRETE"; }
+    else if(/document|exame|licenca|entreg/.test(sem)){ emoji = "📄"; titulo = "DOCUMENTO EM FALTA"; }
+    let txt = emoji + " *" + titulo + " — " + escNomeP + "* " + emoji + "\n\nOlá a todos!\n\n" + corpo;
+    if(/quem vai|confirm|presenca/.test(sem)) txt += "\n\nRespondam pf a esta mensagem com *VAI* ou *NÃO VAI* e o nome do craque.";
+    if(j){
+      txt += "\n\n" + (j.casa ? "🏠" : "🚌") + " " + clube().nome + " 🆚 " + j.adv + "\n🗓 " + j.quando + "\n📍 " + j.local + "\n⏰ Concentração: " + j.conc;
+    } else if(avisoJogo===0){
+      txt += "\n\n🏃 Treino semanal — terça-feira, 18h00, no nosso parque.";
+    }
+    txt += "\n\nObrigado a todos! 🙏";
+    document.getElementById("texto-aviso").value = txt;
+    okA.textContent = "✅ Mensagem composta das tuas palavras, sem sair da app — revê e edita o texto antes de copiar.";
   });
 
   // ============ FAQ ============
