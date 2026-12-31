@@ -652,9 +652,9 @@
     <input id="faq-busca" type="search" placeholder="🔎 Procurar na FAQ… (ex.: periodos, cartao, lesao, N020)">
     <div id="lista-faq" style="margin-top:10px;"></div>
     <div class="cartao" style="background:var(--verde-claro); border-color:var(--verde);">
-      <div style="font-weight:700; font-size:14.5px;">🤖 O assistente do clube responde no botão redondo, no canto inferior direito</div>
+      <div style="font-weight:700; font-size:14.5px;">🤖 O assistente do clube está em revisão</div>
       <div class="det" style="font-size:13px; color:var(--cinz); line-height:1.55; margin-top:4px;">
-        O bot responde <b>só a partir desta FAQ e dos regulamentos</b>, com a fonte citada. Se a resposta não estiver na base, diz que não consta — regras e prazos não se inventam.
+        Estamos a rever as respostas do assistente antes de o voltar a mostrar — uma resposta errada com um artigo citado tira mais confiança do que não haver assistente. Entretanto, as respostas verificadas estão todas nesta FAQ, cada uma com a fonte.
       </div>
     </div>
   </section>
@@ -1039,8 +1039,8 @@
       <div class="cartao">
         <div class="atleta">
           <div class="num">${a.num}</div>
-          <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc} · Lic. ${esc(a.lic||"—")}${a.gr?" · Guarda-redes":""}</div>${a.enc ? `<div class="det">Enc.: ${esc(a.enc)}${a.tel ? " · " + esc(a.tel) : ""}</div>` : ""}${exameHTML(a) ? `<div class="det">${exameHTML(a)}</div>` : ""}</div>
-          ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${a.esc}</span>`}
+          <div><div class="nome">${esc(a.nome)}</div><div class="det">${esc(a.esc)} · Lic. ${esc(a.lic||"—")}${a.gr?" · Guarda-redes":""}</div>${a.enc ? `<div class="det">Enc.: ${esc(a.enc)}${a.tel ? " · " + esc(a.tel) : ""}</div>` : ""}${exameHTML(a) ? `<div class="det">${exameHTML(a)}</div>` : ""}</div>
+          ${a.gr?'<span class="tag gr">GR</span>':`<span class="tag ${a.esc!=="Sub-7"?"sub6":""}">${esc(a.esc)}</span>`}
         </div>
         <div class="badges-row">${typeof badgesHTML==="function" && clubeAtual ? badgesHTML(a) : ""}</div>
         ${(()=>{ if(typeof totaisPres!=="function" || !escAtualObj() || !escAtualObj().presHist) return ""; const t = totaisPres(escAtualObj()).tot[a.id]; return t && t.seguidas>=2 ? `<div class="det" style="color:#ff9c9c; font-weight:700; margin-top:4px;">⚠ ${t.seguidas} faltas seguidas aos treinos</div>` : ""; })()}
@@ -1134,7 +1134,14 @@
   // ============ Jogos: lista ============
   function jogoOficial(j){ return !!j && (j.tipo==="torneio" || j.tipo==="campeonato"); }
   function idJogo(raw){ return /^\d+$/.test(String(raw)) ? +raw : raw; }
-  function minDe(hhmm){ const m = String(hhmm||"").match(/(\d{1,2}):(\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; }
+  function minDe(hhmm){ const m = String(hhmm||"").match(/(\d{1,2})[:h](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; }
+  function concRecalc(novaHora, horaAntiga, concAntiga){
+    const hn = minDe(novaHora), ha = minDe(horaAntiga), ca = minDe(concAntiga);
+    if(hn==null || ha==null || ca==null) return concAntiga;
+    const suf = String(concAntiga||"").replace(/^\s*\d{1,2}[:h]\d{2}/, "");
+    const base = horaTxt(hn - (ha - ca));
+    return (/^\s*\d{1,2}h\d{2}/.test(String(concAntiga||"")) ? base.replace(":", "h") : base) + suf;
+  }
   function horaTxt(mins){ if(mins==null) return "—"; mins = ((mins % 1440) + 1440) % 1440; return Math.floor(mins/60) + ":" + String(mins%60).padStart(2,"0"); }
   function concPara(novaHora, horaAntiga, concAntiga){ const hn = minDe(novaHora); if(hn==null) return concAntiga || "—"; const ha = minDe(horaAntiga), ca = minDe(concAntiga); const off = (ha!=null && ca!=null) ? ha - ca : 45; return horaTxt(hn - off); }
   function aposMexerJogos(){
@@ -1163,7 +1170,7 @@
     if(bnI) bnI.style.display = (typeof podeGerirJogo==="function" && podeGerirJogo()) ? "block" : "none";
     document.getElementById("lista-jogos").innerHTML = jogos.map(j=>`
       <div class="cartao jogo ${j.id===jogoSel?"sel":""}" data-jogo="${j.id}" style="cursor:pointer;">
-        <div class="quando">${j.quando}</div>
+        <div class="quando">${esc(j.quando)}</div>
         <div class="adv">${j.casa?"🏠":"🚌"} ${j.tipo==="encontro" ? esc(j.comp) : esc(clube().nome)+" 🆚 "+esc(j.adv)}</div>
         <div class="det">${esc(j.comp)}${jogoOficial(j)?" · Jornada "+esc(j.jornada):""}<br>📍 ${esc(j.local)}<br>⏰ Concentração: ${esc(j.conc)}<br><i>Toca para preparar este ${j.tipo==="encontro"?"encontro":"jogo"}</i></div>
       </div>`).join("");
@@ -1276,7 +1283,7 @@
       const bloq = e.rsvp[a.id]==="nao";
       return `<div class="cartao conv ${e.conv.has(a.id)?"on":""} ${bloq?"bloq":""}" data-conv="${a.id}" role="button" tabindex="0" aria-pressed="${e.conv.has(a.id)}">
         <div class="num">${a.num}</div>
-        <div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}${bloq?" · pai disse que não vai":""}</div></div>
+        <div><div class="nome">${esc(a.nome)}</div><div class="det">${esc(a.esc)}${a.gr?" · GR":""}${bloq?" · pai disse que não vai":""}</div></div>
         <div class="check">${e.conv.has(a.id)?"✓":""}</div>
       </div>`;
     }).join("");
@@ -1331,7 +1338,7 @@
           const ps = Array.from({length:RA.periodos},(_,i)=>i+1).map(p=>`<button type="button" class="per ${e.per[a.id].has(p)?"on":""}" data-per="${a.id}:${p}" aria-pressed="${e.per[a.id].has(p)}" aria-label="Período ${p}">P${p}</button>`).join("");
           return `<div class="cartao">
             <div class="atleta"><div class="num">${a.num}</div>
-              <div><div class="nome">${esc(a.nome)}</div><div class="det">Lic. ${esc(a.lic||"—")} · ${a.esc}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
+              <div><div class="nome">${esc(a.nome)}</div><div class="det">Lic. ${esc(a.lic||"—")} · ${esc(a.esc)}</div>${papel?`<div class="papel">${papel}</div>`:""}</div>
               <span class="tag">${e.per[a.id].size} per.</span></div>
             <div class="periodos">${ps}</div>
           </div>`;
@@ -1395,7 +1402,8 @@
         if(j.tipo==="encontro"){ const cp = document.getElementById("ej-comp"); if(cp && cp.value.trim()) j.comp = cp.value.trim(); }
         else { const av = document.getElementById("ej-adv"); if(av && av.value.trim()) j.adv = av.value.trim(); }
         const concForm = document.getElementById("ej-conc").value.trim();
-        j.conc = (concForm && concForm !== j.conc) ? concForm : concPara(ejHora, j.hora, j.conc);
+        if(concForm && concForm !== j.conc) j.conc = concForm;
+        else if(ejHora !== j.hora) j.conc = concRecalc(ejHora, j.hora, j.conc);
         j.quando = quando; j.data = ejData; j.hora = ejHora;
         j.casa = document.getElementById("ej-casa").value==="1";
         j.local = document.getElementById("ej-local").value.trim() || "—";
@@ -1928,6 +1936,12 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       return;
     }
     const c = clube();
+    if(plantelFolhas && plantelFolhas.n > 1){
+      const av = document.createElement("div");
+      av.className = "det"; av.style.marginBottom = "6px";
+      av.textContent = "ℹ️ O ficheiro tem " + plantelFolhas.n + " folhas; li apenas a primeira («" + plantelFolhas.nome + "»). As outras foram ignoradas.";
+      box.appendChild(av);
+    }
     const todos = new Set();
     (c.escaloes||[]).forEach(e=>(e.atletas||[]).forEach(a=>todos.add(normTxt(a.nome))));
     const novos = plantelImportados.filter(p=>!todos.has(normTxt(p.nome)));
@@ -1984,6 +1998,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     box.style.display = "block";
     box.innerHTML = `<b>✅ Plantel atualizado:</b> ${add} atletas adicionados.${criados.length ? " Escalões criados: " + criados.map(esc).join(", ") + "." : ""}${ignorados.length ? " Por importar (escalão não existe e só o coordenador/adjunto o pode criar): " + ignorados.map(esc).join(", ") + "." : ""}`;
   }
+  let plantelFolhas = null;
   async function leFicheiroPlantel(file){
     const box = document.getElementById("plantel-previa");
     box.style.display = "block"; box.innerHTML = "⏳ A ler o ficheiro…";
@@ -1993,6 +2008,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       if(/\.xlsx?$/.test(nomeF)){
         await carregaLib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "XLSX");
         const wb = XLSX.read(await file.arrayBuffer(), {type:"array", cellDates:true, dateNF:"dd/mm/yyyy"});
+        plantelFolhas = { n: wb.SheetNames.length, nome: wb.SheetNames[0] };
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, dateNF:"dd/mm/yyyy"});
         plantelImportados = analisaPlantelRows(rows.map(r=>r.map(c=>String(c==null ? "" : c))));
@@ -2211,7 +2227,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
   function respostaBot(pergunta){
     const t = norm(pergunta);
     if(/^(ola|boas|bom dia|boa tarde|boa noite)\b/.test(t) && t.length<24)
-      return {a:`Olá! ${((clubeAtual && clube().bot) || {mascote:"🦁"}).mascote} Sou o ${((clubeAtual && clube().bot) || {nome:"Assistente"}).nome}. Pergunta-me sobre regulamentos (períodos, cartões, seguro, inscrições…) ou sobre como usar a app.`, f:""};
+      return {a:`Olá! ${((clubeAtual && clube().bot) || {mascote:"🦁"}).mascote} Sou o ${esc(((clubeAtual && clube().bot) || {nome:"Assistente"}).nome)}. Pergunta-me sobre regulamentos (períodos, cartões, seguro, inscrições…) ou sobre como usar a app.`, f:""};
     const tokens = [...new Set(t.split(/[^a-z0-9]+/).filter(w=>w.length>=3 && !stop.has(w)))];
     let melhor = null, melhorScore = 0, melhorDist = 0;
     baseBot.forEach(item=>{
@@ -3000,7 +3016,7 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     {id:"primeiro",  ico:"⭐", nome:"Primeiro Desafio", regra:"Completar o 1.º desafio",        teste:f=>f.length>=1},
     {id:"pe",        ico:"🦶", nome:"Pé de Ouro",       regra:"Completar 2 desafios de Pé esquerdo", teste:f=>f.filter(d=>temaDe(d)==="Pé esquerdo").length>=2},
     {id:"pontaria",  ico:"🎯", nome:"Pontaria Certa",   regra:"Completar 2 desafios de Remate",  teste:f=>f.filter(d=>temaDe(d)==="Remate").length>=2},
-    {id:"maos",      ico:"🧤", nome:"Mãos Seguras",     regra:"Guarda-redes: completar 1 desafio", teste:(f,a)=>!!a.gr && f.length>=1},
+    {id:"equipa",    ico:"🤝", nome:"Espírito de Equipa", regra:"Ajudar um colega ou arrumar o material — o treinador regista o gesto", teste:(f,a,p,g)=>(g||0)>=1},
     {id:"cabeca",    ico:"🧠", nome:"Cabeça Fria",      regra:"Completar 2 desafios de Concentração ou Posicionamento", teste:f=>f.filter(d=>["Concentração","Posicionamento"].includes(temaDe(d))).length>=2},
     {id:"magico",    ico:"🪄", nome:"Pé Mágico",        regra:"Completar 2 desafios de Drible ou Passe", teste:f=>f.filter(d=>["Drible","Passe"].includes(temaDe(d))).length>=2},
     {id:"sequencia", ico:"🔥", nome:"Em Chamas",        regra:"Completar 3 desafios",            teste:f=>f.length>=3},
@@ -3017,18 +3033,25 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(c && c.presHist) Object.values(c.presHist).forEach(r=>{ if((r.p||[]).includes(atletaId)) n++; });
     return n;
   }
+  function gestosDe(atletaId){ const c = escAtualObj(); return (c && c.gestos && c.gestos[atletaId]) || 0; }
   function badgesDe(atletaId){
     const a = atl(atletaId); if(!a) return [];
     const f = feitosDe(atletaId);
     const p = presencasDe(atletaId);
-    return BADGES.filter(b=>b.teste(f, a, p));
+    const g = gestosDe(atletaId);
+    return BADGES.filter(b=>b.teste(f, a, p, g));
   }
   // ---- Caderneta do Craque: pedaços, níveis do cromo e missão da equipa ----
   function pedacosDe(atletaId){
     let jog = 0;
-    jogos.forEach(j=>{ const e = estado[j.id]; if(e && e.conv.has(atletaId)) jog++; });
-    const desafios = feitosDe(atletaId).length, presencas = presencasDe(atletaId);
-    return { total: desafios + presencas + jog, desafios, presencas, jogos: jog };
+    const hoje = hojeISO();
+    jogos.forEach(j=>{
+      if(!j.data || j.data >= hoje) return;
+      const e = estado[j.id];
+      if(e && e.per && e.per[atletaId] && e.per[atletaId].size > 0) jog++;
+    });
+    const desafios = feitosDe(atletaId).length, presencas = presencasDe(atletaId), gestos = gestosDe(atletaId);
+    return { total: desafios + presencas + jog + gestos, desafios, presencas, jogos: jog, gestos };
   }
   const CROMO_NIVEIS = [
     {min:0,  nome:"Cromo Base",   estrelas:1, cor:"#8a97a5"},
@@ -3043,13 +3066,14 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     return { n, prox };
   }
   function missaoDe(){
-    const c = escAtualObj(); if(!c) return { titulo:"200 passes entre todos", alvo:200, feitos:0 };
-    if(!c.missao) c.missao = { titulo:"200 passes entre todos", alvo:200 };
+    const c = escAtualObj(); if(!c) return { titulo:"15 desafios entre todos", alvo:15, feitos:0 };
+    if(!c.missao) c.missao = { titulo:"15 desafios entre todos", alvo:15 };
     let feitos = 0;
-    (c.atletas||[]).forEach(a=>{ feitos += feitosDe(a.id).length + presencasDe(a.id); });
-    return { titulo: c.missao.titulo, alvo: Math.max(1, c.missao.alvo||200), feitos };
+    (c.atletas||[]).forEach(a=>{ feitos += feitosDe(a.id).length; });
+    return { titulo: c.missao.titulo, alvo: Math.max(1, c.missao.alvo||15), feitos };
   }
   let famCeleb = null;
+  let famVista = "craque";
   function badgesHTML(a){
     const bs = badgesDe(a.id);
     if(!bs.length) return '<span class="sem">Sem badges ainda — lança-lhe um desafio no separador Treinos 🏆</span>';
@@ -3079,12 +3103,44 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
       const z = document.getElementById("celeb-zona");
       if(z) z.scrollIntoView({behavior:"smooth"});
     }));
+    const msD = missaoDe();
+    const pctD = Math.min(100, Math.round(100 * msD.feitos / msD.alvo));
+    const topoDesafios = `
+      <div class="cartao">
+        <div style="font-weight:800;">🤝 Missão da equipa — ${esc(msD.titulo)}</div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px;"><span>Desafios feitos entre todos: <b>${msD.feitos}</b> de ${msD.alvo}</span><span>${pctD}%</span></div>
+        <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctD}%; border-radius:99px; background:var(--verde);"></div></div>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;"><input type="text" id="ms2-titulo" value="${esc(msD.titulo)}" style="flex:2; min-width:140px;"><input type="number" id="ms2-alvo" value="${msD.alvo}" min="1" style="flex:1; min-width:70px;"><button class="mini" id="ms2-guardar">Guardar missão</button></div>
+      </div>
+      <div class="cartao">
+        <div style="font-weight:800;">💛 Gestos de equipa</div>
+        <div class="det" style="margin-top:2px;">Ajudou um colega ou arrumou o material? Regista aqui — vale um pedaço de cromo e o badge Espírito de Equipa.</div>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center;">
+          <select id="gs-atleta" style="flex:2; min-width:140px;">${[...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("")}</select>
+          <button class="mini" data-gesto="ajudou">🤝 Ajudou um colega</button>
+          <button class="mini" data-gesto="arrumou">🧹 Arrumou o material</button>
+        </div>
+        <div class="det" id="gs-lista" style="margin-top:6px;">${[...atletas].sort(porNum).filter(a=>gestosDe(a.id)>0).map(a=>`${esc(a.nome.split(" ")[0])}: ${gestosDe(a.id)}`).join(" · ") || "Ainda sem gestos registados."}</div>
+      </div>`;
     const prat = [...atletas].sort(porNum).map(a=>({a, bs:badgesDe(a.id)})).filter(x=>x.bs.length);
-    document.getElementById("badges-prateleira").innerHTML = prat.length ? prat.map(({a, bs})=>`
+    document.getElementById("badges-prateleira").innerHTML = topoDesafios + (prat.length ? prat.map(({a, bs})=>`
       <div class="cartao"><div class="atleta"><div class="num">${a.num}</div>
         <div><div class="nome">${esc(a.nome)}</div><div class="det">${bs.length} badge${bs.length>1?"s":""} · ${feitosDe(a.id).length} desafios completos</div></div></div>
         <div class="badges-row">${bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("")}</div>
-      </div>`).join("") : '<p class="nota">Ainda ninguém ganhou badges neste clube. O primeiro desafio completo trata disso. ⭐</p>';
+      </div>`).join("") : '<p class="nota">Ainda ninguém ganhou badges neste clube. O primeiro desafio completo trata disso. ⭐</p>');
+    const ms2 = document.getElementById("ms2-guardar");
+    if(ms2) ms2.addEventListener("click", ()=>{
+      const c = escAtualObj(); if(!c) return;
+      c.missao = { titulo: document.getElementById("ms2-titulo").value.trim() || "Missão da equipa", alvo: Math.max(1, parseInt(document.getElementById("ms2-alvo").value, 10) || 15) };
+      desenhaDesafios();
+    });
+    document.querySelectorAll("[data-gesto]").forEach(b=>b.addEventListener("click", ()=>{
+      const c = escAtualObj(); if(!c) return;
+      if(!c.gestos) c.gestos = {};
+      const id = document.getElementById("gs-atleta").value;
+      c.gestos[id] = (c.gestos[id]||0) + 1;
+      desenhaDesafios(); desenhaPlantel();
+    }));
     const ganhosClube = new Set();
     atletas.forEach(a=>badgesDe(a.id).forEach(b=>ganhosClube.add(b.id)));
     document.getElementById("badges-catalogo").innerHTML = BADGES.map(b=>`
@@ -3184,21 +3240,25 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   }
 
   // ============ Jogo ao vivo (apoio opcional; a ficha em papel é o registo) ============
-  let aoVivo = { run:false, timer:null, jogoId:null };
-  function avEstado(){ const j = jogoAtual(); if(!j) return null; if(!j.aoVivo) j.aoVivo = { per:1, placarAdv:0, eventos:[], seg:0 }; if(j.aoVivo.seg==null) j.aoVivo.seg = 0; return j.aoVivo; }
-  function avTempoTxt(){ const L = avEstado(); const seg = L ? (L.seg||0) : 0; const m = Math.floor(seg/60), s2 = seg%60; return String(m).padStart(2,"0")+":"+String(s2).padStart(2,"0"); }
-  function avTick(){ const L = avEstado(); if(!L) return; L.seg = (L.seg||0) + 1; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); }
+  let aoVivo = { timer:null, jogoId:null };
+  function avEstado(){ const j = jogoAtual(); if(!j) return null; if(!j.aoVivo) j.aoVivo = { per:1, placarAdv:0, eventos:[], base:0, ini:null }; if(j.aoVivo.base==null) j.aoVivo.base = 0; if(!("ini" in j.aoVivo)) j.aoVivo.ini = null; return j.aoVivo; }
+  function avSegAtual(L){ return (L.base||0) + (L.ini ? Math.max(0, Math.floor((Date.now()-L.ini)/1000)) : 0); }
+  function avTempoTxt(){ const L = avEstado(); const seg = L ? avSegAtual(L) : 0; const m = Math.floor(seg/60), s2 = seg%60; return String(m).padStart(2,"0")+":"+String(s2).padStart(2,"0"); }
+  function avTick(){ const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); }
   function avPlayPause(){
+    const L = avEstado(); if(!L) return;
+    if(L.ini){ L.base = avSegAtual(L); L.ini = null; }
+    else L.ini = Date.now();
     const j = jogoAtual();
-    if(aoVivo.run){ aoVivo.run = false; if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } }
-    else { aoVivo.run = true; aoVivo.jogoId = j ? j.id : null; aoVivo.timer = setInterval(avTick, 1000); }
-    const b = document.getElementById("av-play"); if(b) b.textContent = aoVivo.run ? "⏸ Pausar" : "▶ Retomar";
+    if(L.ini){ aoVivo.jogoId = j ? j.id : null; if(!aoVivo.timer) aoVivo.timer = setInterval(avTick, 500); }
+    else if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; }
+    const b = document.getElementById("av-play"); if(b) b.textContent = L.ini ? "⏸ Pausar" : "▶ Retomar";
   }
   function ligaAoVivo(){
     const box = document.getElementById("aovivo-box"); if(!box) return;
     const j = jogoAtual(); if(!j || !jogoOficial(j)) return;
-    if(aoVivo.jogoId !== j.id){ if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } aoVivo.run = false; aoVivo.jogoId = j.id; }
     const L = avEstado(), e = est(), RA = regraAtual();
+    if(aoVivo.jogoId !== j.id){ aoVivo.jogoId = j.id; if(L.ini){ if(!aoVivo.timer) aoVivo.timer = setInterval(avTick, 500); } else if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } }
     const nPer = (RA && RA.periodos) ? RA.periodos : 2;
     if(L.per > nPer) L.per = 1;
     const conv = [...e.conv].map(id=>atl(id)).filter(Boolean).sort(porNum);
@@ -3212,7 +3272,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       <div style="display:flex; gap:6px; margin-top:10px;">${Array.from({length:nPer},(_,i)=>i+1).map(p=>`<button type="button" class="per ${L.per===p?"on":""}" data-av-per="${p}">P${p}</button>`).join("")}</div>
       <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
         <div id="av-tempo" style="font-size:30px; font-weight:900; font-variant-numeric:tabular-nums;">${avTempoTxt()}</div>
-        <button class="mini" id="av-play">${aoVivo.run ? "⏸ Pausar" : "▶ Começar"}</button>
+        <button class="mini" id="av-play">${L.ini ? "⏸ Pausar" : "▶ Começar"}</button>
         <button class="mini" id="av-reset">↺ Zero</button>
       </div>
       <h3 class="subtitulo">Em campo no P${L.per} (toca para marcar)</h3>
@@ -3228,11 +3288,11 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       <button class="btn verde" id="av-fim" style="margin-top:12px;">🏁 Terminar e gerar relatório</button>
     </div>`;
     const adv = document.getElementById("av-adv"); if(adv) adv.addEventListener("click", ()=>{ L.placarAdv++; ligaAoVivo(); });
-    box.querySelectorAll("[data-av-per]").forEach(b=>b.addEventListener("click", ()=>{ L.per = +b.dataset.avPer; L.seg = 0; ligaAoVivo(); }));
+    box.querySelectorAll("[data-av-per]").forEach(b=>b.addEventListener("click", ()=>{ L.per = +b.dataset.avPer; L.base = 0; if(L.ini) L.ini = Date.now(); ligaAoVivo(); }));
     const pl = document.getElementById("av-play"); if(pl) pl.addEventListener("click", avPlayPause);
-    const rs = document.getElementById("av-reset"); if(rs) rs.addEventListener("click", ()=>{ L.seg = 0; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); });
+    const rs = document.getElementById("av-reset"); if(rs) rs.addEventListener("click", ()=>{ L.base = 0; if(L.ini) L.ini = Date.now(); const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); });
     box.querySelectorAll("[data-av-campo]").forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.avCampo; if(!e.per[id]) e.per[id] = new Set(); if(e.per[id].has(L.per)) e.per[id].delete(L.per); else e.per[id].add(L.per); desenhaEspaco(); }));
-    box.querySelectorAll("[data-av-ev]").forEach(b=>b.addEventListener("click", ()=>{ const sel = document.getElementById("av-atleta"); if(!sel || !sel.value) return; L.eventos.push({ per:L.per, min: Math.floor((L.seg||0)/60), atletaId: sel.value, tipo: b.dataset.avEv }); ligaAoVivo(); }));
+    box.querySelectorAll("[data-av-ev]").forEach(b=>b.addEventListener("click", ()=>{ const sel = document.getElementById("av-atleta"); if(!sel || !sel.value) return; L.eventos.push({ per:L.per, min: Math.floor(avSegAtual(L)/60), atletaId: sel.value, tipo: b.dataset.avEv }); ligaAoVivo(); }));
     box.querySelectorAll("[data-av-del]").forEach(b=>b.addEventListener("click", ()=>{ L.eventos.splice(+b.dataset.avDel,1); ligaAoVivo(); }));
     const fim = document.getElementById("av-fim"); if(fim) fim.addEventListener("click", avRelatorio);
   }
@@ -3669,38 +3729,50 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
     const pctMs = Math.min(100, Math.round(100 * ms.feitos / ms.alvo));
     const ganhosIds = new Set(bs.map(b=>b.id));
     const podeGerirFam = !!perfilAtual && perfilAtual.tipo!=="familia";
+    const b0 = (typeof botAtual==="function") ? botAtual() : {mascote:"🦁"};
+    const uri0 = (typeof uriMascote==="function") ? uriMascote(b0.mascote) : null;
     cont.innerHTML = `
-      <div class="cartao" style="border:2px solid ${nv.n.cor};">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="btn ${famVista==="craque"?"verde":"claro"}" data-fam-vista="craque" style="flex:1; min-height:48px;">🦁 Sou o craque</button>
+        <button class="btn ${famVista==="pais"?"verde":"claro"}" data-fam-vista="pais" style="flex:1; min-height:48px;">👨‍👩‍👦 Pais</button>
+      </div>
+      ${famVista==="craque" ? `
+      <div class="cartao" style="border:2px solid ${nv.n.cor}; padding:16px;">
         <div style="display:flex; gap:12px; align-items:center;">
-          <div style="width:64px; height:64px; border-radius:16px; background:${nv.n.cor}; color:#0b1526; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; flex:none;">
-            <span style="font-size:22px; line-height:1;">${a.num}</span><span style="font-size:10px;">${esc(primeiro.toUpperCase())}</span>
+          <div style="width:92px; height:108px; border-radius:18px; background:${nv.n.cor}; color:#0b1526; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; flex:none;">
+            <span style="font-size:36px; line-height:1;">${a.num}</span><span style="font-size:12px;">${esc(primeiro.toUpperCase())}</span><span style="font-size:12px; margin-top:2px;">${"⭐".repeat(nv.n.estrelas)}</span>
           </div>
           <div style="flex:1; min-width:0;">
-            <div class="nome" style="font-size:18px;">${esc(a.nome)} ${a.gr?'<span class="tag gr">GR</span>':""}</div>
+            <div class="nome" style="font-size:19px;">${esc(a.nome)} ${a.gr?'<span class="tag gr">GR</span>':""}</div>
             <div class="det">${esc(clube().nome)} · ${esc(clube().escNome||"")} · ${esc(a.esc)}</div>
-            <div style="font-weight:800; margin-top:2px;">${"⭐".repeat(nv.n.estrelas)} ${nv.n.nome}</div>
+            <div style="font-weight:800; margin-top:2px;">${nv.n.nome}</div>
+            <div class="det" style="margin-top:2px;">🧩 <b>${pc.total}</b> pedaços de cromo</div>
           </div>
+          <div style="flex:none; text-align:center;">${uri0 ? `<img src="${uri0}" alt="" style="width:76px; height:76px; border-radius:50%; object-fit:cover;">` : `<span style="font-size:54px;">${b0.mascote}</span>`}</div>
         </div>
         <div style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; gap:8px;"><span>🧩 <b>${pc.total}</b> pedaços de cromo</span><span>${nv.prox ? "Faltam " + faltaProx + " para o " + nv.prox.nome : "Nível máximo da época! 👑"}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; gap:8px;"><span>Para o próximo nível</span><span>${nv.prox ? "Faltam " + faltaProx + " para o " + nv.prox.nome : "Nível máximo! 👑"}</span></div>
           <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctNv}%; border-radius:99px; background:${nv.n.cor};"></div></div>
-          <div class="det" style="margin-top:6px;">Pedaços ganhos com: ${pc.desafios} desafios ✔ · ${pc.presencas} treinos 💪 · ${pc.jogos} jogos ⚽ — tudo conta, nada se perde.</div>
+          <div class="det" style="margin-top:6px;">${pc.desafios} desafios · ${pc.presencas} treinos · ${pc.jogos} jogos · ${pc.gestos} gestos de equipa — tudo conta, nada se perde.</div>
         </div>
       </div>
+      <h3 class="subtitulo">🎯 O teu desafio</h3>
+      <div id="fam-celeb">${famCeleb && famCeleb.atletaId===a.id ? `<div class="celeb"><div class="grande">${famCeleb.badge ? famCeleb.badge.ico : "🎉"}</div><div style="font-weight:800; font-size:16px;">${famCeleb.badge ? "Novo badge: " + famCeleb.badge.nome + "!" : "Desafio completo! +1 pedaço de cromo 🧩"}</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo.</div><div style="display:flex; gap:6px; margin-top:8px;"><button class="mini" data-fam-celeb-ok="1">✔ Boa!</button><button class="mini" data-fam-desfazer="${famCeleb.desafioId}">↩ Desfazer</button></div></div>` : ""}</div>
+      ${pend.length ? `<div class="cartao" style="border:2px solid var(--verde);"><div style="font-size:15px;"><b>${esc(temaDe(pend[0]))}</b></div><div style="font-size:15.5px; margin-top:2px;">${esc(pend[0].tarefa)}</div><button class="btn verde" data-fam-feito="${pend[0].id}" style="margin-top:10px; min-height:52px; font-size:16px;">✔ Fiz o desafio!</button></div>` + (pend.length>1 ? pend.slice(1).map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : "") : '<p class="nota">Sem desafios agora. Quando o treinador lançar um, aparece aqui.</p>'}
+      ${feitos.length ? `<div class="cartao"><div style="font-weight:700;">✅ Já feitos (${feitos.length})</div>${feitos.map(d=>`<div class="staff" style="margin-top:6px;"><span><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</span><button class="mini" data-fam-desfazer="${d.id}">↩ Desfazer</button></div>`).join("")}</div>` : ""}
       <div class="cartao">
-        <div style="font-weight:800;">🤝 Missão da equipa — ${esc(ms.titulo)}</div>
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px;"><span>Entre todos: <b>${ms.feitos}</b> de ${ms.alvo}</span><span>${pctMs}%</span></div>
+        <div style="font-weight:800;">🤝 Missão da equipa</div>
+        <div class="det" style="margin-top:2px;">${esc(ms.titulo)} — entre todos: <b>${ms.feitos}</b> de ${ms.alvo}</div>
         <div style="height:10px; border-radius:99px; background:rgba(128,140,155,.35); margin-top:4px;"><div style="height:100%; width:${pctMs}%; border-radius:99px; background:var(--verde);"></div></div>
-        <div class="det" style="margin-top:6px;">Cada desafio feito e cada presença em treino de qualquer craque do escalão faz a barra andar. Juntos, sem comparações.</div>
-        ${podeGerirFam ? `<div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;"><input type="text" id="ms-titulo" value="${esc(ms.titulo)}" style="flex:2; min-width:140px;"><input type="number" id="ms-alvo" value="${ms.alvo}" min="1" style="flex:1; min-width:70px;"><button class="mini" id="ms-guardar">Guardar missão</button></div>` : ""}
       </div>
-      <h3 class="subtitulo">📖 Páginas da caderneta</h3>
+      <h3 class="subtitulo">📖 A minha caderneta</h3>
       <div class="cartao">
-        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px;">
-          ${BADGES.map(b=>{ const g = ganhosIds.has(b.id); return `<div style="text-align:center; padding:10px 4px; border-radius:12px; border:1.5px ${g?"solid":"dashed"} ${g?nv.n.cor:"var(--linha)"}; ${g?"":"opacity:.6;"}"><div style="font-size:26px;">${g?b.ico:"🔒"}</div><div style="font-weight:700; font-size:12.5px; margin-top:2px;">${b.nome}</div><div style="font-size:11.5px; color:var(--cinz);">${g?"Na caderneta ✔":"Por ganhar: "+esc(b.regra.toLowerCase())}</div></div>`; }).join("")}
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px;">
+          ${BADGES.map(b=>{ const g = ganhosIds.has(b.id); return `<button data-badge="${b.id}" style="text-align:center; padding:10px 4px; border-radius:12px; border:1.5px ${g?"solid":"dashed"} ${g?nv.n.cor:"var(--linha)"}; background:none; cursor:pointer; color:inherit;"><div style="font-size:30px; ${g?"":"filter:grayscale(1); opacity:.38;"}">${b.ico}</div><div style="font-weight:700; font-size:11.5px; margin-top:2px;">${g?b.nome:"?"}</div></button>`; }).join("")}
         </div>
-        <div class="det" style="margin-top:8px;">Os lugares vazios mostram o que falta — é assim que a caderneta chama o craque de volta. No fim da época, a caderneta completa pode valer a peça física do clube. 🏅</div>
+        <div class="det" id="cad-regra" style="margin-top:8px;">Toca num lugar para saberes como se ganha. No fim da época, a caderneta completa pode valer a peça física do clube. 🏅</div>
       </div>
+      ` : `
       <h3 class="subtitulo">⚽ Próximo jogo</h3>
       ${prox ? `<div class="cartao"><div class="quando">${esc(prox.quando)}</div>
         <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
@@ -3715,12 +3787,10 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       ${qAtiva ? `<h3 class="subtitulo">💶 Mensalidade</h3>
       <div class="cartao"><div class="det" style="font-size:13.5px;">Mensalidade de ${fmtE(escAtualObj().quotas.valor)} · meses pagos: ${qPagos.length ? qPagos.join(", ") : "nenhum ainda"}.</div>
       <div class="det" style="margin-top:4px;">${qFalta.length ? "Por pagar: " + qFalta.map(([,l])=>l).join(", ") + " (" + fmtE(qFalta.length*escAtualObj().quotas.valor) + "). Qualquer dúvida, fala com o delegado." : "✅ Está tudo pago. Obrigado!"}</div></div>` : ""}
-      <h3 class="subtitulo">🏃 Os meus desafios</h3>
-      <p class="nota" style="margin-top:0;">Desafios que o treinador passou ao ${esc(primeiro)} para fazer em casa. Feito? Toca no botão — ganha um pedaço de cromo e, às vezes, um badge novo. Engano? Dá para desfazer. 🏅</p>
-      <div id="fam-celeb">${famCeleb && famCeleb.atletaId===a.id ? `<div class="celeb"><div class="grande">${famCeleb.badge ? famCeleb.badge.ico : "🎉"}</div><div style="font-weight:800; font-size:16px;">${famCeleb.badge ? "Novo badge: " + famCeleb.badge.nome + "!" : "Desafio completo! +1 pedaço de cromo 🧩"}</div><div class="det" style="margin-top:4px;">Parabéns, ${esc(primeiro)}! O treinador já vê este desafio como completo.</div><div style="display:flex; gap:6px; margin-top:8px;"><button class="mini" data-fam-celeb-ok="1">✔ Boa!</button><button class="mini" data-fam-desfazer="${famCeleb.desafioId}">↩ Desfazer</button></div></div>` : ""}</div>
-      ${pend.length ? pend.map(d=>`<div class="cartao"><div class="det" style="font-size:13.5px;"><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</div><button class="btn verde" data-fam-feito="${d.id}" style="margin-top:10px;">✔ Fiz o desafio!</button></div>`).join("") : '<p class="nota">Sem desafios a decorrer. Quando o treinador lançar um, aparece aqui.</p>'}
-      ${feitos.length ? `<div class="cartao"><div style="font-weight:700;">✅ Já feitos (${feitos.length})</div>${feitos.map(d=>`<div class="staff" style="margin-top:6px;"><span><b>${esc(temaDe(d))}</b> — ${esc(d.tarefa)}</span><button class="mini" data-fam-desfazer="${d.id}">↩ Desfazer</button></div>`).join("")}</div>` : ""}
-      <p class="nota">Esta é a vista do atleta: cada conta só vê os seus atletas. Nada de outros atletas, contactos ou documentos.</p>`;
+      ${(()=>{ const avs = (typeof avalsDe==="function") ? avalsDe(a.id) : []; if(!avs.length) return ""; const u = avs[avs.length-1]; const dv = avalMedia(u)-avalMedia(avs[0]); return `<h3 class="subtitulo">📈 Evolução do craque</h3><div class="cartao"><div class="det" style="font-size:13.5px;">Última avaliação (${esc(u.data)}) · média <b>${avalMedia(u).toFixed(1)}/5</b>${avs.length>1 ? ` · desde a primeira avaliação: <b>${dv>=0?"▲ +":"▼ "}${dv.toFixed(1)}</b>` : ""}</div>${barrasAval(u)}<div class="det" style="margin-top:6px;">As avaliações são do treinador e servem para acompanhar onde o ${esc(primeiro)} está a crescer. 💪</div></div>`; })()}
+      <p class="nota">Vista dos pais: o jogo, a resposta, a mensalidade e as avaliações. A caderneta e os desafios estão na vista «Sou o craque».</p>
+      `}
+      <p class="nota">Cada conta só vê os seus atletas. Nada de outros atletas, contactos ou documentos.</p>`;
     cont.querySelectorAll("[data-fam-rsvp]").forEach(b=>b.addEventListener("click", ()=>{
       if(!ep) return;
       const v = b.dataset.famRsvp;
@@ -3748,6 +3818,13 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
       desenhaFamilia();
     }));
     cont.querySelectorAll("[data-fam-celeb-ok]").forEach(b=>b.addEventListener("click", ()=>{ famCeleb = null; desenhaFamilia(); }));
+    cont.querySelectorAll("[data-fam-vista]").forEach(b=>b.addEventListener("click", ()=>{ famVista = b.dataset.famVista; desenhaFamilia(); }));
+    cont.querySelectorAll("[data-badge]").forEach(b=>b.addEventListener("click", ()=>{
+      const bd = BADGES.find(x=>x.id===b.dataset.badge); if(!bd) return;
+      const z = document.getElementById("cad-regra"); if(!z) return;
+      const ganho = bs.some(x=>x.id===bd.id);
+      z.textContent = ganho ? (bd.ico + " " + bd.nome + " — já é teu! 🎉") : (bd.nome + " — " + bd.regra + ".");
+    }));
     const msgB = document.getElementById("ms-guardar");
     if(msgB) msgB.addEventListener("click", ()=>{
       const c = escAtualObj(); if(!c) return;
