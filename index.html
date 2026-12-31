@@ -276,6 +276,13 @@
   .cdot{ width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,.3); display:inline-block; }
   #tatico-wrap:fullscreen{ background:#090d12; padding:12px; display:flex; flex-direction:column; }
   #tatico-wrap:fullscreen #campo{ flex:1 1 auto; aspect-ratio:auto; width:100%; min-height:0; }
+  #tatico-wrap:fullscreen{ gap:6px; padding:10px; }
+  #tatico-wrap:fullscreen .chips{ flex-wrap:nowrap; overflow-x:auto; margin-bottom:4px; padding-bottom:2px; scrollbar-width:none; }
+  #tatico-wrap:fullscreen .chips::-webkit-scrollbar{ display:none; }
+  #tatico-wrap:fullscreen .chip{ flex:0 0 auto; min-height:38px; padding:7px 11px; font-size:12.5px; }
+  #tatico-wrap:fullscreen .btn{ min-height:44px; font-size:14.5px; padding:9px; margin-top:2px; }
+  #tatico-wrap:fullscreen #pino-sel{ font-size:12.5px; padding:7px 10px; }
+  #tatico-wrap:fullscreen .pino{ width:36px; height:36px; font-size:13px; }
   #campo-desenho{ position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none; }
   #bot-btn{ padding:0; overflow:hidden; }
   #bot-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -308,6 +315,45 @@
   nav button.ativo{ box-shadow:inset 0 3px 0 var(--verde); }
   .atleta .det{ font-size:13px; }
   .mini{ min-height:40px; }
+  /* ===== Tema «capa» em toda a app: fundo de estádio à noite, cartões de vidro e néon ===== */
+  :root{
+    --fundo:#04150c; --cartao:#0a2a1a; --linha:#1e4d34; --cinz:#a9cbb8;
+    --verde-claro:rgba(0,224,138,.14); --ambar-fundo:rgba(183,121,31,.18); --verm-fundo:rgba(179,38,30,.20);
+  }
+  body{ color:#eafff3; background:#04150c radial-gradient(120% 60% at 50% 0%, #0d3b27 0%, #062416 52%, #03150c 100%); background-attachment:fixed; }
+  header{ background:linear-gradient(135deg,#0b6e35 0%,#063d1e 100%); border-bottom:2px solid rgba(0,224,138,.45); box-shadow:0 4px 24px rgba(0,224,138,.18); }
+  .ctxbar{ background:rgba(3,21,12,.92); color:#7dffcb; border-bottom:1px solid rgba(0,224,138,.35); backdrop-filter:blur(6px); }
+  h2.titulo, h3.subtitulo{ color:#7dffcb; }
+  .cartao{ background:linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.028)); border-color:rgba(125,255,203,.20); box-shadow:0 6px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
+  .atleta .nome, .jogo .adv{ color:#eafff3; }
+  .jogo .quando{ color:#7dffcb; }
+  .jogo.sel{ background:rgba(0,224,138,.07); outline-color:#00e08a; }
+  .num{ background:rgba(0,224,138,.15); color:#7dffcb; border-color:rgba(0,224,138,.65); }
+  .tag{ background:rgba(255,255,255,.09); color:#a9cbb8; }
+  .tag.gr{ background:rgba(61,142,255,.22); color:#9cc8ff; }
+  .tag.sub6{ color:#ffd98a; }
+  .staff b{ color:#7dffcb; }
+  .papel{ color:#9cc8ff; }
+  nav{ background:rgba(3,21,12,.94); border-top:1px solid rgba(0,224,138,.35); backdrop-filter:blur(8px); box-shadow:0 -4px 22px rgba(0,0,0,.5); }
+  nav button{ color:#a9cbb8; }
+  nav button.ativo{ color:#7dffcb; box-shadow:inset 0 3px 0 #00e08a; }
+  .mini{ background:rgba(255,255,255,.05); border-color:#2c6a4a; color:#cfe9da; }
+  .mini.verm{ color:#ff9d94; border-color:rgba(255,120,110,.45); }
+  .btn.claro{ background:rgba(0,224,138,.15); color:#7dffcb; }
+  .btn.perigo{ background:transparent; }
+  .chip{ background:rgba(255,255,255,.05); border-color:#2c6a4a; color:#cfe9da; }
+  .per{ border-color:#2c6a4a; color:#cfe9da; background:rgba(255,255,255,.03); }
+  .conv .check{ border-color:#2c6a4a; }
+  .conv.on{ background:rgba(0,224,138,.06); }
+  .rsvp button{ background:rgba(255,255,255,.05); border-color:#2c6a4a; color:#cfe9da; }
+  select, textarea, input[type="search"], input[type="text"], input[type="number"], input[type="email"], input[type="password"]{ background:#0a2a1a; color:#eafff3; border-color:#1e4d34; }
+  select option{ background:#0a2a1a; color:#eafff3; }
+  .resumo-per .rp{ background:rgba(255,255,255,.06); color:#a9cbb8; }
+  .problemas.bom{ background:rgba(0,224,138,.12); color:#7dffcb; }
+  .problemas.mau{ background:rgba(179,38,30,.22); color:#ffb3ab; }
+  .problemas.avisos{ background:rgba(183,121,31,.20); color:#ffd98a; }
+  .ok{ color:#7dffcb; }
+  .contador{ background:#063d1e; border:1px solid rgba(0,224,138,.4); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -2128,7 +2174,7 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     const el = document.createElement("div");
     el.className = "pino " + p.tipo;
     el.id = "pino-" + p.id;
-    el.style.left = p.x + "%"; el.style.top = p.y + "%";
+    el.style.left = Math.max(7, Math.min(93, p.x)) + "%"; el.style.top = Math.max(6, Math.min(94, p.y)) + "%";
     el.textContent = p.tipo==="cone" ? "🔶" : p.tipo==="bola" ? "⚽" : p.label;
     campo.appendChild(el);
     el.addEventListener("pointerdown", ev=>{
@@ -2138,8 +2184,8 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
       const move = e=>{
         let x = (e.clientX-rect.left)/rect.width*100;
         let y = (e.clientY-rect.top)/rect.height*100;
-        p.x = Math.max(4, Math.min(96, x)); p.y = Math.max(4, Math.min(96, y));
-        el.style.left = p.x + "%"; el.style.top = p.y + "%";
+        p.x = Math.max(7, Math.min(93, x)); p.y = Math.max(6, Math.min(94, y));
+        el.style.left = Math.max(7, Math.min(93, p.x)) + "%"; el.style.top = Math.max(6, Math.min(94, p.y)) + "%";
       };
       const up = ()=>{
         window.removeEventListener("pointermove", move);
