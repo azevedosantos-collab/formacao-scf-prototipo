@@ -298,6 +298,16 @@
     #ficha-print .cab{ font-size:12px; line-height:1.6; }
     #ficha-print .linhas{ margin-top:10px; line-height:2.1; font-size:12px; }
   }
+  .ctxbar{ position:sticky; top:0; z-index:9; background:var(--verde-esc); color:#fff; font-size:13px; font-weight:700; padding:7px 14px; text-align:center; }
+  .aval-bar{ flex:1; height:10px; background:#e7efe9; border-radius:99px; overflow:hidden; margin:0 10px; min-width:70px; }
+  .aval-fill{ display:block; height:100%; background:var(--verde); border-radius:99px; }
+  .ecra.ativo{ animation:ecraIn .18s ease-out; }
+  @keyframes ecraIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+  nav{ overflow-x:auto; }
+  nav button{ min-width:64px; }
+  nav button.ativo{ box-shadow:inset 0 3px 0 var(--verde); }
+  .atleta .det{ font-size:13px; }
+  .mini{ min-height:40px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -321,6 +331,7 @@
   </div>
   <div class="demo">🧪 PROTÓTIPO — dados de demonstração, todos fictícios. Nada aqui é real nem fica guardado. Dados reais de menores só entram na app a sério, com login e consentimento dos pais.</div>
 </header>
+<div id="ctx-bar" class="ctxbar" style="display:none;"></div>
 
 <main>
   <!-- ESCOLHA DE CLUBE -->
@@ -461,6 +472,10 @@
   <section id="ecra-clube" class="ecra">
     <h2 class="titulo">🏢 O teu clube</h2>
     <div id="clube-conteudo"></div>
+    <h2 class="titulo" style="margin-top:18px;">🗓️ Plano de época</h2>
+    <div id="plano-box"></div>
+    <h2 class="titulo" style="margin-top:18px;">📁 Dossier do clube</h2>
+    <div id="dossier-box"></div>
   </section>
 
   <section id="ecra-plantel" class="ecra">
@@ -487,6 +502,7 @@
       <button class="btn claro" id="f-cancelar">Cancelar</button>
     </div>
     <div id="lista-plantel"></div>
+    <div id="aval-box"></div>
     <h2 class="titulo" style="margin-top:16px;">Equipa técnica</h2>
     <div class="cartao">
       <label>Delegado</label>
@@ -853,15 +869,35 @@
     {id:"d1", atletaId:"b4", skill:"Passe", tarefa:"Passes contra a parede, alternando os pés", feito:true}
   ];
 
+  clubes.scf.avaliacoes = {
+    a1:[{data:"12/10/2026", tec:3, pas:3, rem:2, vel:4, eqp:4, obs:"Primeira avaliação da época."},{data:"14/12/2026", tec:4, pas:4, rem:3, vel:4, eqp:5, obs:"Receção muito melhor; continuar a trabalhar o remate."}],
+    a5:[{data:"12/10/2026", tec:3, pas:2, rem:3, vel:3, eqp:4, obs:""},{data:"14/12/2026", tec:4, pas:3, rem:3, vel:4, eqp:4, obs:"O trabalho do pé esquerdo está a dar frutos."}],
+    a10:[{data:"14/12/2026", tec:3, pas:3, rem:4, vel:3, eqp:4, obs:"Remate forte; atenção à receção orientada."}]
+  };
+  clubes.scf.rpe = { a1:6, a5:7 };
+  clubes.scf.plano = [
+    {fase:"Adaptação", periodo:"set – out", obj:"Conhecer o grupo, rotinas e regras dos encontros"},
+    {fase:"Desenvolvimento", periodo:"nov – fev", obj:"Passe e receção; garantir os períodos mínimos de todos"},
+    {fase:"Consolidação", periodo:"mar – jun", obj:"Jogo coletivo e torneios de fim de época"}
+  ];
   // Estrutura por escalões: plantel, jogos, equipa técnica e quotas vivem dentro de cada escalão.
   Object.values(clubes).forEach(c=>{
     if(!c.escaloes){
       c.escaloes = [{ id:"e1", nome: c.escNome||"Petizes", atletas: c.atletas||[], jogos: c.jogos||[], estado: c.estado||{}, jogoSel: c.jogoSel||0,
         staff: c.staff||{delegado:"", dp:"", treinador:"", estagiario:""}, presencas: c.presencas||null, desafios: c.desafios||[],
-        quotas: c.quotas||{ativa:false, valor:0}, pagamentos: c.pagamentos||{}, diretorId: null }];
+        quotas: c.quotas||{ativa:false, valor:0}, pagamentos: c.pagamentos||{}, diretorId: null, avaliacoes: c.avaliacoes||{}, rpe: c.rpe||{}, plano: c.plano||[] }];
       c.escAtualId = "e1";
     }
   });
+  Object.values(clubes).forEach(c=>{ if(!c.dossier) c.dossier = [
+    {item:"Estatutos e regulamento interno atualizados", feito:true, resp:""},
+    {item:"Organograma do clube (direção e coordenação)", feito:true, resp:""},
+    {item:"Habilitações da equipa técnica registadas", feito:false, resp:""},
+    {item:"Código de conduta assinado pela equipa técnica", feito:false, resp:""},
+    {item:"Responsável pela proteção de menores nomeado (DL 117/2023)", feito:false, resp:""},
+    {item:"Seguros desportivos dos atletas confirmados", feito:true, resp:""},
+    {item:"Consentimentos RGPD dos atletas arquivados", feito:false, resp:""}
+  ]; });
   if(clubes.scf){ clubes.scf.escaloes[0].diretorId = "u2";
     (clubes.scf.pessoas||[]).forEach(p=>{ if(p.id==="u2" || p.id==="u3") p.escId = "e1"; }); }
   if(clubes.azul){ (clubes.azul.pessoas||[]).forEach(p=>{ if(p.tipo==="treinador") p.escId = "e1"; }); }
@@ -918,11 +954,14 @@
         </div>
         <div class="badges-row">${typeof badgesHTML==="function" && clubeAtual ? badgesHTML(a) : ""}</div>
         ${podeEd ? `<div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="mini" data-avaliar="${a.id}">📈 Avaliações</button>
           <button class="mini" data-editar="${a.id}">✏️ Editar</button>
           <button class="mini verm" data-remover="${a.id}">🗑 Remover</button>
         </div>` : ""}
       </div>`).join("");
     if(typeof desenhaMelhorar==="function") desenhaMelhorar();
+    if(typeof desenhaAvaliacoes==="function") desenhaAvaliacoes();
+    document.querySelectorAll("[data-avaliar]").forEach(b=>b.addEventListener("click",()=>abreAvaliacoes(b.dataset.avaliar)));
     document.querySelectorAll("[data-editar]").forEach(b=>b.addEventListener("click",()=>abreForm(b.dataset.editar)));
     document.querySelectorAll("[data-remover]").forEach(b=>b.addEventListener("click",()=>{
       const a = atl(b.dataset.remover);
@@ -1101,6 +1140,9 @@
     if(j.tipo==="torneio"){
       if(n>0 && n<10) aviso = `<span class="aviso">⛔ Abaixo do mínimo da ficha: 10 atletas (art. 48.º aponta para 10 a 15).</span>`;
     }
+    if(j.tipo==="torneio" && gerirJogo){
+      html += `<div class="jsec" data-jsec="aovivo"><h3 class="subtitulo">📡 Jogo ao vivo — apoio opcional</h3><div id="aovivo-box"></div><div id="av-rel" style="margin-top:10px;"></div></div>`;
+    }
     html += `<div class="jsec" data-jsec="conv"><h3 class="subtitulo">📣 Convocatória</h3>
       <div class="contador">${n} convocados${j.tipo==="torneio"?" · ficha de 10 a 15 atletas":""}${aviso}</div>`;
     html += ordenados.map(a=>{
@@ -1177,6 +1219,7 @@
 
     document.getElementById("espaco-jogo").innerHTML = html;
     ligaEspaco();
+    if(typeof ligaAoVivo==="function") ligaAoVivo();
   }
 
   // Abrir no WhatsApp: tenta primeiro a app instalada no PC/telemóvel (whatsapp://);
@@ -1962,10 +2005,11 @@ Quem não puder vir, avise pf 🙏`, "convocatoria");
     }
     const presentes = atletas.filter(a=>c.presencas[a.id]).length;
     cont.innerHTML = `
-      <div class="det" style="font-size:13.5px;">Um toque por atleta. Quem respondeu «vai» ao próximo jogo já vem assinalado. <b>${presentes} de ${atletas.length} presentes.</b></div>
+      <div class="det" style="font-size:13.5px;">Um toque por atleta. Quem respondeu «vai» ao próximo jogo já vem assinalado. <b>${presentes} de ${atletas.length} presentes.</b><br>💪 Nos presentes, o seletor <b>RPE</b> regista o esforço percebido (1–10); aparece nas avaliações do atleta.</div>
       <div style="margin-top:8px;">${atletas.map(a=>`<div class="cartao atleta" style="margin-bottom:8px;"><div class="num">${a.num}</div><div><div class="nome">${esc(a.nome)}</div><div class="det">${a.esc}${a.gr?" · GR":""}</div></div>
-        <button class="chip ${c.presencas[a.id]?"on":""}" data-pres="${a.id}" style="margin-left:auto; min-height:44px;">${c.presencas[a.id]?"✔ Presente":"Marcar"}</button></div>`).join("")}</div>`;
+        <button class="chip ${c.presencas[a.id]?"on":""}" data-pres="${a.id}" style="margin-left:auto; min-height:44px;">${c.presencas[a.id]?"✔ Presente":"Marcar"}</button>${c.presencas[a.id] ? `<select data-rpe="${a.id}" aria-label="Esforço percebido (RPE)" style="width:92px; min-height:44px; margin:0 0 0 6px;"><option value="">RPE…</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${(c.rpe||{})[a.id]===n?" selected":""}>${n}/10</option>`).join("")}</select>` : ""}</div>`).join("")}</div>`;
     cont.querySelectorAll("[data-pres]").forEach(b=>b.addEventListener("click", ()=>{ c.presencas[b.dataset.pres] = !c.presencas[b.dataset.pres]; desenhaPresencas(); desenhaGrupos(); }));
+    cont.querySelectorAll("[data-rpe]").forEach(sel=>sel.addEventListener("change", ()=>{ if(!c.rpe) c.rpe = {}; if(sel.value) c.rpe[sel.dataset.rpe] = +sel.value; else delete c.rpe[sel.dataset.rpe]; }));
   }
   let gruposAtuais = null;
   function desenhaGrupos(){
@@ -2347,11 +2391,16 @@ São 10 minutinhos em casa, sem pressão — o importante é tentar. No próximo
     if(!e.desafios) e.desafios = [];
     if(!e.quotas) e.quotas = {ativa:false, valor:0};
     if(!e.pagamentos) e.pagamentos = {};
+    if(!e.avaliacoes) e.avaliacoes = {};
+    if(!e.rpe) e.rpe = {};
+    if(!e.plano) e.plano = [];
     if(!e.staff) e.staff = {delegado:"", dp:"", treinador:"", estagiario:""};
     atletas = e.atletas; jogos = e.jogos; estado = e.estado;
     jogoSel = e.jogoSel || (jogos[0] ? jogos[0].id : 0);
     if(typeof preencheSelectsAtletas==="function") preencheSelectsAtletas();
     document.getElementById("hdr-sub").textContent = e.nome + " · " + nomeAF(c.af||"aveiro") + " · época 2026/2027 · código " + c.codigo;
+    const cb = document.getElementById("ctx-bar");
+    if(cb){ cb.style.display = "block"; cb.textContent = "📍 " + c.nome + " · " + e.nome + " · " + nomeAF(c.af||"aveiro"); }
   }
   function carregaClube(id){
     if(clubeAtual && clubes[clubeAtual]){ clubes[clubeAtual].jogoSel = jogoSel; const eo = escAtualObj(); if(eo) eo.jogoSel = jogoSel; }
@@ -2664,12 +2713,141 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   function podeEditarPlantel(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto" || perfilAtual.tipo==="delegado"); }
   function podeGerirLoja(){ return !!perfilAtual && (perfilAtual.tipo==="coordenador" || perfilAtual.tipo==="adjunto"); }
   function podeGerirJogo(){ return !!perfilAtual && ["coordenador","adjunto","delegado","treinador"].includes(perfilAtual.tipo); }
+
+  // ============ Avaliações do atleta (evolução) ============
+  const AVAL_DIM = [["tec","Técnica"],["pas","Passe"],["rem","Remate"],["vel","Velocidade"],["eqp","Espírito de equipa"]];
+  function avalsDe(id){ const e = escAtualObj(); if(!e) return []; if(!e.avaliacoes) e.avaliacoes = {}; if(!e.avaliacoes[id]) e.avaliacoes[id] = []; return e.avaliacoes[id]; }
+  function avalMedia(av){ return AVAL_DIM.reduce((s2,k)=>s2+(+av[k[0]]||0),0)/AVAL_DIM.length; }
+  function barrasAval(av){ return AVAL_DIM.map(([k,l])=>`<div class="staff"><span>${l}</span><span class="aval-bar"><span class="aval-fill" style="width:${(+av[k]||0)*20}%"></span></span><b>${av[k]||"—"}/5</b></div>`).join(""); }
+  let avalSel = null;
+  function abreAvaliacoes(id){ avalSel = id; desenhaAvaliacoes(); const b = document.getElementById("aval-box"); if(b) b.scrollIntoView({behavior:"smooth"}); }
+  function desenhaAvaliacoes(){
+    const box = document.getElementById("aval-box"); if(!box) return;
+    if(!avalSel || !atl(avalSel)){ box.innerHTML = ""; return; }
+    const a = atl(avalSel), lista = avalsDe(a.id), podeEd = podeEditarPlantel();
+    const ult = lista[lista.length-1];
+    const evol = lista.length>1 ? (avalMedia(ult)-avalMedia(lista[0])) : 0;
+    box.innerHTML = `<div class="cartao" style="border:2px solid var(--verde);">
+      <div class="atleta"><div class="num">${a.num}</div>
+        <div><div class="nome">📈 Avaliações — ${esc(a.nome)}</div>
+        <div class="det">${lista.length ? `Última: ${esc(ult.data)} · média ${avalMedia(ult).toFixed(1)}/5${lista.length>1 ? ` · evolução ${evol>=0?"▲ +":"▼ "}${evol.toFixed(1)} desde a primeira` : ""}` : "Ainda sem avaliações registadas."}</div></div>
+        <button class="mini" id="aval-fechar" style="margin-left:auto;">Fechar</button></div>
+      ${(escAtualObj().rpe && escAtualObj().rpe[a.id]) ? `<div class="det" style="margin-top:6px;">💪 Esforço percebido no último treino (RPE): <b>${escAtualObj().rpe[a.id]}/10</b></div>` : ""}
+      ${lista.slice().reverse().map(av=>`<div style="margin-top:10px;"><div style="font-weight:800; font-size:13.5px;">🗓 ${esc(av.data)}${av.obs?` · <span style="font-weight:600;">${esc(av.obs)}</span>`:""}</div>${barrasAval(av)}</div>`).join("")}
+      ${podeEd ? `<h3 class="subtitulo">Nova avaliação</h3>
+      ${AVAL_DIM.map(([k,l])=>`<label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:8px 0 3px;">${l}</label><select id="av-${k}">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===3?" selected":""}>${n}</option>`).join("")}</select>`).join("")}
+      <label style="display:block; font-size:13px; font-weight:700; color:var(--verde-esc); margin:8px 0 3px;">Nota (opcional)</label>
+      <input type="text" id="av-obs" placeholder="Ex.: melhorou a receção com o pé esquerdo">
+      <button class="btn verde" id="av-guardar">💾 Guardar avaliação</button>` : ""}
+    </div>`;
+    document.getElementById("aval-fechar").addEventListener("click", ()=>{ avalSel = null; desenhaAvaliacoes(); });
+    const g = document.getElementById("av-guardar");
+    if(g) g.addEventListener("click", ()=>{
+      const av = { data: new Date().toLocaleDateString("pt-PT"), obs: document.getElementById("av-obs").value.trim() };
+      AVAL_DIM.forEach(([k])=>{ av[k] = +document.getElementById("av-"+k).value; });
+      avalsDe(a.id).push(av); desenhaAvaliacoes();
+    });
+  }
+
+  // ============ Jogo ao vivo (apoio opcional; a ficha em papel é o registo) ============
+  let aoVivo = { seg:0, run:false, timer:null };
+  function avEstado(){ const j = jogoAtual(); if(!j) return null; if(!j.aoVivo) j.aoVivo = { per:1, placarAdv:0, eventos:[] }; return j.aoVivo; }
+  function avTempoTxt(){ const m = Math.floor(aoVivo.seg/60), s2 = aoVivo.seg%60; return String(m).padStart(2,"0")+":"+String(s2).padStart(2,"0"); }
+  function avTick(){ aoVivo.seg++; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); }
+  function avPlayPause(){
+    if(aoVivo.run){ aoVivo.run = false; if(aoVivo.timer){ clearInterval(aoVivo.timer); aoVivo.timer = null; } }
+    else { aoVivo.run = true; aoVivo.timer = setInterval(avTick, 1000); }
+    const b = document.getElementById("av-play"); if(b) b.textContent = aoVivo.run ? "⏸ Pausar" : "▶ Retomar";
+  }
+  function ligaAoVivo(){
+    const box = document.getElementById("aovivo-box"); if(!box) return;
+    const j = jogoAtual(); if(!j || j.tipo!=="torneio") return;
+    const L = avEstado(), e = est(), RA = regraAtual();
+    const nPer = (RA && RA.periodos) ? RA.periodos : 2;
+    if(L.per > nPer) L.per = 1;
+    const conv = [...e.conv].map(id=>atl(id)).filter(Boolean).sort(porNum);
+    const golos = L.eventos.filter(ev=>ev.tipo==="golo").length;
+    box.innerHTML = `<div class="cartao">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="font-weight:900; font-size:18px;">${esc(clube().sigla)} ${golos} — ${L.placarAdv} ${esc(j.adv)}</div>
+        <button class="mini" id="av-adv" style="margin-left:auto;">＋ Golo adversário</button>
+      </div>
+      <div class="det" style="font-size:13px; margin-top:4px;">Apoio em tempo real: relógio do período, quem está em campo e os lances. <b>A ficha em papel continua a ser o registo oficial.</b></div>
+      <div style="display:flex; gap:6px; margin-top:10px;">${Array.from({length:nPer},(_,i)=>i+1).map(p=>`<button type="button" class="per ${L.per===p?"on":""}" data-av-per="${p}">P${p}</button>`).join("")}</div>
+      <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+        <div id="av-tempo" style="font-size:30px; font-weight:900; font-variant-numeric:tabular-nums;">${avTempoTxt()}</div>
+        <button class="mini" id="av-play">${aoVivo.run ? "⏸ Pausar" : "▶ Começar"}</button>
+        <button class="mini" id="av-reset">↺ Zero</button>
+      </div>
+      <h3 class="subtitulo">Em campo no P${L.per} (toca para marcar)</h3>
+      <div class="chips">${conv.length ? conv.map(a=>`<button type="button" class="chip ${e.per[a.id] && e.per[a.id].has(L.per) ? "on":""}" data-av-campo="${a.id}">${a.num} ${esc(a.nome.split(" ")[0])}</button>`).join("") : '<span class="nota">Sem convocados — marca a convocatória abaixo primeiro.</span>'}</div>
+      <h3 class="subtitulo">Registar lance</h3>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <select id="av-atleta" style="width:auto; flex:1; min-width:150px; margin:0;">${conv.map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("")}</select>
+        <button class="mini" data-av-ev="golo">⚽ Golo</button>
+        <button class="mini" data-av-ev="amarelo">🟨</button>
+        <button class="mini" data-av-ev="vermelho">🟥</button>
+      </div>
+      ${L.eventos.length ? `<div style="margin-top:10px;">${L.eventos.map((ev,i)=>{ const a = atl(ev.atletaId); return `<div class="staff"><span>${ev.tipo==="golo"?"⚽":ev.tipo==="amarelo"?"🟨":"🟥"} ${a ? a.num+" "+esc(a.nome) : ""} · P${ev.per} · ${ev.min}′</span><button class="mini verm" data-av-del="${i}">✕</button></div>`; }).join("")}</div>` : ""}
+      <button class="btn verde" id="av-fim" style="margin-top:12px;">🏁 Terminar e gerar relatório</button>
+    </div>`;
+    const adv = document.getElementById("av-adv"); if(adv) adv.addEventListener("click", ()=>{ L.placarAdv++; ligaAoVivo(); });
+    box.querySelectorAll("[data-av-per]").forEach(b=>b.addEventListener("click", ()=>{ L.per = +b.dataset.avPer; aoVivo.seg = 0; ligaAoVivo(); }));
+    const pl = document.getElementById("av-play"); if(pl) pl.addEventListener("click", avPlayPause);
+    const rs = document.getElementById("av-reset"); if(rs) rs.addEventListener("click", ()=>{ aoVivo.seg = 0; const t = document.getElementById("av-tempo"); if(t) t.textContent = avTempoTxt(); });
+    box.querySelectorAll("[data-av-campo]").forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.avCampo; if(!e.per[id]) e.per[id] = new Set(); if(e.per[id].has(L.per)) e.per[id].delete(L.per); else e.per[id].add(L.per); desenhaEspaco(); }));
+    box.querySelectorAll("[data-av-ev]").forEach(b=>b.addEventListener("click", ()=>{ const sel = document.getElementById("av-atleta"); if(!sel || !sel.value) return; L.eventos.push({ per:L.per, min: Math.floor(aoVivo.seg/60), atletaId: sel.value, tipo: b.dataset.avEv }); ligaAoVivo(); }));
+    box.querySelectorAll("[data-av-del]").forEach(b=>b.addEventListener("click", ()=>{ L.eventos.splice(+b.dataset.avDel,1); ligaAoVivo(); }));
+    const fim = document.getElementById("av-fim"); if(fim) fim.addEventListener("click", avRelatorio);
+  }
+  function avRelatorio(){
+    const j = jogoAtual(), L = avEstado(), e = est();
+    const golos = L.eventos.filter(ev=>ev.tipo==="golo");
+    const linhas = [...e.conv].map(id=>atl(id)).filter(Boolean).sort(porNum).map(a=>`${a.num} ${a.nome.split(" ")[0]} — ${e.per[a.id] ? e.per[a.id].size : 0} per.`).join(" · ");
+    const probs = problemas();
+    const marc = golos.length ? golos.map(ev=>{ const a = atl(ev.atletaId); return a ? a.nome.split(" ")[0]+" ("+a.num+")" : ""; }).join(", ") : "—";
+    const txt = `⚽ ${clube().nome} ${golos.length} — ${L.placarAdv} ${j.adv}\n${j.quando} · ${j.comp}\nMarcadores: ${marc}\nPeríodos: ${linhas}\n${probs.erros.length ? "⛔ Por corrigir na ficha: "+probs.erros.join(" ") : "✅ Distribuição dentro das regras da associação."}`;
+    const rel = document.getElementById("av-rel");
+    if(rel){
+      rel.innerHTML = `<div class="cartao" style="border:2px solid var(--verde);">
+        <div style="font-weight:900; font-size:17px;">${esc(clube().nome)} ${golos.length} — ${L.placarAdv} ${esc(j.adv)}</div>
+        <div class="det" style="font-size:13.5px; line-height:1.65; margin-top:4px;">${esc(j.quando)} · ${esc(j.comp)}<br>⚽ Marcadores: ${esc(marc)}<br>⏱ Períodos: ${esc(linhas)}<br>${probs.erros.length ? "⛔ Por corrigir na ficha: "+probs.erros.map(x=>esc(x)).join(" ") : "✅ Distribuição dentro das regras da associação."}</div>
+        <button class="btn wa" id="av-wa" style="margin-top:10px;">📲 Partilhar o relatório no grupo de WhatsApp</button></div>`;
+      rel.scrollIntoView({behavior:"smooth"});
+      const w = document.getElementById("av-wa"); if(w) w.addEventListener("click", ()=>abrirWhatsApp(txt));
+    }
+  }
+
+  // ============ Plano de época e dossier do clube ============
+  function desenhaPlanoEpoca(){
+    const box = document.getElementById("plano-box"); if(!box || !clubeAtual) return;
+    const e = escAtualObj(); if(!e) return; if(!e.plano) e.plano = [];
+    const podeEd = podeEditarPlantel();
+    box.innerHTML = `<p class="nota" style="margin-top:0;">As fases da época do escalão <b>${esc(e.nome)}</b> — objetivos por período, para a equipa técnica trabalhar alinhada.</p>` +
+      (e.plano.length ? e.plano.map((f,i)=>`<div class="cartao"><div style="display:flex; gap:8px; align-items:center;"><div style="font-weight:800;">${esc(f.fase)}</div><span class="tag">${esc(f.periodo)}</span>${podeEd?`<button class="mini verm" data-plano-del="${i}" style="margin-left:auto;">✕</button>`:""}</div><div class="det" style="font-size:13.5px; margin-top:4px;">${esc(f.obj)}</div></div>`).join("") : '<p class="nota">Ainda sem fases definidas.</p>') +
+      (podeEd ? `<div class="cartao"><div style="font-weight:800; margin-bottom:6px;">➕ Nova fase</div><input type="text" id="pl-fase" placeholder="Fase (ex.: Desenvolvimento)"><input type="text" id="pl-periodo" placeholder="Período (ex.: nov – fev)" style="margin-top:6px;"><input type="text" id="pl-obj" placeholder="Objetivo" style="margin-top:6px;"><button class="btn verde" id="pl-add">Adicionar fase</button></div>` : "");
+    box.querySelectorAll("[data-plano-del]").forEach(b=>b.addEventListener("click", ()=>{ e.plano.splice(+b.dataset.planoDel,1); desenhaPlanoEpoca(); }));
+    const add = document.getElementById("pl-add");
+    if(add) add.addEventListener("click", ()=>{ const f = document.getElementById("pl-fase").value.trim(), p = document.getElementById("pl-periodo").value.trim(), o = document.getElementById("pl-obj").value.trim(); if(!f || !o) return; e.plano.push({fase:f, periodo:p||"—", obj:o}); desenhaPlanoEpoca(); });
+  }
+  function desenhaDossier(){
+    const box = document.getElementById("dossier-box"); if(!box || !clubeAtual) return;
+    const c = clube(); if(!c.dossier) c.dossier = [];
+    const podeEd = podeGerirLoja();
+    const feitos = c.dossier.filter(d=>d.feito).length;
+    box.innerHTML = `<p class="nota" style="margin-top:0;">O dossier de organização e certificação do clube: <b>${feitos} de ${c.dossier.length}</b> itens tratados.${podeEd ? "" : " (Só o coordenador ou o adjunto editam.)"}</p>` +
+      c.dossier.map((d,i)=>`<div class="cartao" style="display:flex; gap:10px; align-items:center;"><button class="chip ${d.feito?"on":""}" data-doss="${i}" ${podeEd?"":"disabled"} style="min-height:44px;">${d.feito?"✔":""}</button><div style="flex:1;"><div style="font-weight:600; font-size:14.5px;">${esc(d.item)}</div><div class="det">${d.resp ? "Responsável: "+esc(d.resp) : "Sem responsável indicado"}</div></div>${podeEd?`<input type="text" data-doss-resp="${i}" value="${esc(d.resp||"")}" placeholder="Responsável" style="width:130px;">`:""}</div>`).join("");
+    box.querySelectorAll("[data-doss]").forEach(b=>b.addEventListener("click", ()=>{ const d = c.dossier[+b.dataset.doss]; d.feito = !d.feito; desenhaDossier(); }));
+    box.querySelectorAll("[data-doss-resp]").forEach(inp=>inp.addEventListener("change", ()=>{ c.dossier[+inp.dataset.dossResp].resp = inp.value.trim(); desenhaDossier(); }));
+  }
+
   function vaiPara(ecra){
     document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("ativo", x.dataset.ecra===ecra));
     document.querySelectorAll(".ecra").forEach(e=>e.classList.remove("ativo"));
     document.getElementById("ecra-"+ecra).classList.add("ativo");
     window.scrollTo(0,0);
     if(ecra==="plantel" && typeof desenhaPlantel==="function" && typeof clubeAtual!=="undefined" && clubeAtual) desenhaPlantel();
+    if(ecra==="clube" && typeof clubeAtual!=="undefined" && clubeAtual){ if(typeof desenhaPlanoEpoca==="function") desenhaPlanoEpoca(); if(typeof desenhaDossier==="function") desenhaDossier(); }
   }
   function preencheSelectsAtletas(){
     const opts = [...atletas].sort(porNum).map(a=>`<option value="${a.id}">${a.num} — ${esc(a.nome)}</option>`).join("");
@@ -2711,7 +2889,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
   const ESCALOES_NOMES = ["Escolinhas","Petizes","Traquinas B","Traquinas A","Benjamins B","Benjamins A","Infantis","Iniciados","Juvenis","Juniores"];
   function novoEscalao(nome){
     return { id:"e"+Date.now()+Math.floor(Math.random()*999), nome, atletas:[], jogos:[], estado:{}, jogoSel:0,
-      staff:{delegado:"", dp:"", treinador:"", estagiario:""}, presencas:null, desafios:[], quotas:{ativa:false, valor:0}, pagamentos:{}, diretorId:null };
+      staff:{delegado:"", dp:"", treinador:"", estagiario:""}, presencas:null, desafios:[], quotas:{ativa:false, valor:0}, pagamentos:{}, diretorId:null, avaliacoes:{}, rpe:{}, plano:[] };
   }
   function preencheSeletorEscalao(selId, wrapId){
     const wrap = document.getElementById(wrapId); if(!wrap) return;
@@ -3032,6 +3210,7 @@ Parabéns, craque! 💪 Continuem o bom trabalho em casa — é assim que se cre
         ${a.gr?'<span class="tag gr">GR</span>':""}</div>
         <div class="badges-row">${bs.length ? bs.map(b=>`<span class="badge-chip"><span class="bi">${b.ico}</span>${b.nome}</span>`).join("") : '<span class="sem">Ainda sem badges — o primeiro desafio vem aí! ⭐</span>'}</div>
       </div>
+      ${(()=>{ const avs = (typeof avalsDe==="function") ? avalsDe(a.id) : []; if(!avs.length) return ""; const u = avs[avs.length-1]; const dv = avalMedia(u)-avalMedia(avs[0]); return `<h3 class="subtitulo">📈 A minha evolução</h3><div class="cartao"><div class="det" style="font-size:13.5px;">Última avaliação (${esc(u.data)}) · média <b>${avalMedia(u).toFixed(1)}/5</b>${avs.length>1 ? ` · desde a primeira avaliação: <b>${dv>=0?"▲ +":"▼ "}${dv.toFixed(1)}</b>` : ""}</div>${barrasAval(u)}<div class="det" style="margin-top:6px;">As avaliações são do treinador e servem para o ${esc(primeiro)} ver onde está a crescer. 💪</div></div>`; })()}
       <h3 class="subtitulo">⚽ Próximo jogo</h3>
       ${prox ? `<div class="cartao"><div class="quando">${prox.quando}</div>
         <div class="adv">${prox.casa?"🏠":"🚌"} ${prox.tipo==="encontro" ? esc(prox.comp) : esc(clube().nome)+" 🆚 "+esc(prox.adv)}</div>
